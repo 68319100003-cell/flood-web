@@ -53,12 +53,14 @@ function delSup(i){if(confirm("ลบ "+supplies[i][0]+"?")){supplies.splice(i,1
 var T={ok:["มีที่ว่าง","p-ok"],full:["เต็มแล้ว","p-full"]},U={ok:["มีสินค้า","p-ok"],lim:["จำกัด","p-lim"],out:["หมด","p-full"]};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
+/* ===== แผนที่จริงกรุงเทพมหานคร (Leaflet + OpenStreetMap) ===== */
 var lmapObj=null,lyrAlerts=null,lyrPlaces=null,bkkCenter=[13.7563,100.5018],areaMarkers=[];
 function initRealMap(){
  if(lmapObj||typeof L==="undefined"||!document.getElementById("lmap"))return;
- lmapObj=L.map("lmap",{zoomControl:false,attributionControl:false}).setView(bkkCenter,11);
+ lmapObj=L.map("lmap",{zoomControl:false}).setView(bkkCenter,11);
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-  maxZoom:19
+  maxZoom:19,
+  attribution:"&copy; OpenStreetMap"
  }).addTo(lmapObj);
  lyrAlerts=L.layerGroup().addTo(lmapObj);
  lyrPlaces=L.layerGroup().addTo(lmapObj);
@@ -195,4 +197,42 @@ function kin(){var n=function(v){return v.toLocaleString("en-US")},
  a=[["เสี่ยงภัยสูง",stats.R,"พื้นที่","r"],["เฝ้าระวัง",stats.W,"พื้นที่","a"],["ปลอดภัย",stats.S,"พื้นที่","g"]],
  g1=a.map(function(x){return'<span class="k"><small>'+x[0]+'</small><b class="'+x[3]+'">'+n(x[1])+'</b><small>'+x[2]+'</small></span><span class="sp">≈</span>'}).join(""),
  b=["ฉุกเฉิน โทร <b>1784</b>","กทม. โทร <b>1555</b>","แพทย์ฉุกเฉิน <b>1669</b>","ตำรวจ <b>191</b>","ตัดไฟที่เบรกเกอร์ก่อนน้ำเข้าบ้าน","ยกของมีค่าขึ้นที่สูง"],
- g2=b.map(function(x){
+ g2=b.map(function(x){return'<span class="o">'+x+'</span><span class="sp">·</span>'}).join(""),
+ w=function(g){return'<div class="grp">'+g+'</div><div class="grp" aria-hidden="true">'+g+'</div>'};
+ document.getElementById("tk").innerHTML=w(g1);document.getElementById("tk2").innerHTML=w(g2)}
+document.getElementById("kp").onclick=function(){var p=this.parentNode.classList.toggle("pz");this.textContent=p?"▶":"❚❚";this.setAttribute("aria-pressed",p);this.setAttribute("aria-label",p?"เล่นข้อความเคลื่อนที่":"หยุดข้อความเคลื่อนที่")};
+
+var IC={"💧":"M12 2.700s-6.500 6.700-6.500 11.300a6.500 6.500 0 0 0 13 0C18.500 9.400 12 2.700 12 2.700z","🏠":"M3 10.500 12 3l9 7.500V21H3zM9 21v-6h6v6","📍":"M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21zM12 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z","📦":"M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8","🏫":"M4 21V4h12v17M16 9h4v12M8 8h4M8 12h4M8 16h4M2 21h20","🆘":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM5.600 5.600l3.900 3.900M14.500 14.500l3.900 3.900M18.400 5.600l-3.900 3.900M9.500 14.500l-3.900 3.900","🚨":"M7 18v-6a5 5 0 0 1 10 0v6M5 21h14v-3H5zM12 3v2M4.500 6l1.400 1.400M19.500 6l-1.400 1.400","📰":"M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h5","⚙":"M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900 7 7M17 17l2.100 2.100M19.100 4.900 17 7M7 17l-2.100 2.100","⚠":"M12 3 2 20h20zM12 10v5M12 17.500v.1","🔶":"M12 3 21 12 12 21 3 12z","✅":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.500l3 3 5-6","👥":"M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.300a3.500 3.500 0 0 1 0 6.400M18 14.400c2.200.7 3.500 2.600 3.500 5.600","📊":"M4 20V10M10 20V4M16 20v-7M22 20H2","🗺":"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14","✏":"M4 20h4L19 9l-4-4L4 16zM13 7l4 4","🛡":"M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z","🔔":"M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4","🏛":"M3 9l9-5 9 5zM5 10v8M9.500 10v8M14.500 10v8M19 10v8M3 21h18","📖":"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7","🎒":"M9 7V5a3 3 0 0 1 6 0v2M6 7h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM9 15h6","❓":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .9-1 1.700M12 17v.1","📞":"M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z","ℹ":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.500v.1","🔐":"M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3","👁":"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z","👤":"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.600-6 8-6s8 2 8 6","📏":"M3 15 15 3l6 6L9 21zM7 11l2 2M10 8l2 2M13 5l2 2","🛏":"M3 19V6M3 14h18v5M21 14v-2a3 3 0 0 0-3-3h-7v5","⛔":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.500 8.500l7 7M15.500 8.500l-7 7","🟡":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8","🍚":"M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.500 1.500-3 5-3 8h3","🚿":"M12 2.700s-6.500 6.700-6.500 11.300a6.500 6.500 0 0 0 13 0C18.500 9.400 12 2.700 12 2.700z","💊":"M9 21a5 5 0 0 1-3.500-8.500L13 5a5 5 0 0 1 7 7l-7.500 7.500A5 5 0 0 1 9 21zM9.500 9.500l5 5","🔌":"M13 2 4 14h7l-1 8 9-12h-7z","🐕":"M12 20S4 15 4 9.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15 12 20 12 20z","🧭":"M3 11 21 3l-8 18-2-8z","📋":"M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h6","🕒":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2","🗑":"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6","💾":"M5 3h11l4 4v14H5zM8 3v5h7M8 21v-7h8v7","🏪":"M4 9l1.500-5h13L20 9M4 9h16v12H4zM9 21v-6h6v6","🛕":"M3 9l9-5 9 5zM5 10v8M9.500 10v8M14.500 10v8M19 10v8M3 21h18","🏥":"M4 21V5h16v16M12 9v6M9 12h6M2 21h20","⛺":"M3 20 12 4l9 16zM12 20v-6","🚚":"M2 6h12v10H2zM14 9h4l4 4v3h-8zM6 19v.1M18 19v.1","🧥":"M8 4 3 7l2 4 3-1v11h8V10l3 1 2-4-5-3a4 4 0 0 1-8 0z","🇹🇭":"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5","☰":"M4 7h16M4 12h16M4 17h16"},
+RX=new RegExp("("+Object.keys(IC).join("|")+")\uFE0F?","g");
+function ico(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),a=[],n;
+ while(n=w.nextNode()){if(n.nodeValue.search(RX)>-1&&!/^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(n.parentNode.nodeName))a.push(n)}
+ a.forEach(function(n){var t=document.createElement("template");t.innerHTML=esc(n.nodeValue).replace(RX,function(m,k){return'<svg class="ic" data-k="'+k+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>'});n.replaceWith(t.content)})}
+var OL={"🏪":"ร้านค้า","🛕":"วัด","🏥":"สถานพยาบาล","🏫":"โรงเรียน","⛺":"เต็นท์","🚚":"รถแจก"};
+[].forEach.call(document.querySelectorAll("#sc option,#xc option"),function(o){var v=o.textContent.trim();o.value=v;o.textContent=OL[v]||v});
+[].forEach.call(document.querySelectorAll("[placeholder]"),function(x){x.placeholder=x.placeholder.replace(/^🔍\s*/,"")});
+var icoT;new MutationObserver(function(){cancelAnimationFrame(icoT);icoT=requestAnimationFrame(ico)}).observe(document.body,{childList:true,subtree:true,characterData:true});ico();
+
+function drawLv(){var el=document.getElementById("lvl");if(!el)return;
+ var ks=["r","w","s"],on=ks.filter(function(k){return!hid[k]}),all=on.length===3,tot={r:stats.R,w:stats.W,s:stats.S},ord={r:0,w:1,s:2},
+ ch=[["all","ทั้งหมด"],["r","เสี่ยงภัย"],["w","เฝ้าระวัง"],["s","ปลอดภัย"]].map(function(c){var a=c[0]==="all"?all:(on.length===1&&on[0]===c[0]);return'<button data-k="'+c[0]+'"'+(a?' class="on"':'')+'>'+c[1]+(c[0]==="all"?'':' '+tot[c[0]])+'</button>'}).join(""),
+ L=areas.map(function(p,i){return[p,i]}).filter(function(o){return!hid[o[0][3]]}).sort(function(a,b){return ord[a[0][3]]-ord[b[0][3]]});
+ el.innerHTML='<div class="chips">'+ch+'</div>'+(L.map(function(o){var p=o[0];return'<button class="lv" data-i="'+o[1]+'"><i style="background:'+RC[p[3]][0]+'"></i><span><b>'+esc(p[0])+'</b><small>'+RC[p[3]][1]+'</small></span><em>ดูบนแผนที่ ›</em></button>'}).join("")||'<div class="empty">ไม่มีพื้นที่ในระดับนี้</div>')}
+function setLv(k){hid={};if(k!=="all")["r","w","s"].forEach(function(x){if(x!==k)hid[x]=true});[].forEach.call(document.querySelectorAll(".leg div"),function(d,i){d.classList.toggle("off",!!hid["rws"[i]])});resetVB();draw()}
+document.getElementById("lvl").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.k){setLv(b.dataset.k)}else{showPop(+b.dataset.i)}};
+[].forEach.call(document.querySelectorAll(".stats .st"),function(d,i){var t=["ดูพื้นที่เสี่ยงภัย ›","ดูพื้นที่เฝ้าระวัง ›","ดูพื้นที่ปลอดภัย ›","ดูศูนย์พักพิง ›"][i],f=function(){if(i<3){go("map");setLv("rws"[i])}else go("shelter");scrollTo({top:0,behavior:"smooth"})};
+ d.tabIndex=0;d.setAttribute("role","button");d.insertAdjacentHTML("beforeend",'<span class="sg">'+t+'</span>');d.onclick=f;d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}});
+draw();
+
+function ssm(){return{new:["รอตรวจสอบ","p-lim"],prog:["กำลังดำเนินการ","p-prog"],fwd:["ส่งต่อหน่วยงานแล้ว","p-ok"],done:["ช่วยเหลือแล้ว","p-ok"]}}
+function drawSol(){var S=ssm();sol.innerHTML=reqs.map(function(r,i){var s=S[r[5]||"prog"];return'<div class="row sr" role="button" tabindex="0" data-i="'+i+'"><div class="sosi">SOS</div><div class="t"><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div><small>'+r[2]+' น.</small><span class="pill '+s[1]+'">'+s[0]+'</span><span class="ch">›</span></div>'}).join("")||'<div class="empty">ยังไม่มีคำขอ</div>'}
+var sdlg=document.createElement("dialog");sdlg.id="sdt";document.body.appendChild(sdlg);
+function cpT(t){try{navigator.clipboard.writeText(t).then(function(){toast("📋 คัดลอกข้อความแจ้งเหตุแล้ว")},function(){toast("คัดลอกไม่สำเร็จ")})}catch(e){toast("คัดลอกไม่สำเร็จ")}}
+function sosTxt(r){return"แจ้งขอความช่วยเหลือ (น้ำท่วม กทม.)\n"+r[0]+"\nเบอร์โทร: "+(r[3]||"-")+"\n"+r[1]+"\nรายละเอียด: "+(r[4]||"-")+"\nเวลา: "+r[2]+" น."}
+function openSos(i){var r=reqs[i],s=ssm()[r[5]||"prog"],loc=r[1].replace(/^พิกัด:\s*/,""),nm=r[0].replace(/^ขอความช่วยเหลือจาก\s*/,"")||r[0];
+ sdlg.innerHTML='<h3>🚨 รายละเอียดคำขอ SOS</h3><span class="pill '+s[1]+'" style="display:inline-block;margin-bottom:12px">'+s[0]+'</span><dl class="dl"><dt>ผู้ขอ</dt><dd>'+esc(nm)+'</dd><dt>เบอร์โทร</dt><dd>'+(r[3]?'<a href="tel:'+esc(r[3])+'" style="color:var(--blue);font-weight:600">'+esc(r[3])+'</a>':'-')+'</dd><dt>พิกัด</dt><dd>'+esc(loc)+'</dd><dt>รายละเอียด</dt><dd>'+esc(r[4]||"-")+'</dd><dt>เวลา</dt><dd>'+r[2]+' น.</dd></dl>'+
+ '<div class="ag"><b>ส่งต่อให้หน่วยงาน</b><a class="pr" href="tel:1555">📞 โทร กทม. 1555</a><a class="pr" href="tel:1784">📞 โทร ปภ. 1784</a><a href="tel:1669">📞 แพทย์ฉุกเฉิน 1669</a><a href="tel:191">📞 ตำรวจ 191</a><button data-a="sh">📋 แชร์ / คัดลอกข้อความแจ้งเหตุ</button><a target="_blank" rel="noopener" href="'+mapU(loc,"")+'">🧭 เปิดตำแหน่งในแผนที่</a>'+(authed?'<button data-a="fwd">✅ บันทึกว่าส่งต่อแล้ว</button><button data-a="done">✅ บันทึกว่าช่วยเหลือแล้ว</button>':'')+'</div>'+
+ '<p class="note">ระบบนี้ยังไม่ส่งข้อมูลเข้าหน่วยงานโดยอัตโนมัติ กรุณาโทรหรือแชร์ข้อความให้เจ้าหน้าที่ กรณีเสี่ยงต่อชีวิตให้โทรทันที</p><div class="btns"><button data-a="x" style="background:var(--soft);color:var(--ink)">ปิด</button></div>';
+ sdlg.onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var a=b.dataset.a;if(a==="x")sdlg.close();else if(a==="sh"){var t=sosTxt(r);if(navigator.share){navigator.share({text:t}).catch(function(){cpT(t)})}else cpT(t)}else{r[5]=a;if(window.dbSetSos)dbSetSos(r,a);draw();openSos(i);toast("✅ บันทึกสถานะแล้ว")}};
+ if(!sdlg.open)sdlg.showModal()}
+sol.onclick=function(e){var r=e.target.closest(".sr");if(r)openSos(+r.dataset.i)};
+sol.onkeydown=function(e){var r=e.target.closest(".sr");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSos(+r.dataset.i)}};
