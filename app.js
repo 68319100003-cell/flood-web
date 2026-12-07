@@ -257,3 +257,25 @@ function openSos(i){var r=reqs[i],s=ssm()[r[5]||"prog"],loc=r[1].replace(/^พ�
  if(!sdlg.open)sdlg.showModal()}
 sol.onclick=function(e){var r=e.target.closest(".sr");if(r)openSos(+r.dataset.i)};
 sol.onkeydown=function(e){var r=e.target.closest(".sr");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSos(+r.dataset.i)}};
+/* เชื่อมต่อปุ่มแถบเมนูด้านล่างบนมือถือ */
+document.addEventListener("click", function(e) {
+  var btn = e.target.closest("#bnav button, .bnav button, nav.bottom button, footer nav button");
+  if (!btn) return;
+  var v = btn.dataset.v;
+  if (v) {
+    if (v === "sos" && typeof sos !== "undefined" && sos.showModal) {
+      sos.showModal();
+    } else if (v === "menu" && typeof tsd === "function") {
+      tsd();
+    } else {
+      document.body.dataset.v = v;
+      [].forEach.call(document.querySelectorAll("#nav button, #bnav button, .bnav button"), function(x) {
+        x.classList.toggle("on", x.dataset.v === v);
+      });
+      if (v === "map" && typeof lmapObj !== "undefined" && lmapObj) {
+        setTimeout(function() { lmapObj.invalidateSize(); }, 150);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+});
