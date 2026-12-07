@@ -53,15 +53,36 @@ function delSup(i){if(confirm("ลบ "+supplies[i][0]+"?")){supplies.splice(i,1
 var T={ok:["มีที่ว่าง","p-ok"],full:["เต็มแล้ว","p-full"]},U={ok:["มีสินค้า","p-ok"],lim:["จำกัด","p-lim"],out:["หมด","p-full"]};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
-/* ===== แผนที่จริงกรุงเทพมหานคร (Leaflet + OpenStreetMap) ===== */
+/* ===== แผนที่จริงกรุงเทพมหานคร (Leaflet + OpenStreetMap เฉพาะขอบเขต กทม.) ===== */
 var lmapObj=null,lyrAlerts=null,lyrPlaces=null,bkkCenter=[13.7563,100.5018],areaMarkers=[];
+var bkkBounds=[[13.48,100.32],[13.97,100.94]];
 function initRealMap(){
  if(lmapObj||typeof L==="undefined"||!document.getElementById("lmap"))return;
- lmapObj=L.map("lmap",{zoomControl:false}).setView(bkkCenter,11);
+ lmapObj=L.map("lmap",{
+  zoomControl:false,
+  attributionControl:false,
+  maxBounds:bkkBounds,
+  maxBoundsViscosity:1.0,
+  minZoom:10
+ }).setView(bkkCenter,11);
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-  maxZoom:19,
-  attribution:"&copy; OpenStreetMap"
+  maxZoom:19
  }).addTo(lmapObj);
+
+ /* ดึงเส้นขอบเขตจังหวัดกรุงเทพมหานครมาทำฉากบังจังหวัดอื่นรอบข้าง */
+ fetch("https://nominatim.openstreetmap.org/search?state=%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3&country=Thailand&polygon_geojson=1&format=json&limit=1")
+  .then(function(r){return r.json()})
+  .then(function(d){
+   if(!d||!d[0]||!d[0].geojson)return;
+   var g=d[0].geojson,world=[[-90,-180],[-90,180],[90,180],[90,-180]],holes=[];
+   if(g.type==="Polygon"){holes.push(g.coordinates[0])}
+   else if(g.type==="MultiPolygon"){g.coordinates.forEach(function(p){holes.push(p[0])})}
+   L.geoJSON({type:"Feature",geometry:{type:"Polygon",coordinates:[world].concat(holes)}},{
+    style:{fillColor:"#0b1b33",fillOpacity:0.55,color:"#1558e6",weight:2.5,opacity:0.9},
+    interactive:false
+   }).addTo(lmapObj);
+  }).catch(function(){});
+
  lyrAlerts=L.layerGroup().addTo(lmapObj);
  lyrPlaces=L.layerGroup().addTo(lmapObj);
  L.control.layers(null,{
@@ -230,7 +251,7 @@ function cpT(t){try{navigator.clipboard.writeText(t).then(function(){toast("📋
 function sosTxt(r){return"แจ้งขอความช่วยเหลือ (น้ำท่วม กทม.)\n"+r[0]+"\nเบอร์โทร: "+(r[3]||"-")+"\n"+r[1]+"\nรายละเอียด: "+(r[4]||"-")+"\nเวลา: "+r[2]+" น."}
 function openSos(i){var r=reqs[i],s=ssm()[r[5]||"prog"],loc=r[1].replace(/^พิกัด:\s*/,""),nm=r[0].replace(/^ขอความช่วยเหลือจาก\s*/,"")||r[0];
  sdlg.innerHTML='<h3>🚨 รายละเอียดคำขอ SOS</h3><span class="pill '+s[1]+'" style="display:inline-block;margin-bottom:12px">'+s[0]+'</span><dl class="dl"><dt>ผู้ขอ</dt><dd>'+esc(nm)+'</dd><dt>เบอร์โทร</dt><dd>'+(r[3]?'<a href="tel:'+esc(r[3])+'" style="color:var(--blue);font-weight:600">'+esc(r[3])+'</a>':'-')+'</dd><dt>พิกัด</dt><dd>'+esc(loc)+'</dd><dt>รายละเอียด</dt><dd>'+esc(r[4]||"-")+'</dd><dt>เวลา</dt><dd>'+r[2]+' น.</dd></dl>'+
- '<div class="ag"><b>ส่งต่อให้หน่วยงาน</b><a class="pr" href="tel:1555">📞 โทร กทม. 1555</a><a class="pr" href="tel:1784">📞 โทร ปภ. 1784</a><a href="tel:1669">📞 แพทย์ฉุกเฉิน 1669</a><a href="tel:191">📞 ตำรวจ 191</a><button data-a="sh">📋 แชร์ / คัดลอกข้อความแจ้งเหตุ</button><a target="_blank" rel="noopener" href="'+mapU(loc,"")+'">🧭 เปิดตำแหน่งในแผนที่</a>'+(authed?'<button data-a="fwd">✅ บันทึกว่าส่งต่อแล้ว</button><button data-a="done">✅ บันทึกว่าช่วยเหลือแล้ว</button>':'')+'</div>'+
+ '<div class="ag"><b>ส่งต่อให้หน่วยงาน</b><a class="pr" href="tel:1555">📞 โทร กทม. 1555</a><a class="pr" href="tel:1784">📞 โทร ปภ. 1784</a><a class="pr" href="tel:1669">📞 แพทย์ฉุกเฉิน 1669</a><a class="pr" href="tel:191">📞 ตำรวจ 191</a><button data-a="sh">📋 แชร์ / คัดลอกข้อความแจ้งเหตุ</button><a target="_blank" rel="noopener" href="'+mapU(loc,"")+'">🧭 เปิดตำแหน่งในแผนที่</a>'+(authed?'<button data-a="fwd">✅ บันทึกว่าส่งต่อแล้ว</button><button data-a="done">✅ บันทึกว่าช่วยเหลือแล้ว</button>':'')+'</div>'+
  '<p class="note">ระบบนี้ยังไม่ส่งข้อมูลเข้าหน่วยงานโดยอัตโนมัติ กรุณาโทรหรือแชร์ข้อความให้เจ้าหน้าที่ กรณีเสี่ยงต่อชีวิตให้โทรทันที</p><div class="btns"><button data-a="x" style="background:var(--soft);color:var(--ink)">ปิด</button></div>';
  sdlg.onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var a=b.dataset.a;if(a==="x")sdlg.close();else if(a==="sh"){var t=sosTxt(r);if(navigator.share){navigator.share({text:t}).catch(function(){cpT(t)})}else cpT(t)}else{r[5]=a;if(window.dbSetSos)dbSetSos(r,a);draw();openSos(i);toast("✅ บันทึกสถานะแล้ว")}};
  if(!sdlg.open)sdlg.showModal()}
