@@ -206,3 +206,4 @@ document.addEventListener("click",function(e){if((document.body.dataset.v||"all"
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
   window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 }
+var _drawSh=drawSh;drawSh=function(){_drawSh();var c=document.querySelectorAll("#shl .it");shelters.filter(function(s){return(shf==="all"||s[2]===shf)&&(!shq||(s[0]+s[1]).toLowerCase().indexOf(shq)>-1)}).sort(function(a,b){return shS==="km"?shx(a).km-shx(b).km:shS==="free"?(shx(b).cap-shx(b).occ)-(shx(a).cap-shx(a).occ):0}).forEach(function(s,i){if(s[3]&&c[i]){var t=c[i].querySelector(".th");if(t){t.classList.add("has-img");t.innerHTML='<img src="'+esc(s[3])+'" alt="'+esc(s[0])+'" loading="lazy">';t.onclick=function(){window.open(s[3],"_blank")}}}})};
