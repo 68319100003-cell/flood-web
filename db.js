@@ -12,9 +12,9 @@ function api(p,o,tok){o=o||{};var h={apikey:KEY,"Content-Type":"application/json
 function loc(a,p){return(a||"")+(p?" จ."+p:"")}
 function fail(e){if(/^401/.test(e.message)){logout();toast("หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่")}else toast("ทำรายการไม่สำเร็จ")}
 function load(){return Promise.all([
- api("/rest/v1/alerts?select=*&status=eq.approved&order=created_at"),
- api("/rest/v1/shelters?select=*&status=eq.approved&availability=neq.closed&order=created_at"),
- api("/rest/v1/supply_points?select=*&status=eq.approved&order=created_at")]).then(function(r){
+api("/rest/v1/alerts?select=*&status=eq.approved&province=eq.กรุงเทพมหานคร&order=created_at"),
+ api("/rest/v1/shelters?select=*&status=eq.approved&province=eq.กรุงเทพมหานคร&order=created_at"),
+ api("/rest/v1/supply_points?select=*&status=eq.approved&province=eq.กรุงเทพมหานคร&order=created_at")]).then(function(r){
  var K={high:"r",watch:"w",safe:"s"},c={r:0,w:0,s:0};
  areas.length=pins.length=shelters.length=supplies.length=0;
 r[0].forEach(function(a){var k=K[a.level];c[k]++;var xy=XY[a.province];if(xy){areas.push([loc(a.area_name,a.province),xy[0],xy[1],k]);pins.push([xy[0],xy[1],RC[k][0]])}});
