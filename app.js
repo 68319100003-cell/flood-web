@@ -1,0 +1,208 @@
+var shelters=[["โรงเรียนวัดท่าพระ","อ.เมือง จ.นครสวรรค์","ok"],["ศูนย์กีฬาเทศบาลนคร","อ.เมือง จ.ปทุมธานี","ok"],["อาคารชุมชนบางใหญ่","อ.บางใหญ่ จ.นนทบุรี","full"]],
+supplies=[["ตลาดชุมชนบ้านใหม่","น้ำดื่ม อาหารแห้ง","ok","🏪"],["วัดกลางเมือง","น้ำดื่ม อาหารพร้อมทาน","ok","🛕"],["โรงพยาบาลประจำจังหวัด","น้ำดื่ม ยาเวชภัณฑ์","lim","🏥"]],
+reqs=[["ขอความช่วยเหลือด่วน","พิกัด: ต.บางพลี อ.บางพลี จ.สมุทรปราการ","14:32"]],
+pins=[[370,110,"#e53935"],[420,300,"#e53935"],[400,470,"#e53935"],[470,500,"#f5a000"],[330,230,"#f5a000"],[560,340,"#1e9e48"]];
+var areas=[["อ.เมือง จ.นครสวรรค์",370,110,"r"],["อ.บางบาล จ.อยุธยา",420,300,"r"],["อ.บางพลี จ.สมุทรปราการ",400,470,"r"],["อ.บางใหญ่ จ.นนทบุรี",470,500,"w"],["อ.เมือง จ.เชียงใหม่",330,230,"w"],["อ.เมือง จ.ชลบุรี",560,340,"s"]],RC={r:["#e53935","เสี่ยงภัย"],w:["#f5a000","เฝ้าระวัง"],s:["#1e9e48","ปลอดภัย"]},NX={r:"w",w:"s",s:"r"},authed=false;
+function addS(){var n=an.value.trim(),a=aa.value.trim();if(!n||!a){alert("กรุณากรอกชื่อและพื้นที่");return}shelters.push([n,a,as.value]);an.value=aa.value="";draw()}
+function togS(i){shelters[i][2]=shelters[i][2]==="ok"?"full":"ok";draw()}
+function delS(i){if(confirm("ลบ "+shelters[i][0]+"?")){shelters.splice(i,1);draw()}}
+function cyc(i){areas[i][3]=NX[areas[i][3]];draw()}
+var stats={R:12,W:18,S:42,A:2850};
+var shf="all",spf="all",spq="",hid={};
+var shq="",shS="def",spS="def",spk="all",FAC=["🍚 อาหาร","🛏️ ที่นอน","🚿 ห้องน้ำ","💊 พยาบาล","🔌 ไฟฟ้า","🐕 รับสัตว์เลี้ยง"];
+function fx(s){return(spf==="all"||s[2]===spf)&&(spk==="all"||new RegExp(spk).test(s[1].split(" · ")[0]))&&(!spq||(s[0]+s[1]).toLowerCase().indexOf(spq)>-1)}
+function hs(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+function mapU(n,a){return"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(n+" "+a)}
+function cp(t){try{navigator.clipboard.writeText(t).then(function(){toast("📋 คัดลอกที่อยู่แล้ว")},function(){toast(t)})}catch(e){toast(t)}}
+function sm(i,n,l){return'<div><b>'+n+'</b><small>'+i+' '+l+'</small></div>'}
+function shx(s){var h=hs(s[0]),c=100+(h%8)*50;return{cap:c,occ:s[2]==="full"?c:Math.round(c*(.25+(h%50)/100)),km:1+(h%90)/10,fac:FAC.filter(function(_,k){return k<2||(h>>k)&1})}}
+function spx(s){var h=hs(s[0]);return{km:1+(h%70)/10,p:s[2]==="ok"?60+h%36:s[2]==="lim"?20+h%25:0,min:2+h%55}}
+function drawSh(){
+ var L=shelters.map(function(s,i){return{s:s,i:i,x:shx(s)}}),free=0,ok=0;
+ L.forEach(function(o){if(o.s[2]==="ok")ok++;free+=o.x.cap-o.x.occ});
+ shsum.innerHTML=sm("🏫",L.length,"ศูนย์ทั้งหมด")+sm("✅",ok,"มีที่ว่าง")+sm("⛔",L.length-ok,"เต็มแล้ว");
+ L=L.filter(function(o){return(shf==="all"||o.s[2]===shf)&&(!shq||(o.s[0]+o.s[1]).toLowerCase().indexOf(shq)>-1)});
+ if(shS==="km")L.sort(function(a,b){return a.x.km-b.x.km});if(shS==="free")L.sort(function(a,b){return(b.x.cap-b.x.occ)-(a.x.cap-a.x.occ)});
+ shl.innerHTML=L.map(function(o,k){var s=o.s,x=o.x,p=Math.round(x.occ*100/x.cap);
+  return'<div class="it" style="animation-delay:'+k*50+'ms"><div class="top"><div class="th">🏫</div><div class="t"><b>'+esc(s[0])+'</b><small>📍 '+esc(s[1])+' · 📏 '+x.km.toFixed(1)+' กม.</small></div><span class="pill '+T[s[2]][1]+'">'+T[s[2]][0]+'</span></div><div class="more"><div class="fac">'+x.fac.map(function(f){return'<span>'+f+'</span>'}).join("")+'</div><div class="act"><a class="mini" target="_blank" rel="noopener" href="'+mapU(s[0],s[1])+'">🧭 นำทาง</a><button class="mini" onclick="cp(shelters['+o.i+'][0]+\' \'+shelters['+o.i+'][1])">📋 คัดลอกที่อยู่</button></div></div></div>'}).join("")||'<div class="empty">ไม่พบศูนย์พักพิงตามตัวกรอง</div>'}
+function drawSp(){
+ var L=supplies.map(function(s,i){return{s:s,i:i,x:spx(s)}}),c={ok:0,lim:0,out:0};L.forEach(function(o){c[o.s[2]]++});
+ spsum.innerHTML=sm("📍",L.length,"จุดแจกทั้งหมด")+sm("✅",c.ok,"มีสินค้า")+sm("🟡",c.lim,"จำกัด")+sm("⛔",c.out,"หมด");
+ L=L.filter(function(o){return fx(o.s)});
+ if(spS==="km")L.sort(function(a,b){return a.x.km-b.x.km});if(spS==="stock")L.sort(function(a,b){return b.x.p-a.x.p});
+ spl.innerHTML=L.map(function(o,k){var s=o.s,x=o.x,tg=s[1].split(" · ")[0].split(/\s+/).filter(Boolean);
+  return'<div class="it" style="animation-delay:'+k*50+'ms"><div class="top"><div class="th">'+s[3]+'</div><div class="t"><b>'+esc(s[0])+'</b><small>'+esc(s[1])+'</small></div><span class="pill '+U[s[2]][1]+'">'+U[s[2]][0]+'</span>'+(authed&&s[4]?'<button class="mini d" onclick="delSup('+o.i+')">ลบ</button>':'')+'</div><div class="more"><div class="fac" style="margin:0 0 10px">'+tg.map(function(f){return'<span>'+esc(f)+'</span>'}).join("")+'</div><div class="bar"><i class="b-'+(x.p>=60?"g":x.p>=30?"a":"r")+'" style="width:'+x.p+'%"></i></div><div class="bm"><span>📦 สต็อก '+(x.p?x.p+"%":"หมด")+'</span><span>📏 '+x.km.toFixed(1)+' กม. · 🕒 อัปเดต '+x.min+' นาทีที่แล้ว</span></div><div class="act"><a class="mini" target="_blank" rel="noopener" href="'+mapU(s[0],"")+'">🧭 นำทาง</a><button class="mini" onclick="cp(supplies['+o.i+'][0])">📋 คัดลอกชื่อ</button></div></div></div>'}).join("")||'<div class="empty">ไม่พบสถานที่ตามที่ค้นหา</div>'}
+
+function cnt(el,to){var f=+el.dataset.v||0,t0=performance.now();el.dataset.v=to;if(f===to||matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=to.toLocaleString("en-US");return}
+ (function s(t){var k=Math.min((t-t0)/900,1),e=1-Math.pow(1-k,3);el.textContent=Math.round(f+(to-f)*e).toLocaleString("en-US");if(k<1)requestAnimationFrame(s)})(t0)}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(t.h);t.h=setTimeout(function(){t.classList.remove("on")},3200)}
+function go(v){document.querySelector('nav [data-v="'+v+'"]').click()}
+function showStats(){cnt(nR,stats.R);cnt(nW,stats.W);cnt(nS,stats.S);cnt(nA,stats.A);
+ var m="⚠️ แจ้งเตือน: พื้นที่เสี่ยงภัยสูง "+stats.R+" แห่ง · เฝ้าระวัง "+stats.W+" แห่ง · ผู้ประสบภัย "+stats.A.toLocaleString("en-US")+" คน · ติดตามประกาศจากหน่วยงานท้องถิ่น · ขอความช่วยเหลือฉุกเฉินโทร 1784 / 191";kin()}
+function fillStats(){eR.value=stats.R;eW.value=stats.W;eS.value=stats.S;eA.value=stats.A}
+function saveStats(){var v=[eR,eW,eS,eA].map(function(x){return parseInt(x.value,10)});if(v.some(function(n){return isNaN(n)||n<0})){alert("กรุณากรอกตัวเลขตั้งแต่ 0 ขึ้นไปให้ครบทุกช่อง");return}stats={R:v[0],W:v[1],S:v[2],A:v[3]};showStats();toast("✅ บันทึกตัวเลขภาพรวมแล้ว")}
+function togSF(){sfw.hidden=!sfw.hidden}
+function addSup(){var n=sn.value.trim();if(!n){alert("กรุณากรอกชื่อสถานที่");return}var it=si.value.trim(),a=sa.value.trim();supplies.unshift([n,[it,a].filter(Boolean).join(" · ")||"-",ss.value,sc.value,1]);sn.value=si.value=sa.value="";sfw.hidden=true;draw()}
+function delSup(i){if(confirm("ลบ "+supplies[i][0]+"?")){supplies.splice(i,1);resetSup();draw();toast("🗑️ ลบแล้ว")}}
+var T={ok:["มีที่ว่าง","p-ok"],full:["เต็มแล้ว","p-full"]},U={ok:["มีสินค้า","p-ok"],lim:["จำกัด","p-lim"],out:["หมด","p-full"]};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var LL=[[15.70,100.14],[14.43,100.49],[13.60,100.71],[13.86,100.41],[18.79,98.98],[13.36,100.98]],lmapObj,lyr;
+var vb=[180,20,620,740],vbT,drag=null,moved=false;
+function nm(n){return n.indexOf("จ.")>-1?n.split("จ.")[1].trim():n}
+function renderPins(){var k=vb[2]/620,pn="",lb="";
+ areas.forEach(function(p,i){if(hid[p[3]])return;var c=RC[p[3]][0],r=8*k;
+  pn+=(p[3]==="r"?'<circle class="pulse" cx="'+p[1]+'" cy="'+p[2]+'" r="'+(r+1)+'" fill="'+c+'"/>':'')+'<circle data-i="'+i+'" cx="'+p[1]+'" cy="'+p[2]+'" r="'+r+'" fill="'+c+'" stroke="#fff" stroke-width="'+3*k+'" style="cursor:pointer"/>';
+  lb+='<text x="'+p[1]+'" y="'+(p[2]-14*k)+'" text-anchor="middle" font-size="'+13*k+'" font-weight="700" fill="#fff" stroke="#0b2b3d" stroke-width="'+3.2*k+'" paint-order="stroke" stroke-linejoin="round">'+nm(p[0])+'</text>'});
+ document.getElementById("pins").innerHTML=pn;document.getElementById("lbl").innerHTML=lb}
+function drawHeat(){var R={r:62,w:48,s:44},t='<circle cx="520" cy="260" r="60" fill="#1e9e48"/><circle cx="450" cy="610" r="50" fill="#1e9e48"/><circle cx="640" cy="170" r="50" fill="#1e9e48"/>';
+ areas.forEach(function(p){if(!hid[p[3]])t+='<circle cx="'+p[1]+'" cy="'+p[2]+'" r="'+R[p[3]]+'" fill="'+RC[p[3]][0]+'" opacity=".85"/>'});
+ document.getElementById("heat").innerHTML=t}
+function setVB(t,ms){var f=vb.slice(),t0=performance.now();ms=matchMedia("(prefers-reduced-motion:reduce)").matches?1:ms;cancelAnimationFrame(vbT);document.getElementById("pop").hidden=true;
+ (function s(n){var k=Math.min((n-t0)/ms,1),e=1-Math.pow(1-k,3);vb=f.map(function(v,j){return v+(t[j]-v)*e});document.getElementById("svg").setAttribute("viewBox",vb.join(" "));renderPins();if(k<1)vbT=requestAnimationFrame(s)})(t0)}
+function zoomTo(x,y,w,ms){w=Math.max(150,Math.min(620,w));var hh=w*740/620;setVB([Math.max(180,Math.min(800-w,x-w/2)),Math.max(20,Math.min(760-hh,y-hh/2)),w,hh],ms||450)}
+function zoom(f){zoomTo(vb[0]+vb[2]/2,vb[1]+vb[3]/2,vb[2]/f)}
+function resetVB(){setVB([180,20,620,740],500)}
+function showPop(i){var c=document.querySelector('#pins circle[data-i="'+i+'"]');if(!c)return;var p=areas[i],m=document.querySelector(".map").getBoundingClientRect(),b=c.getBoundingClientRect(),o=document.getElementById("pop");
+ o.innerHTML="<b>📍 "+p[0]+"</b><span class='pill' style='background:"+RC[p[3]][0]+"'>"+RC[p[3]][1]+"</span><button onclick=\"go('shelter')\">ดูศูนย์พักพิง</button>";
+ o.hidden=false;o.style.left=Math.min(Math.max(b.left-m.left+b.width/2-110,8),m.width-228)+"px";o.style.top=Math.max(b.top-m.top-o.offsetHeight-12,8)+"px"}
+function drawMap(){drawHeat();renderPins();drawLv();drawSol();
+ var ord={r:0,w:1,s:2},rows=[];areas.forEach(function(p,i){if(!hid[p[3]])rows.push([i,p[3]])});rows.sort(function(a,b){return ord[a[1]]-ord[b[1]]});
+ document.getElementById("alb").innerHTML=rows.map(function(o){var p=areas[o[0]];return'<button data-i="'+o[0]+'"><i style="background:'+RC[o[1]][0]+'"></i><span>'+p[0]+'</span><em>'+RC[o[1]][1]+'</em></button>'}).join("")||'<div class="empty" style="padding:10px">ซ่อนทุกระดับอยู่</div>'}
+document.getElementById("alb").onclick=function(e){var b=e.target.closest("button");if(!b)return;var i=+b.dataset.i;zoomTo(areas[i][1],areas[i][2],260,600);setTimeout(function(){showPop(i)},650)};
+(function(){var sv=document.getElementById("svg"),mp=document.querySelector(".map");
+ sv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};moved=false});
+ window.addEventListener("pointermove",function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.abs(dx)+Math.abs(dy)<5)return;moved=true;
+  var sc=Math.min(sv.clientWidth/vb[2],sv.clientHeight/vb[3]);vb[0]=Math.max(180,Math.min(800-vb[2],vb[0]-dx/sc));vb[1]=Math.max(20,Math.min(760-vb[3],vb[1]-dy/sc));drag={x:e.clientX,y:e.clientY};sv.setAttribute("viewBox",vb.join(" "));document.getElementById("pop").hidden=true});
+ window.addEventListener("pointerup",function(){drag=null});
+ sv.addEventListener("click",function(e){if(moved){moved=false;return}var c=e.target.closest("[data-i]");if(c)showPop(+c.dataset.i);else document.getElementById("pop").hidden=true})})();
+var SUC={ok:"lim",lim:"out",out:"ok"},edI=-1;
+function cycSup(i){supplies[i][2]=SUC[supplies[i][2]];draw()}
+function resetSup(){edI=-1;xn.value=xi.value=xa.value="";xs.value="ok";xc.selectedIndex=0;xsb.textContent="+ เพิ่ม";xcn.hidden=true}
+function saveSup(){var n=xn.value.trim();if(!n){alert("กรุณากรอกชื่อสถานที่");return}var t=[xi.value.trim(),xa.value.trim()].filter(Boolean).join(" · ")||"-";
+ if(edI>=0){supplies[edI]=[n,t,xs.value,xc.value,supplies[edI][4]];toast("✅ แก้ไขจุดแจกเสบียงแล้ว")}else{supplies.unshift([n,t,xs.value,xc.value,1]);toast("✅ เพิ่มจุดแจกเสบียงแล้ว")}
+ resetSup();draw()}
+function editSup(i){var s=supplies[i],q=s[1].split(" · ");edI=i;xn.value=s[0];xi.value=q[0]==="-"?"":q[0];xa.value=q[1]||"";xs.value=s[2];xc.value=s[3];xsb.textContent="💾 บันทึก";xcn.hidden=false;xn.focus()}
+function drawAdSp(){adSp.innerHTML=supplies.map(function(s,i){return'<div class="row"><div class="th" style="width:44px;height:44px;font-size:22px">'+s[3]+'</div><div class="t"><b>'+esc(s[0])+'</b><small>'+esc(s[1])+'</small></div><span class="pill '+U[s[2]][1]+'">'+U[s[2]][0]+'</span><button class="mini" onclick="cycSup('+i+')">สลับสถานะ</button><button class="mini" onclick="editSup('+i+')">แก้ไข</button><button class="mini d" onclick="delSup('+i+')">ลบ</button></div>'}).join("")||'<div class="empty">ยังไม่มีจุดแจกเสบียง</div>'}
+function draw(){
+ drawSh();drawSp();drawAdSp();
+ sol.innerHTML=reqs.map(function(r){return'<div class="row"><div class="sosi">SOS</div><div class="t"><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div><small>'+r[2]+' น.</small><button class="pill p-prog">กำลังดำเนินการ</button></div>'}).join("");
+ drawMap();
+ adS.innerHTML=shelters.map(function(s,i){return'<div class="row"><div class="t"><b>'+esc(s[0])+'</b><small>📍 '+esc(s[1])+'</small></div><span class="pill '+T[s[2]][1]+'">'+T[s[2]][0]+'</span><button class="mini" onclick="togS('+i+')">สลับสถานะ</button><button class="mini d" onclick="delS('+i+')">ลบ</button></div>'}).join("")||'<small>ยังไม่มีศูนย์พักพิง</small>';
+ adA.innerHTML=areas.map(function(p,i){return'<div class="row"><div class="t"><b>'+p[0]+'</b></div><span class="pill" style="background:'+RC[p[3]][0]+'">'+RC[p[3]][1]+'</span><button class="mini" onclick="cyc('+i+')">เปลี่ยนระดับ</button></div>'}).join("");
+ adC.textContent="ทั้งหมด "+reqs.length+" รายการ";showStats()}
+function send(){var n=fn.value.trim(),l=fl.value.trim();if(!n||!l){alert("กรุณากรอกชื่อและพิกัด");return}
+ var d=new Date(),t=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+ reqs.unshift(["ขอความช่วยเหลือจาก "+n,"พิกัด: "+l,t,fp.value.trim(),fd.value.trim(),"new"]);draw();sos.close();fn.value=fp.value=fl.value=fd.value="";toast("🚨 ส่งคำขอแล้ว ทีมจะติดต่อกลับโดยเร็ว · ฉุกเฉินโทร 1784 / 191")}
+document.getElementById("nav").onclick=function(e){var b=e.target.closest("button");if(!b)return;
+ 
+ [].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});document.body.dataset.v=b.dataset.v;[].forEach.call(document.querySelectorAll("#snav button"),function(x){x.classList.remove("on")});document.body.classList.remove("sd");
+ 
+ if(b.dataset.v==="admin"&&!authed)setTimeout(function(){lu.focus()},50)};
+function setA(v){authed=v;document.body.dataset.a=v?"1":"0";try{v?sessionStorage.setItem("fa","1"):sessionStorage.removeItem("fa")}catch(e){}}
+var KIT=[["อาหารและน้ำ",["น้ำดื่มสะอาด (เพียงพออย่างน้อย 3 วัน)","อาหารแห้งและอาหารกระป๋อง","อุปกรณ์เปิดกระป๋อง และช้อนส้อมใช้แล้วทิ้ง"]],["สุขภาพ",["ยาประจำตัวและยาสามัญประจำบ้าน","ชุดปฐมพยาบาล","หน้ากากอนามัยและเจลแอลกอฮอล์","สิ่งของจำเป็นสำหรับเด็กและผู้สูงอายุ (นม ผ้าอ้อม)"]],["การสื่อสารและแสงสว่าง",["ไฟฉายและถ่านสำรอง","แบตเตอรี่สำรองที่ชาร์จเต็ม","วิทยุพกพา","นกหวีดสำหรับขอความช่วยเหลือ"]],["เอกสารและของใช้ส่วนตัว",["เอกสารสำคัญในถุงกันน้ำ (บัตรประชาชน ทะเบียนบ้าน กรมธรรม์)","เงินสดจำนวนหนึ่ง","เสื้อผ้า ผ้าห่ม และรองเท้าบูท","หมายเลขโทรศัพท์ฉุกเฉินจดไว้บนกระดาษ"]]],kitS={};
+try{kitS=JSON.parse(sessionStorage.getItem("kit")||"{}")}catch(e){}
+function kitDraw(){var n=0,t=0;document.getElementById("kit").innerHTML=KIT.map(function(g,gi){return'<div class="kg">'+g[0]+'</div>'+g[1].map(function(x,i){var k=gi+"."+i,on=!!kitS[k];t++;if(on)n++;return'<label class="'+(on?"done":"")+'"><input type="checkbox" '+(on?"checked":"")+' onchange="kitT(\''+k+'\')"><span>'+x+'</span></label>'}).join("")}).join("");
+ var p=Math.round(n*100/t);document.getElementById("kpb").style.width=p+"%";document.getElementById("kpt").textContent="เตรียมแล้ว "+n+" จาก "+t+" รายการ ("+p+"%)"}
+function kitT(k){kitS[k]=!kitS[k];try{sessionStorage.setItem("kit",JSON.stringify(kitS))}catch(e){}kitDraw()}
+function kitReset(){kitS={};try{sessionStorage.removeItem("kit")}catch(e){}kitDraw()}
+function tsd(){document.body.classList.toggle(innerWidth<=980?"sd":"sdc")}
+document.getElementById("snav").onclick=function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(this.querySelectorAll("button"),function(x){x.classList.toggle("on",x===b)});[].forEach.call(document.getElementById("nav").children,function(x){x.classList.remove("on")});document.body.dataset.v=b.dataset.v;document.body.classList.remove("sd");scrollTo({top:0,behavior:"smooth"})};
+var fails=0,lockT=0;
+function lgErr(m){lgmsg.textContent=m;var c=document.getElementById("lgcard");c.classList.remove("shk");void c.offsetWidth;c.classList.add("shk")}
+function logout(){setA(false);draw();lu.value="";toast("ออกจากระบบแล้ว");setTimeout(function(){lu.focus()},50)}
+
+
+function tick(){var d=new Date();clk.textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+[].forEach.call(document.querySelectorAll(".leg div"),function(d,i){var k="rws"[i];d.onclick=function(){hid[k]=!hid[k];d.classList.toggle("off",hid[k]);draw()}});
+function chip(id,fn){document.getElementById(id).onclick=function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});fn(b.dataset.f);draw()}}
+chip("shc",function(f){shf=f});chip("shsort",function(f){shS=f});chip("sti",function(f){spk=f});chip("spsort",function(f){spS=f});chip("spc",function(f){spf=f});
+tick();setInterval(tick,30000);draw();fillStats();kitDraw();
+
+var news=[["22 ต.ค. 2569","กรุงเทพธุรกิจ","ปภ. รายงานน้ำท่วม 17 จังหวัดและกรุงเทพฯ ผู้ได้รับผลกระทบกว่า 1.16 ล้านคน ระดับน้ำลดลงต่อเนื่องทุกพื้นที่","https://www.bangkokbiznews.com/news/1257481"],["20 ต.ค. 2569","กรุงเทพธุรกิจ","ปภ. สรุปน้ำท่วม 22 จังหวัด ระดับน้ำลดลงทุกจุด แต่ผลกระทบยังกระจายอยู่หลายภาค","https://www.bangkokbiznews.com/news/1257139"],["14 ต.ค. 2569","กรุงเทพธุรกิจ","ทุกพื้นที่ระดับน้ำเริ่มทรงตัวและลดลง ปภ. เร่งสูบระบาย ฟื้นฟูพื้นที่ และจ่ายเงินเยียวยา","https://www.bangkokbiznews.com/news/1256315"],["12 ต.ค. 2569","กรุงเทพธุรกิจ","วิกฤตน้ำท่วมยังไม่คลี่คลาย 20 จังหวัดได้รับผลกระทบ ราว 2.4 ล้านคน","https://www.bangkokbiznews.com/news/1256025"],["6 ต.ค. 2569","โพสต์ทูเดย์","รายงานประจำวัน 27 จังหวัดและกรุงเทพฯ ยังประสบอุทกภัย ผู้ได้รับผลกระทบกว่า 3.1 ล้านคน","https://www.posttoday.com/general-news/749967"],["2 ต.ค. 2569","แนวหน้า","สถานการณ์น้ำท่วม 31 จังหวัด เร่งระบายมวลน้ำเหนือ ดูแลกลุ่มเปราะบาง","https://www.naewna.com/n/?p=92227"]];
+function renderNews(){var all=document.body.dataset.v==="news",l=all?news:news.slice(0,3);nwAll.style.display=all?"none":"";
+ nwl.innerHTML=l.map(function(n){return'<div class="nws"><span class="src">'+n[1]+'</span><small>'+n[0]+'</small><b>'+n[2]+'</b><a class="lk" href="'+n[3]+'" target="_blank" rel="noopener noreferrer">อ่านข่าวต้นฉบับที่ '+n[1]+' ↗</a></div>'}).join("")}
+new MutationObserver(renderNews).observe(document.body,{attributes:true,attributeFilter:["data-v"]});renderNews();
+var NAVD={all:["🏠","หน้าหลัก","Dashboard"],map:["📍","แผนที่ภัยพิบัติ","Flood Map"],supply:["📦","ค้นหาเสบียง","Find Supplies"],shelter:["🏫","ศูนย์พักพิง","Emergency Shelter"],sos:["🆘","ขอความช่วยเหลือ","Emergency SOS"],news:["📰","ข่าวสาร","News"],admin:["⚙️","แอดมิน","Admin"]};
+var NMD={t:"Flood Alert & Shelter",s:"ระบบแจ้งเตือนภัยอุทกภัยและค้นหาจุดเสบียงและที่พักพิง"},NM=JSON.parse(JSON.stringify({t:NMD.t,s:NMD.s,n:{}}));
+Object.keys(NAVD).forEach(function(k){NM.n[k]=[NAVD[k][1],NAVD[k][2]]});
+try{var sv=JSON.parse(localStorage.getItem("fa_names")||"null");if(sv){NM.t=sv.t||NM.t;NM.s=sv.s||NM.s;Object.keys(NM.n).forEach(function(k){if(sv.n&&sv.n[k])NM.n[k]=sv.n[k]})}}catch(e){}
+function applyNames(){document.querySelector(".brand b").textContent=NM.t;document.querySelector(".brand small").textContent=NM.s;document.title=NM.t;
+ Object.keys(NM.n).forEach(function(k){var b=document.querySelector('#nav [data-v="'+k+'"]');if(b)b.innerHTML=NAVD[k][0]+" "+esc(NM.n[k][0])+"<small>"+esc(NM.n[k][1])+"</small>"})}
+function renderRn(){var h='<div class="g2"><label>ชื่อระบบ<input id="rt" maxlength="40" value="'+esc(NM.t)+'"></label><label>คำอธิบายใต้ชื่อ<input id="rs" maxlength="80" value="'+esc(NM.s)+'"></label></div>';
+ Object.keys(NM.n).forEach(function(k){h+='<div class="ic">'+NAVD[k][0]+' เมนู: '+esc(NAVD[k][1])+'</div><div class="g2"><input data-k="'+k+'" data-i="0" maxlength="24" aria-label="ชื่อเมนูไทย" value="'+esc(NM.n[k][0])+'"><input data-k="'+k+'" data-i="1" maxlength="28" aria-label="ชื่อเมนูอังกฤษ" value="'+esc(NM.n[k][1])+'"></div>'});
+ h+='<div class="bt"><button style="background:var(--soft);color:var(--ink)" onclick="rstRn()">คืนค่าเดิม</button><button style="background:#0a74d0;color:#fff" onclick="saveRn()">บันทึกชื่อ</button></div>';
+ document.getElementById("rnf").innerHTML=h}
+function saveRn(){var t=rt.value.trim(),s2=rs.value.trim();if(!t){toast("กรุณากรอกชื่อระบบ");return}NM.t=t;NM.s=s2;
+ [].forEach.call(document.querySelectorAll("#rnf [data-k]"),function(x){var v=x.value.trim();if(v)NM.n[x.dataset.k][+x.dataset.i]=v});
+ try{localStorage.setItem("fa_names",JSON.stringify(NM))}catch(e){}applyNames();renderRn();toast("✅ บันทึกชื่อแล้ว")}
+function rstRn(){NM.t=NMD.t;NM.s=NMD.s;Object.keys(NAVD).forEach(function(k){NM.n[k]=[NAVD[k][1],NAVD[k][2]]});try{localStorage.removeItem("fa_names")}catch(e){}applyNames();renderRn();toast("คืนค่าชื่อเดิมแล้ว")}
+applyNames();renderRn();
+
+function kin(){var n=function(v){return v.toLocaleString("en-US")},
+ a=[["เสี่ยงภัยสูง",stats.R,"พื้นที่","r"],["เฝ้าระวัง",stats.W,"พื้นที่","a"],["ปลอดภัย",stats.S,"พื้นที่","g"]],
+ g1=a.map(function(x){return'<span class="k"><small>'+x[0]+'</small><b class="'+x[3]+'">'+n(x[1])+'</b><small>'+x[2]+'</small></span><span class="sp">≈</span>'}).join(""),
+ b=["ฉุกเฉิน โทร <b>1784</b>","แพทย์ฉุกเฉิน <b>1669</b>","ตำรวจ <b>191</b>","ตัดไฟที่เบรกเกอร์ก่อนน้ำเข้าบ้าน","ยกของมีค่าขึ้นที่สูง","อพยพตามประกาศเจ้าหน้าที่"],
+ g2=b.map(function(x){return'<span class="o">'+x+'</span><span class="sp">·</span>'}).join(""),
+ w=function(g){return'<div class="grp">'+g+'</div><div class="grp" aria-hidden="true">'+g+'</div>'};
+ document.getElementById("tk").innerHTML=w(g1);document.getElementById("tk2").innerHTML=w(g2)}
+document.getElementById("kp").onclick=function(){var p=this.parentNode.classList.toggle("pz");this.textContent=p?"▶":"❚❚";this.setAttribute("aria-pressed",p);this.setAttribute("aria-label",p?"เล่นข้อความเคลื่อนที่":"หยุดข้อความเคลื่อนที่")};
+
+var IC={"💧":"M12 2.700s-6.500 6.700-6.500 11.300a6.500 6.500 0 0 0 13 0C18.500 9.400 12 2.700 12 2.700z","🏠":"M3 10.500 12 3l9 7.500V21H3zM9 21v-6h6v6","📍":"M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21zM12 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z","📦":"M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8","🏫":"M4 21V4h12v17M16 9h4v12M8 8h4M8 12h4M8 16h4M2 21h20","🆘":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM5.600 5.600l3.900 3.900M14.500 14.500l3.900 3.900M18.400 5.600l-3.900 3.900M9.500 14.500l-3.900 3.900","🚨":"M7 18v-6a5 5 0 0 1 10 0v6M5 21h14v-3H5zM12 3v2M4.500 6l1.400 1.400M19.500 6l-1.400 1.400","📰":"M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h5","⚙":"M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900 7 7M17 17l2.100 2.100M19.100 4.900 17 7M7 17l-2.100 2.100","⚠":"M12 3 2 20h20zM12 10v5M12 17.500v.1","🔶":"M12 3 21 12 12 21 3 12z","✅":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.500l3 3 5-6","👥":"M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.300a3.500 3.500 0 0 1 0 6.400M18 14.400c2.200.7 3.500 2.600 3.500 5.600","📊":"M4 20V10M10 20V4M16 20v-7M22 20H2","🗺":"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14","✏":"M4 20h4L19 9l-4-4L4 16zM13 7l4 4","🛡":"M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z","🔔":"M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4","🏛":"M3 9l9-5 9 5zM5 10v8M9.500 10v8M14.500 10v8M19 10v8M3 21h18","📖":"M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7","🎒":"M9 7V5a3 3 0 0 1 6 0v2M6 7h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM9 15h6","❓":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .9-1 1.700M12 17v.1","📞":"M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z","ℹ":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.500v.1","🔐":"M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3","👁":"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z","👤":"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.600-6 8-6s8 2 8 6","📏":"M3 15 15 3l6 6L9 21zM7 11l2 2M10 8l2 2M13 5l2 2","🛏":"M3 19V6M3 14h18v5M21 14v-2a3 3 0 0 0-3-3h-7v5","⛔":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.500 8.500l7 7M15.500 8.500l-7 7","🟡":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8","🍚":"M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.500 1.500-3 5-3 8h3","🚿":"M12 2.700s-6.500 6.700-6.500 11.300a6.500 6.500 0 0 0 13 0C18.500 9.400 12 2.700 12 2.700z","💊":"M9 21a5 5 0 0 1-3.500-8.500L13 5a5 5 0 0 1 7 7l-7.500 7.500A5 5 0 0 1 9 21zM9.500 9.500l5 5","🔌":"M13 2 4 14h7l-1 8 9-12h-7z","🐕":"M12 20S4 15 4 9.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15 12 20 12 20z","🧭":"M3 11 21 3l-8 18-2-8z","📋":"M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h6","🕒":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2","🗑":"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6","💾":"M5 3h11l4 4v14H5zM8 3v5h7M8 21v-7h8v7","🏪":"M4 9l1.500-5h13L20 9M4 9h16v12H4zM9 21v-6h6v6","🛕":"M3 9l9-5 9 5zM5 10v8M9.500 10v8M14.500 10v8M19 10v8M3 21h18","🏥":"M4 21V5h16v16M12 9v6M9 12h6M2 21h20","⛺":"M3 20 12 4l9 16zM12 20v-6","🚚":"M2 6h12v10H2zM14 9h4l4 4v3h-8zM6 19v.1M18 19v.1","🧥":"M8 4 3 7l2 4 3-1v11h8V10l3 1 2-4-5-3a4 4 0 0 1-8 0z","🇹🇭":"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5","☰":"M4 7h16M4 12h16M4 17h16"},
+RX=new RegExp("("+Object.keys(IC).join("|")+")\uFE0F?","g");
+function ico(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),a=[],n;
+ while(n=w.nextNode()){if(n.nodeValue.search(RX)>-1&&!/^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(n.parentNode.nodeName))a.push(n)}
+ a.forEach(function(n){var t=document.createElement("template");t.innerHTML=esc(n.nodeValue).replace(RX,function(m,k){return'<svg class="ic" data-k="'+k+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>'});n.replaceWith(t.content)})}
+var OL={"🏪":"ร้านค้า","🛕":"วัด","🏥":"สถานพยาบาล","🏫":"โรงเรียน","⛺":"เต็นท์","🚚":"รถแจก"};
+[].forEach.call(document.querySelectorAll("#sc option,#xc option"),function(o){var v=o.textContent.trim();o.value=v;o.textContent=OL[v]||v});
+[].forEach.call(document.querySelectorAll("[placeholder]"),function(x){x.placeholder=x.placeholder.replace(/^🔍\s*/,"")});
+var icoT;new MutationObserver(function(){cancelAnimationFrame(icoT);icoT=requestAnimationFrame(ico)}).observe(document.body,{childList:true,subtree:true,characterData:true});ico();
+
+function drawLv(){var el=document.getElementById("lvl");if(!el)return;
+ var ks=["r","w","s"],on=ks.filter(function(k){return!hid[k]}),all=on.length===3,tot={r:stats.R,w:stats.W,s:stats.S},ord={r:0,w:1,s:2},
+ ch=[["all","ทั้งหมด"],["r","เสี่ยงภัย"],["w","เฝ้าระวัง"],["s","ปลอดภัย"]].map(function(c){var a=c[0]==="all"?all:(on.length===1&&on[0]===c[0]);return'<button data-k="'+c[0]+'"'+(a?' class="on"':'')+'>'+c[1]+(c[0]==="all"?'':' '+tot[c[0]])+'</button>'}).join(""),
+ L=areas.map(function(p,i){return[p,i]}).filter(function(o){return!hid[o[0][3]]}).sort(function(a,b){return ord[a[0][3]]-ord[b[0][3]]});
+ el.innerHTML='<div class="chips">'+ch+'</div>'+(L.map(function(o){var p=o[0];return'<button class="lv" data-i="'+o[1]+'"><i style="background:'+RC[p[3]][0]+'"></i><span><b>'+esc(p[0])+'</b><small>'+RC[p[3]][1]+'</small></span><em>ดูบนแผนที่ ›</em></button>'}).join("")||'<div class="empty">ไม่มีพื้นที่ในระดับนี้</div>')+'<small class="note" style="display:block">แสดง '+L.length+' จุดที่ระบุตำแหน่งไว้ในระบบ (ข้อมูลตัวอย่าง) ตัวเลขภาพรวมนับพื้นที่ทั้งหมด</small>'}
+function setLv(k){hid={};if(k!=="all")["r","w","s"].forEach(function(x){if(x!==k)hid[x]=true});[].forEach.call(document.querySelectorAll(".leg div"),function(d,i){d.classList.toggle("off",!!hid["rws"[i]])});resetVB();draw()}
+document.getElementById("lvl").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.k){setLv(b.dataset.k)}else{var i=+b.dataset.i;zoomTo(areas[i][1],areas[i][2],260,600);setTimeout(function(){showPop(i)},650)}};
+[].forEach.call(document.querySelectorAll(".stats .st"),function(d,i){var t=["ดูพื้นที่เสี่ยงภัย ›","ดูพื้นที่เฝ้าระวัง ›","ดูพื้นที่ปลอดภัย ›","ดูศูนย์พักพิง ›"][i],f=function(){if(i<3){go("map");setLv("rws"[i])}else go("shelter");scrollTo({top:0,behavior:"smooth"})};
+ d.tabIndex=0;d.setAttribute("role","button");d.insertAdjacentHTML("beforeend",'<span class="sg">'+t+'</span>');d.onclick=f;d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}});
+draw();
+
+function ssm(){return{new:["รอตรวจสอบ","p-lim"],prog:["กำลังดำเนินการ","p-prog"],fwd:["ส่งต่อหน่วยงานแล้ว","p-ok"],done:["ช่วยเหลือแล้ว","p-ok"]}}
+function drawSol(){var S=ssm();sol.innerHTML=reqs.map(function(r,i){var s=S[r[5]||"prog"];return'<div class="row sr" role="button" tabindex="0" data-i="'+i+'"><div class="sosi">SOS</div><div class="t"><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div><small>'+r[2]+' น.</small><span class="pill '+s[1]+'">'+s[0]+'</span><span class="ch">›</span></div>'}).join("")||'<div class="empty">ยังไม่มีคำขอ</div>'}
+var sdlg=document.createElement("dialog");sdlg.id="sdt";document.body.appendChild(sdlg);
+function cpT(t){try{navigator.clipboard.writeText(t).then(function(){toast("📋 คัดลอกข้อความแจ้งเหตุแล้ว")},function(){toast("คัดลอกไม่สำเร็จ")})}catch(e){toast("คัดลอกไม่สำเร็จ")}}
+function sosTxt(r){return"แจ้งขอความช่วยเหลือ (น้ำท่วม)\n"+r[0]+"\nเบอร์โทร: "+(r[3]||"-")+"\n"+r[1]+"\nรายละเอียด: "+(r[4]||"-")+"\nเวลา: "+r[2]+" น."}
+function openSos(i){var r=reqs[i],s=ssm()[r[5]||"prog"],loc=r[1].replace(/^พิกัด:\s*/,""),nm=r[0].replace(/^ขอความช่วยเหลือจาก\s*/,"")||r[0];
+ sdlg.innerHTML='<h3>🚨 รายละเอียดคำขอ SOS</h3><span class="pill '+s[1]+'" style="display:inline-block;margin-bottom:12px">'+s[0]+'</span><dl class="dl"><dt>ผู้ขอ</dt><dd>'+esc(nm)+'</dd><dt>เบอร์โทร</dt><dd>'+(r[3]?'<a href="tel:'+esc(r[3])+'" style="color:var(--blue);font-weight:600">'+esc(r[3])+'</a>':'-')+'</dd><dt>พิกัด</dt><dd>'+esc(loc)+'</dd><dt>รายละเอียด</dt><dd>'+esc(r[4]||"-")+'</dd><dt>เวลา</dt><dd>'+r[2]+' น.</dd></dl>'+
+ '<div class="ag"><b>ส่งต่อให้หน่วยงาน</b><a class="pr" href="tel:1784">📞 โทร ปภ. 1784</a><a href="tel:1669">📞 แพทย์ฉุกเฉิน 1669</a><a href="tel:191">📞 ตำรวจ 191</a><button data-a="sh">📋 แชร์ / คัดลอกข้อความแจ้งเหตุ</button><a target="_blank" rel="noopener" href="'+mapU(loc,"")+'">🧭 เปิดตำแหน่งในแผนที่</a>'+(authed?'<button data-a="fwd">✅ บันทึกว่าส่งต่อแล้ว</button><button data-a="done">✅ บันทึกว่าช่วยเหลือแล้ว</button>':'')+'</div>'+
+ '<p class="note">ระบบนี้ยังไม่ส่งข้อมูลเข้าหน่วยงานโดยอัตโนมัติ กรุณาโทรหรือแชร์ข้อความให้เจ้าหน้าที่ กรณีเสี่ยงต่อชีวิตให้โทรทันที</p><div class="btns"><button data-a="x" style="background:var(--soft);color:var(--ink)">ปิด</button></div>';
+ sdlg.onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var a=b.dataset.a;if(a==="x")sdlg.close();else if(a==="sh"){var t=sosTxt(r);if(navigator.share){navigator.share({text:t}).catch(function(){cpT(t)})}else cpT(t)}else{r[5]=a;if(window.dbSetSos)dbSetSos(r,a);draw();openSos(i);toast("✅ บันทึกสถานะแล้ว")}};
+ if(!sdlg.open)sdlg.showModal()}
+sol.onclick=function(e){var r=e.target.closest(".sr");if(r)openSos(+r.dataset.i)};
+sol.onkeydown=function(e){var r=e.target.closest(".sr");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSos(+r.dataset.i)}};
+
+(function(){var m=document.createElement("dialog");m.id="more";m.innerHTML='<h3>เมนูทั้งหมด</h3><div class="mg"><button data-g="supply">📦<span>ค้นหาเสบียง</span></button><button data-g="news">📰<span>ข่าวสาร</span></button><button data-g="info">📖<span>วิธีรับมือ</span></button><button data-g="admin">⚙️<span>แอดมิน</span></button></div><div class="ins"><b>ติดตั้งเป็นแอปบนมือถือ</b>iPhone: แตะปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”<br>Android: แตะเมนู ⋮ แล้วเลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”</div><div class="btns"><button data-g="x" style="background:var(--soft);color:var(--ink)">ปิด</button></div>';
+document.body.appendChild(m);
+m.onclick=function(e){if(e.target===m){m.close();return}var b=e.target.closest("button");if(!b)return;var g=b.dataset.g;m.close();if(g==="info")tsd();else if(g!=="x"){go(g);scrollTo(0,0)}};
+var tb=document.querySelector(".tabbar");
+function tabs(){var v=document.body.dataset.v||"all";[].forEach.call(tb.children,function(b){var t=b.dataset.t;b.classList.toggle("on",t===v||(t==="more"&&/^(supply|news|admin|i-)/.test(v)))})}
+tb.onclick=function(e){var b=e.target.closest("button");if(!b)return;var t=b.dataset.t;if(t==="more")m.showModal();else{go(t);scrollTo({top:0,behavior:"smooth"})}};
+document.addEventListener("click",function(){setTimeout(tabs,30)});tabs()})();
+
+function kin(){var n=function(v){return v.toLocaleString("en-US")},
+ a=[["เสี่ยงภัยสูง",stats.R,"พื้นที่","r"],["เฝ้าระวัง",stats.W,"พื้นที่","a"],["ปลอดภัย",stats.S,"พื้นที่","g"]],
+ b=["ฉุกเฉิน โทร <b>1784</b>","แพทย์ฉุกเฉิน <b>1669</b>","ตำรวจ <b>191</b>","ตัดไฟที่เบรกเกอร์ก่อนน้ำเข้าบ้าน","ยกของมีค่าขึ้นที่สูง","อพยพตามประกาศเจ้าหน้าที่"],
+ g=a.map(function(x){return'<span class="k"><i class="'+x[3]+'"></i><small>'+x[0]+'</small><b class="'+x[3]+'">'+n(x[1])+'</b><small>'+x[2]+'</small></span><span class="sp">|</span>'}).join("")+b.map(function(x){return'<span class="o">'+x+'</span><span class="sp">|</span>'}).join("");
+ document.getElementById("tk").innerHTML='<div class="grp">'+g+'</div><div class="grp" aria-hidden="true">'+g+'</div>'}
+
+document.addEventListener("click",function(e){if((document.body.dataset.v||"all")!=="all")return;var t=e.target,v=null;
+ if(t.closest("#shl .it")||t.closest(".pn.sh .hd a"))v="shelter";
+ else if(t.closest("#spl .it")||t.closest(".pn.su .hd a"))v="supply";
+ else if(t.closest(".pn.so .hd a"))v="sos";
+ if(!v)return;e.preventDefault();e.stopPropagation();go(v);scrollTo({top:0,behavior:"smooth"})},true);
+
+/* ---- PWA: ลงทะเบียน service worker (ใช้ได้เมื่อรันผ่าน http://localhost หรือ https เท่านั้น) ---- */
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
+  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+}
