@@ -43,7 +43,7 @@ function drawSp(){
 function cnt(el,to){var f=+el.dataset.v||0,t0=performance.now();el.dataset.v=to;if(f===to||matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=to.toLocaleString("en-US");return}
  (function s(t){var k=Math.min((t-t0)/900,1),e=1-Math.pow(1-k,3);el.textContent=Math.round(f+(to-f)*e).toLocaleString("en-US");if(k<1)requestAnimationFrame(s)})(t0)}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(t.h);t.h=setTimeout(function(){t.classList.remove("on")},3200)}
-function go(v){document.querySelector('nav [data-v="'+v+'"]').click()}
+function go(v){var b=document.querySelector('nav [data-v="'+v+'"]');if(b)b.click();else{document.body.dataset.v=v;scrollTo({top:0,behavior:"smooth"})}}
 function showStats(){cnt(nR,stats.R);cnt(nW,stats.W);cnt(nS,stats.S);cnt(nA,stats.A);kin()}
 function fillStats(){eR.value=stats.R;eW.value=stats.W;eS.value=stats.S;eA.value=stats.A}
 function saveStats(){var v=[eR,eW,eS,eA].map(function(x){return parseInt(x.value,10)});if(v.some(function(n){return isNaN(n)||n<0})){alert("กรุณากรอกตัวเลขตั้งแต่ 0 ขึ้นไปให้ครบทุกช่อง");return}stats={R:v[0],W:v[1],S:v[2],A:v[3]};showStats();toast("✅ บันทึกตัวเลขภาพรวมแล้ว")}
@@ -69,7 +69,6 @@ function initRealMap(){
   maxZoom:19
  }).addTo(lmapObj);
 
- /* ดึงเส้นขอบเขตจังหวัดกรุงเทพมหานครมาทำฉากบังจังหวัดอื่นรอบข้าง */
  fetch("https://nominatim.openstreetmap.org/search?state=%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3&country=Thailand&polygon_geojson=1&format=json&limit=1")
   .then(function(r){return r.json()})
   .then(function(d){
@@ -172,6 +171,7 @@ function send(){var n=fn.value.trim(),l=fl.value.trim();if(!n||!l){alert("กร
  reqs.unshift(["ขอความช่วยเหลือจาก "+n,"พิกัด: "+l,t,fp.value.trim(),fd.value.trim(),"new"]);draw();sos.close();fn.value=fp.value=fl.value=fd.value="";toast("🚨 ส่งคำขอแล้ว ทีมจะติดต่อกลับโดยเร็ว · ฉุกเฉินโทร 1555 / 1784")}
 document.getElementById("nav").onclick=function(e){var b=e.target.closest("button");if(!b)return;
  [].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});document.body.dataset.v=b.dataset.v;[].forEach.call(document.querySelectorAll("#snav button"),function(x){x.classList.remove("on")});document.body.classList.remove("sd");
+ [].forEach.call(document.querySelectorAll(".tabbar button"),function(x){x.classList.toggle("on",x.dataset.t===b.dataset.v)});
  if(b.dataset.v==="map"&&lmapObj)setTimeout(function(){lmapObj.invalidateSize()},150);
  if(b.dataset.v==="admin"&&!authed)setTimeout(function(){lu.focus()},50)};
 function setA(v){authed=v;document.body.dataset.a=v?"1":"0";try{v?sessionStorage.setItem("fa","1"):sessionStorage.removeItem("fa")}catch(e){}}
@@ -257,25 +257,32 @@ function openSos(i){var r=reqs[i],s=ssm()[r[5]||"prog"],loc=r[1].replace(/^พ�
  if(!sdlg.open)sdlg.showModal()}
 sol.onclick=function(e){var r=e.target.closest(".sr");if(r)openSos(+r.dataset.i)};
 sol.onkeydown=function(e){var r=e.target.closest(".sr");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSos(+r.dataset.i)}};
-/* เชื่อมต่อปุ่มแถบเมนูด้านล่างบนมือถือ */
-document.addEventListener("click", function(e) {
-  var btn = e.target.closest("#bnav button, .bnav button, nav.bottom button, footer nav button");
-  if (!btn) return;
-  var v = btn.dataset.v;
-  if (v) {
-    if (v === "sos" && typeof sos !== "undefined" && sos.showModal) {
-      sos.showModal();
-    } else if (v === "menu" && typeof tsd === "function") {
-      tsd();
+
+/* เชื่อมต่อแถบเมนูด้านล่างบนมือถือ (.tabbar และ data-t) */
+(function() {
+  var tb = document.querySelector(".tabbar");
+  if (!tb) return;
+  tb.onclick = function(e) {
+    var b = e.target.closest("button[data-t]");
+    if (!b) return;
+    var t = b.dataset.t;
+    [].forEach.call(tb.querySelectorAll("button"), function(x) {
+      x.classList.toggle("on", x === b);
+    });
+    if (t === "sos") {
+      if (typeof sos !== "undefined" && sos.showModal) sos.showModal();
+    } else if (t === "more") {
+      if (typeof tsd === "function") tsd();
     } else {
-      document.body.dataset.v = v;
-      [].forEach.call(document.querySelectorAll("#nav button, #bnav button, .bnav button"), function(x) {
-        x.classList.toggle("on", x.dataset.v === v);
+      document.body.classList.remove("sd");
+      document.body.dataset.v = t;
+      [].forEach.call(document.querySelectorAll("#nav button"), function(x) {
+        x.classList.toggle("on", x.dataset.v === t);
       });
-      if (v === "map" && typeof lmapObj !== "undefined" && lmapObj) {
+      if (t === "map" && typeof lmapObj !== "undefined" && lmapObj) {
         setTimeout(function() { lmapObj.invalidateSize(); }, 150);
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-  }
-});
+  };
+})();
