@@ -434,3 +434,23 @@ body[data-a] section.card.pn.ad:not(.q){display:none}
 body:not([data-a="1"]) .card.pn.so{display:none}
 .th.has-img{padding:0;overflow:hidden;width:68px;height:68px;border-radius:14px;cursor:pointer}
 .th.has-img img{width:100%;height:100%;object-fit:cover;display:block}
+/* ปลดล็อกการกดบนหน้าจอมือถือ (Mobile Touch Fix) */
+@media (max-width: 980px) {
+  body:not(.sd) .ov,
+  body:not(.sd) aside {
+    pointer-events: none !important;
+  }
+  body.sd .ov,
+  body.sd aside {
+    pointer-events: auto !important;
+    z-index: 9999 !important;
+  }
+  header, nav, .btn, button, a, input, select {
+    position: relative;
+    z-index: 10;
+    touch-action: manipulation;
+  }
+  #lmap {
+    z-index: 1 !important;
+  }
+}
