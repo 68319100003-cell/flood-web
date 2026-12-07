@@ -43,7 +43,7 @@ function drawSp(){
 function cnt(el,to){var f=+el.dataset.v||0,t0=performance.now();el.dataset.v=to;if(f===to||matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=to.toLocaleString("en-US");return}
  (function s(t){var k=Math.min((t-t0)/900,1),e=1-Math.pow(1-k,3);el.textContent=Math.round(f+(to-f)*e).toLocaleString("en-US");if(k<1)requestAnimationFrame(s)})(t0)}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(t.h);t.h=setTimeout(function(){t.classList.remove("on")},3200)}
-function go(v){document.querySelector('nav [data-v="'+v+'"]').click()}
+lmapObj=L.map("lmap",{zoomControl:false,attributionControl:false}).setView(bkkCenter,11);
 function showStats(){cnt(nR,stats.R);cnt(nW,stats.W);cnt(nS,stats.S);cnt(nA,stats.A);kin()}
 function fillStats(){eR.value=stats.R;eW.value=stats.W;eS.value=stats.S;eA.value=stats.A}
 function saveStats(){var v=[eR,eW,eS,eA].map(function(x){return parseInt(x.value,10)});if(v.some(function(n){return isNaN(n)||n<0})){alert("กรุณากรอกตัวเลขตั้งแต่ 0 ขึ้นไปให้ครบทุกช่อง");return}stats={R:v[0],W:v[1],S:v[2],A:v[3]};showStats();toast("✅ บันทึกตัวเลขภาพรวมแล้ว")}
