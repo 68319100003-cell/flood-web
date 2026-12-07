@@ -432,3 +432,5 @@ button:hover .ic,.it:hover .ic{animation:ic-hop .5s ease}
 /* ฐานข้อมูลจริง: ซ่อนเครื่องมือแก้ไขเฉพาะเครื่อง (ไม่บันทึกลงฐานข้อมูล) และซ่อนรายการ SOS จากสาธารณะ */
 body[data-a] section.card.pn.ad:not(.q){display:none}
 body:not([data-a="1"]) .card.pn.so{display:none}
+.th.has-img{padding:0;overflow:hidden;width:68px;height:68px;border-radius:14px;cursor:pointer}
+.th.has-img img{width:100%;height:100%;object-fit:cover;display:block}
