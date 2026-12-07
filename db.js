@@ -17,9 +17,9 @@ function load(){return Promise.all([
  api("/rest/v1/supply_points?select=*&status=eq.approved&order=created_at")]).then(function(r){
  var K={high:"r",watch:"w",safe:"s"},c={r:0,w:0,s:0};
  areas.length=pins.length=shelters.length=supplies.length=0;
- r[0].forEach(function(a){var k=K[a.level];c[k]++;var xy=XY[a.province];if(xy){areas.push([loc(a.area_name,a.province),xy[0],xy[1],k]);pins.push([xy[0],xy[1],RC[k][0]])}});
+r[0].forEach(function(a){var k=K[a.level];c[k]++;var xy=XY[a.province];if(xy){areas.push([loc(a.area_name,a.province),xy[0],xy[1],k]);pins.push([xy[0],xy[1],RC[k][0]])}});
+ r[1].forEach(function(s){shelters.push([s.name,loc(s.area,s.province),s.availability==="full"?"full":"ok",s.image_url||""])});
  r[2].forEach(function(s){supplies.push([s.name,s.items||"-",{ok:"ok",limited:"lim",out:"out"}[s.availability]||"ok",KI[s.kind]||"🏪",0,s.image_url||""])});
- r[2].forEach(function(s){supplies.push([s.name,s.items||"-",{ok:"ok",limited:"lim",out:"out"}[s.availability]||"ok",KI[s.kind]||"🏪"])});
  stats={R:c.r,W:c.w,S:c.s,A:0};draw();showStats()}).catch(function(){toast("โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่")})}
 /* ส่ง SOS: บันทึกลงฐานข้อมูล (ยังไม่ส่งถึงเจ้าหน้าที่อัตโนมัติ) */
 window.send=function(){var n=fn.value.trim(),l=fl.value.trim(),p=fp.value.trim();
