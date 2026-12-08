@@ -5,6 +5,38 @@ pins=[],
 areas=[],
 RC={r:["#e53935","เสี่ยงภัย"],w:["#f5a000","เฝ้าระวัง"],s:["#1e9e48","ปลอดภัย"]},NX={r:"w",w:"s",s:"r"},authed=false;
 
+/* ===== ระบบจับพิกัด GPS ปัจจุบัน & คำนวณระยะทางจริง (กม.) ===== */
+var userPos=null,userMarker=null,userCircle=null;
+function calcKm(lat1,lon1,lat2,lon2){
+ var R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;
+ var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+ return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function updateUserPin(){
+ if(!lmapObj||!userPos)return;
+ if(userMarker)lmapObj.removeLayer(userMarker);
+ if(userCircle)lmapObj.removeLayer(userCircle);
+ var ic=L.divIcon({className:"",html:'<span class="mk" style="--c:#2563eb;width:30px;height:30px"><i style="width:15px;height:15px;background:#3b82f6"></i></span>',iconSize:[30,30],iconAnchor:[15,15]});
+ userMarker=L.marker([userPos.lat,userPos.lng],{icon:ic,zIndexOffset:1000}).addTo(lmapObj)
+  .bindPopup('<div class="lp"><b>📍 ตำแหน่งปัจจุบันของคุณ</b><div style="font-size:12px;margin-top:4px">ละติจูด: '+userPos.lat.toFixed(5)+'<br>ลองจิจูด: '+userPos.lng.toFixed(5)+'</div></div>');
+ userCircle=L.circle([userPos.lat,userPos.lng],{radius:350,color:"#3b82f6",fillColor:"#3b82f6",fillOpacity:0.15,weight:1.5}).addTo(lmapObj);
+}
+function locateUser(silent){
+ if(!navigator.geolocation){if(!silent)toast("⚠️ เบราว์เซอร์ไม่รองรับการระบุตำแหน่ง GPS");return;}
+ if(!silent)toast("📡 กำลังค้นหาตำแหน่ง GPS ปัจจุบันของคุณ...");
+ navigator.geolocation.getCurrentPosition(function(pos){
+  userPos={lat:pos.coords.latitude,lng:pos.coords.longitude};
+  try{sessionStorage.setItem("bkk_user_pos",JSON.stringify(userPos))}catch(e){}
+  updateUserPin();
+  if(lmapObj&&!silent){lmapObj.flyTo([userPos.lat,userPos.lng],14,{duration:0.8});setTimeout(function(){if(userMarker)userMarker.openPopup()},850);}
+  draw();
+  if(!silent)toast("✅ อัปเดตตำแหน่งและคำนวณระยะทางจริงแล้ว");
+ },function(err){
+  if(!silent)toast("⚠️ กรุณาอนุญาตการเข้าถึงตำแหน่ง (Location) ในเบราว์เซอร์");
+ },{enableHighAccuracy:true,timeout:10000});
+}
+try{var savedPos=JSON.parse(sessionStorage.getItem("bkk_user_pos")||"null");if(savedPos&&savedPos.lat)userPos=savedPos;}catch(e){}
+
 function addS(){var n=an.value.trim(),a=aa.value.trim();if(!n||!a){alert("กรุณากรอกชื่อและพื้นที่");return}shelters.push([n,a,as.value,""]);an.value=aa.value="";draw()}
 function togS(i){shelters[i][2]=shelters[i][2]==="ok"?"full":"ok";draw()}
 function delS(i){if(confirm("ลบ "+shelters[i][0]+"?")){shelters.splice(i,1);draw()}}
@@ -18,8 +50,17 @@ function hs(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;r
 function mapU(n,a){return"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(n+" "+a)}
 function cp(t){try{navigator.clipboard.writeText(t).then(function(){toast("📋 คัดลอกที่อยู่แล้ว")},function(){toast(t)})}catch(e){toast(t)}}
 function sm(i,n,l){return'<div><b>'+n+'</b><small>'+i+' '+l+'</small></div>'}
-function shx(s){var h=hs(s[0]),c=100+(h%8)*50;return{cap:c,occ:s[2]==="full"?c:Math.round(c*(.25+(h%50)/100)),km:1+(h%90)/10,fac:FAC.filter(function(_,k){return k<2||(h>>k)&1})}}
-function spx(s){var h=hs(s[0]);return{km:1+(h%70)/10,p:s[2]==="ok"?60+h%36:s[2]==="lim"?20+h%25:0,min:2+h%55}}
+
+function shx(s){
+ var h=hs(s[0]),c=100+(h%8)*50;
+ var realKm=(userPos&&!isNaN(s[4])&&!isNaN(s[5]))?calcKm(userPos.lat,userPos.lng,Number(s[4]),Number(s[5])):null;
+ return{cap:c,occ:s[2]==="full"?c:Math.round(c*(.25+(h%50)/100)),km:realKm!==null?realKm:(1+(h%90)/10),isReal:realKm!==null,fac:FAC.filter(function(_,k){return k<2||(h>>k)&1})}
+}
+function spx(s){
+ var h=hs(s[0]);
+ var realKm=(userPos&&!isNaN(s[6])&&!isNaN(s[7]))?calcKm(userPos.lat,userPos.lng,Number(s[6]),Number(s[7])):null;
+ return{km:realKm!==null?realKm:(1+(h%70)/10),isReal:realKm!==null,p:s[2]==="ok"?60+h%36:s[2]==="lim"?20+h%25:0,min:2+h%55}
+}
 
 function drawSh(){
  var L=shelters.map(function(s,i){return{s:s,i:i,x:shx(s)}}),free=0,ok=0;
@@ -29,7 +70,8 @@ function drawSh(){
  if(shS==="km")L.sort(function(a,b){return a.x.km-b.x.km});if(shS==="free")L.sort(function(a,b){return(b.x.cap-b.x.occ)-(a.x.cap-a.x.occ)});
  shl.innerHTML=L.map(function(o,k){var s=o.s,x=o.x;
   var thumb=s[3]?'<img src="'+esc(s[3])+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px" onerror="this.parentNode.textContent=\'🏫\'">':'🏫';
-  return'<div class="it" style="animation-delay:'+k*50+'ms"><div class="top"><div class="th" style="overflow:hidden">'+thumb+'</div><div class="t"><b>'+esc(s[0])+'</b><small>📍 '+esc(s[1])+' · 📏 '+x.km.toFixed(1)+' กม.</small></div><span class="pill '+T[s[2]][1]+'">'+T[s[2]][0]+'</span></div><div class="more"><div class="fac">'+x.fac.map(function(f){return'<span>'+f+'</span>'}).join("")+'</div><div class="act"><a class="mini" target="_blank" rel="noopener" href="'+mapU(s[0],s[1])+'">🧭 นำทาง</a><button class="mini" onclick="cp(shelters['+o.i+'][0]+\' \'+shelters['+o.i+'][1])">📋 คัดลอกที่อยู่</button></div></div></div>'}).join("")||'<div class="empty">ไม่พบศูนย์พักพิงตามตัวกรอง</div>'}
+  var distTxt=x.isReal?('ห่างจากคุณ <b>'+x.km.toFixed(1)+' กม.</b>'):('ประมาณ '+x.km.toFixed(1)+' กม. <a onclick="locateUser(false)" style="color:var(--blue);cursor:pointer;text-decoration:underline">(จับพิกัดจริง)</a>');
+  return'<div class="it" style="animation-delay:'+k*50+'ms"><div class="top"><div class="th" style="overflow:hidden">'+thumb+'</div><div class="t"><b>'+esc(s[0])+'</b><small>📍 '+esc(s[1])+' · 📏 '+distTxt+'</small></div><span class="pill '+T[s[2]][1]+'">'+T[s[2]][0]+'</span></div><div class="more"><div class="fac">'+x.fac.map(function(f){return'<span>'+f+'</span>'}).join("")+'</div><div class="act"><a class="mini" target="_blank" rel="noopener" href="'+mapU(s[0],s[1])+'">🧭 นำทาง</a><button class="mini" onclick="cp(shelters['+o.i+'][0]+\' \'+shelters['+o.i+'][1])">📋 คัดลอกที่อยู่</button></div></div></div>'}).join("")||'<div class="empty">ไม่พบศูนย์พักพิงตามตัวกรอง</div>'}
 
 function drawSp(){
  var L=supplies.map(function(s,i){return{s:s,i:i,x:spx(s)}}),c={ok:0,lim:0,out:0};L.forEach(function(o){c[o.s[2]]++});
@@ -38,7 +80,8 @@ function drawSp(){
  if(spS==="km")L.sort(function(a,b){return a.x.km-b.x.km});if(spS==="stock")L.sort(function(a,b){return b.x.p-a.x.p});
  spl.innerHTML=L.map(function(o,k){var s=o.s,x=o.x,tg=s[1].split(" · ")[0].split(/\s+/).filter(Boolean);
   var thumb=s[5]?'<img src="'+esc(s[5])+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px" onerror="this.parentNode.textContent=\''+esc(s[3])+'\'">':s[3];
-  return'<div class="it" style="animation-delay:'+k*50+'ms"><div class="top"><div class="th" style="overflow:hidden">'+thumb+'</div><div class="t"><b>'+esc(s[0])+'</b><small>'+esc(s[1])+'</small></div><span class="pill '+U[s[2]][1]+'">'+U[s[2]][0]+'</span>'+(authed&&s[4]?'<button class="mini d" onclick="delSup('+o.i+')">ลบ</button>':'')+'</div><div class="more"><div class="fac" style="margin:0 0 10px">'+tg.map(function(f){return'<span>'+esc(f)+'</span>'}).join("")+'</div><div class="bar"><i class="b-'+(x.p>=60?"g":x.p>=30?"a":"r")+'" style="width:'+x.p+'%"></i></div><div class="bm"><span>📦 สต็อก '+(x.p?x.p+"%":"หมด")+'</span><span>📏 '+x.km.toFixed(1)+' กม. · 🕒 อัปเดต '+x.min+' นาทีที่แล้ว</span></div><div class="act"><a class="mini" target="_blank" rel="noopener" href="'+mapU(s[0],"")+'">🧭 นำทาง</a><button class="mini" onclick="cp(supplies['+o.i+'][0])">📋 คัดลอกชื่อ</button></div></div></div>'}).join("")||'<div class="empty">ไม่พบสถานที่ตามที่ค้นหา</div>'}
+  var distTxt=x.isReal?('ห่างจากคุณ <b>'+x.km.toFixed(1)+' กม.</b>'):('ประมาณ '+x.km.toFixed(1)+' กม.');
+  return'<div class="it" style="animation-delay:'+k*50+'ms"><div class="top"><div class="th" style="overflow:hidden">'+thumb+'</div><div class="t"><b>'+esc(s[0])+'</b><small>'+esc(s[1])+'</small></div><span class="pill '+U[s[2]][1]+'">'+U[s[2]][0]+'</span>'+(authed&&s[4]?'<button class="mini d" onclick="delSup('+o.i+')">ลบ</button>':'')+'</div><div class="more"><div class="fac" style="margin:0 0 10px">'+tg.map(function(f){return'<span>'+esc(f)+'</span>'}).join("")+'</div><div class="bar"><i class="b-'+(x.p>=60?"g":x.p>=30?"a":"r")+'" style="width:'+x.p+'%"></i></div><div class="bm"><span>📦 สต็อก '+(x.p?x.p+"%":"หมด")+'</span><span>📏 '+distTxt+' · 🕒 อัปเดต '+x.min+' นาทีที่แล้ว</span></div><div class="act"><a class="mini" target="_blank" rel="noopener" href="'+mapU(s[0],"")+'">🧭 นำทาง</a><button class="mini" onclick="cp(supplies['+o.i+'][0])">📋 คัดลอกชื่อ</button></div></div></div>'}).join("")||'<div class="empty">ไม่พบสถานที่ตามที่ค้นหา</div>'}
 
 function cnt(el,to){var f=+el.dataset.v||0,t0=performance.now();el.dataset.v=to;if(f===to||matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=to.toLocaleString("en-US");return}
  (function s(t){var k=Math.min((t-t0)/900,1),e=1-Math.pow(1-k,3);el.textContent=Math.round(f+(to-f)*e).toLocaleString("en-US");if(k<1)requestAnimationFrame(s)})(t0)}
@@ -53,21 +96,34 @@ function delSup(i){if(confirm("ลบ "+supplies[i][0]+"?")){supplies.splice(i,1
 var T={ok:["มีที่ว่าง","p-ok"],full:["เต็มแล้ว","p-full"]},U={ok:["มีสินค้า","p-ok"],lim:["จำกัด","p-lim"],out:["หมด","p-full"]};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
-/* ===== แผนที่จริงกรุงเทพมหานคร (Leaflet + OpenStreetMap เฉพาะขอบเขต กทม.) ===== */
+/* ===== แผนที่จริงกรุงเทพมหานคร (Leaflet + OpenStreetMap) ===== */
 var lmapObj=null,lyrAlerts=null,lyrPlaces=null,bkkCenter=[13.7563,100.5018],areaMarkers=[];
-var bkkBounds=[[13.48,100.32],[13.97,100.94]];
+var bkkBounds=[[13.40,100.25],[14.05,101.00]];
 function initRealMap(){
  if(lmapObj||typeof L==="undefined"||!document.getElementById("lmap"))return;
  lmapObj=L.map("lmap",{
   zoomControl:false,
   attributionControl:false,
   maxBounds:bkkBounds,
-  maxBoundsViscosity:1.0,
+  maxBoundsViscosity:0.8,
   minZoom:10
  }).setView(bkkCenter,11);
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
   maxZoom:19
  }).addTo(lmapObj);
+
+ /* เพิ่มปุ่มกดหาตำแหน่ง GPS ปัจจุบันตรงแผงควบคุมซ้ายบนของแผนที่ */
+ var zc=document.querySelector(".zc");
+ if(zc&&!document.getElementById("btnGps")){
+  var gb=document.createElement("button");
+  gb.id="btnGps";
+  gb.title="ปักหมุดตำแหน่งปัจจุบันของฉัน (GPS)";
+  gb.innerHTML="🎯";
+  gb.style.background="linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%)";
+  gb.style.color="#fff";
+  gb.onclick=function(){locateUser(false)};
+  zc.appendChild(gb);
+ }
 
  fetch("https://nominatim.openstreetmap.org/search?state=%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3&country=Thailand&polygon_geojson=1&format=json&limit=1")
   .then(function(r){return r.json()})
@@ -77,7 +133,7 @@ function initRealMap(){
    if(g.type==="Polygon"){holes.push(g.coordinates[0])}
    else if(g.type==="MultiPolygon"){g.coordinates.forEach(function(p){holes.push(p[0])})}
    L.geoJSON({type:"Feature",geometry:{type:"Polygon",coordinates:[world].concat(holes)}},{
-    style:{fillColor:"#0b1b33",fillOpacity:0.55,color:"#1558e6",weight:2.5,opacity:0.9},
+    style:{fillColor:"#0b1b33",fillOpacity:0.45,color:"#38bdf8",weight:2.5,opacity:0.9},
     interactive:false
    }).addTo(lmapObj);
   }).catch(function(){});
@@ -88,6 +144,8 @@ function initRealMap(){
   "🚨 จุดเสี่ยงภัย/ระดับน้ำ":lyrAlerts,
   "🏫 ศูนย์พักพิง & 🏪 จุดเสบียง":lyrPlaces
  },{position:"bottomright"}).addTo(lmapObj);
+
+ if(userPos)updateUserPin();
 }
 function resetVB(){
  if(lmapObj){lmapObj.closePopup();lmapObj.setView(bkkCenter,11);}
@@ -104,13 +162,15 @@ function renderRealPins(){
  lyrAlerts.clearLayers();
  lyrPlaces.clearLayers();
  areaMarkers=[];
+ if(userPos)updateUserPin();
 
  areas.forEach(function(p,i){
   if(hid[p[3]])return;
   var c=RC[p[3]][0];
   var ic=L.divIcon({className:"",html:'<span class="mk '+p[3]+'" style="--c:'+c+'"><i></i></span>',iconSize:[26,26],iconAnchor:[13,13]});
+  var distLine=userPos?('<div style="font-size:12px;color:#0284c7;font-weight:600;margin-bottom:4px">📏 ห่างจากคุณ '+calcKm(userPos.lat,userPos.lng,Number(p[1]),Number(p[2])).toFixed(1)+' กม.</div>'):'';
   var mk=L.marker([p[1],p[2]],{icon:ic}).bindPopup(
-   '<div class="lp"><b>📍 '+esc(p[0])+'</b><span class="pill" style="background:'+c+'">'+RC[p[3]][1]+'</span>'+
+   '<div class="lp"><b>📍 '+esc(p[0])+'</b><span class="pill" style="background:'+c+'">'+RC[p[3]][1]+'</span>'+distLine+
    (p[4]?'<div style="font-size:12px;margin:4px 0 8px;color:#445">'+esc(p[4])+'</div>':'')+
    '<button onclick="go(\'shelter\')">ดูศูนย์พักพิงใกล้เคียง</button>'+
    '<a target="_blank" rel="noopener" href="'+mapU(p[0],"")+'">🧭 นำทาง Google Maps</a></div>'
@@ -123,8 +183,9 @@ function renderRealPins(){
   var lat=s[4],lng=s[5];
   if(!isNaN(lat)&&!isNaN(lng)){
    var ic=L.divIcon({className:"",html:'<span class="pm" style="--c:#2a9459">🏫</span>',iconSize:[32,32],iconAnchor:[16,16]});
+   var distLine=userPos?('<div style="font-size:12px;color:#059669;font-weight:600;margin-bottom:4px">📏 ห่างจากคุณ '+calcKm(userPos.lat,userPos.lng,Number(lat),Number(lng)).toFixed(1)+' กม.</div>'):'';
    L.marker([lat,lng],{icon:ic}).bindPopup(
-    '<div class="lp"><b>🏫 '+esc(s[0])+'</b><span class="pill '+(s[2]==="ok"?"p-ok":"p-full")+'">'+(s[2]==="ok"?"มีที่ว่าง":"เต็มแล้ว")+'</span>'+
+    '<div class="lp"><b>🏫 '+esc(s[0])+'</b><span class="pill '+(s[2]==="ok"?"p-ok":"p-full")+'">'+(s[2]==="ok"?"มีที่ว่าง":"เต็มแล้ว")+'</span>'+distLine+
     '<div style="font-size:12px;margin-bottom:6px">📍 '+esc(s[1])+'</div>'+
     '<a target="_blank" rel="noopener" href="'+mapU(s[0],s[1])+'">🧭 นำทาง Google Maps</a></div>'
    ).addTo(lyrPlaces);
@@ -135,8 +196,9 @@ function renderRealPins(){
   var lat=s[6],lng=s[7];
   if(!isNaN(lat)&&!isNaN(lng)){
    var ic=L.divIcon({className:"",html:'<span class="pm" style="--c:#0f6f8c">'+esc(s[3]||"🏪")+'</span>',iconSize:[32,32],iconAnchor:[16,16]});
+   var distLine=userPos?('<div style="font-size:12px;color:#0284c7;font-weight:600;margin-bottom:4px">📏 ห่างจากคุณ '+calcKm(userPos.lat,userPos.lng,Number(lat),Number(lng)).toFixed(1)+' กม.</div>'):'';
    L.marker([lat,lng],{icon:ic}).bindPopup(
-    '<div class="lp"><b>'+esc(s[3]||"🏪")+' '+esc(s[0])+'</b><span class="pill '+U[s[2]][1]+'">'+U[s[2]][0]+'</span>'+
+    '<div class="lp"><b>'+esc(s[3]||"🏪")+' '+esc(s[0])+'</b><span class="pill '+U[s[2]][1]+'">'+U[s[2]][0]+'</span>'+distLine+
     '<div style="font-size:12px;margin-bottom:6px">📦 '+esc(s[1])+'</div>'+
     '<a target="_blank" rel="noopener" href="'+mapU(s[0],"")+'">🧭 นำทาง Google Maps</a></div>'
    ).addTo(lyrPlaces);
@@ -199,7 +261,7 @@ function renderNews(){var all=document.body.dataset.v==="news",l=all?news:news.s
 new MutationObserver(renderNews).observe(document.body,{attributes:true,attributeFilter:["data-v"]});renderNews();
 
 var NAVD={all:["🏠","หน้าหลัก","Dashboard"],map:["📍","แผนที่ภัยพิบัติ","Flood Map"],supply:["📦","ค้นหาเสบียง","Find Supplies"],shelter:["🏫","ศูนย์พักพิง","Emergency Shelter"],sos:["🆘","ขอความช่วยเหลือ","Emergency SOS"],news:["📰","ข่าวสาร","News"],admin:["⚙️","แอดมิน","Admin"]};
-var NMD={t:"Flood Alert & Shelter",s:"ระบบแจ้งเตือนภัยอุทกภัยและค้นหาจุดเสบียงและที่พักพิง (กทม.)"},NM=JSON.parse(JSON.stringify({t:NMD.t,s:NMD.s,n:{}}));
+var NMD={t:"BKK Flood Watch",s:"ศูนย์เฝ้าระวังอุทกภัยและจุดช่วยเหลือกรุงเทพมหานคร"},NM=JSON.parse(JSON.stringify({t:NMD.t,s:NMD.s,n:{}}));
 Object.keys(NAVD).forEach(function(k){NM.n[k]=[NAVD[k][1],NAVD[k][2]]});
 try{var sv=JSON.parse(localStorage.getItem("fa_names")||"null");if(sv){NM.t=sv.t||NM.t;NM.s=sv.s||NM.s;Object.keys(NM.n).forEach(function(k){if(sv.n&&sv.n[k])NM.n[k]=sv.n[k]})}}catch(e){}
 function applyNames(){document.querySelector(".brand b").textContent=NM.t;document.querySelector(".brand small").textContent=NM.s;document.title=NM.t;
@@ -259,30 +321,16 @@ sol.onclick=function(e){var r=e.target.closest(".sr");if(r)openSos(+r.dataset.i)
 sol.onkeydown=function(e){var r=e.target.closest(".sr");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSos(+r.dataset.i)}};
 
 /* เชื่อมต่อแถบเมนูด้านล่างบนมือถือ (.tabbar และ data-t) */
-(function() {
-  var tb = document.querySelector(".tabbar");
-  if (!tb) return;
-  tb.onclick = function(e) {
-    var b = e.target.closest("button[data-t]");
-    if (!b) return;
-    var t = b.dataset.t;
-    [].forEach.call(tb.querySelectorAll("button"), function(x) {
-      x.classList.toggle("on", x === b);
-    });
-    if (t === "sos") {
-      if (typeof sos !== "undefined" && sos.showModal) sos.showModal();
-    } else if (t === "more") {
-      if (typeof tsd === "function") tsd();
-    } else {
-      document.body.classList.remove("sd");
-      document.body.dataset.v = t;
-      [].forEach.call(document.querySelectorAll("#nav button"), function(x) {
-        x.classList.toggle("on", x.dataset.v === t);
-      });
-      if (t === "map" && typeof lmapObj !== "undefined" && lmapObj) {
-        setTimeout(function() { lmapObj.invalidateSize(); }, 150);
-      }
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
+(function(){
+ var tb=document.querySelector(".tabbar");
+ if(!tb)return;
+ tb.onclick=function(e){
+  var b=e.target.closest("button[data-t]");
+  if(!b)return;
+  var t=b.dataset.t;
+  [].forEach.call(tb.querySelectorAll("button"),function(x){x.classList.toggle("on",x===b)});
+  if(t==="more"){tsd();return;}
+  document.body.classList.remove("sd");
+  go(t);
+ };
 })();
