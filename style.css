@@ -881,3 +881,10 @@ footer { text-align: center; padding: 24px 16px; color: var(--ink-3); font-size:
   }
   #toast.on { bottom: 84px; }
 }
+/* โลโก้หยดน้ำพื้นหลังสีดำ (ตามไอคอนแท็บเบราว์เซอร์) */
+.logo,
+.gz-badge {
+  background: linear-gradient(145deg, #182234 0%, #090d16 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+}
