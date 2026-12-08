@@ -497,3 +497,220 @@ body:not([data-a="1"]) .card.pn.so{display:none}
     pointer-events: none !important;
   }
 }
+/* =========================================================
+   5-LAYER ELEVATION DEPTH SYSTEM (เข้ม -> อ่อน มีมิติ)
+   ========================================================= */
+:root {
+  /* ไล่ระดับความสว่าง 5 ชั้นจากลึกสุด (0) -> ลอยเด่นสุด (4) */
+  --layer-0: #040812; /* พื้นหลังลึกสุด */
+  --layer-1: #081122; /* โครงสร้างหลัก / Header / Ticker */
+  --layer-2: #0e1b33; /* การ์ดหลัก (Main Cards) */
+  --layer-3: #152747; /* กล่องสถิติ & รายการย่อย (Sub-cards) */
+  --layer-4: #1e3661; /* สถานะ Hover / ตัวเลือกที่กำลังใช้งาน */
+
+  /* เส้นแสงขอบบน (Top Edge Highlight) สร้างมิติความนูน */
+  --edge-top: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --edge-top-bright: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --border-l1: rgba(148, 184, 255, 0.08);
+  --border-l2: rgba(148, 184, 255, 0.14);
+  --border-l3: rgba(148, 184, 255, 0.22);
+
+  --accent-blue: #2563eb;
+  --accent-sky: #38bdf8;
+  --text-main: #f8fafc;
+  --text-sub: #cbd5e1;
+  --text-muted: #94a3b8;
+}
+
+/* Layer 0: พื้นหลังลึกสุด */
+body {
+  background: radial-gradient(ellipse at 50% -10%, #0d1d3a 0%, var(--layer-0) 65%) fixed !important;
+  color: var(--text-main);
+  font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Layer 1: Header & แถบแจ้งเตือนสด (เข้มระดับ 1) */
+header {
+  background: rgba(8, 17, 34, 0.88) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid var(--border-l1) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55) !important;
+}
+
+.kin {
+  background: var(--layer-1) !important;
+  border-bottom: 1px solid var(--border-l1) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+#side {
+  background: var(--layer-1) !important;
+  border-right: 1px solid var(--border-l1) !important;
+}
+
+.brand b {
+  font-family: 'Prompt', sans-serif !important;
+  background: linear-gradient(90deg, #ffffff 0%, #bae6fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.brand .logo {
+  background: linear-gradient(135deg, #2563eb, #0284c7) !important;
+  box-shadow: 0 0 18px rgba(37, 99, 235, 0.45), var(--edge-top-bright) !important;
+}
+
+/* ปุ่ม LIVE มีจุดไฟกะพริบ */
+.live {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border: 1px solid rgba(16, 185, 129, 0.35) !important;
+  border-radius: 999px !important;
+}
+.live .dot {
+  background: #10b981 !important;
+  animation: pulseLive 2s infinite;
+}
+@keyframes pulseLive {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* เมนูด้านบน (อยู่ใน Layer 1 -> ยกขึ้นเป็น Layer 3/4 เมื่อเลือก) */
+#nav button {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  transition: all 0.2s ease !important;
+}
+#nav button:hover {
+  background: var(--layer-3) !important;
+  border-color: var(--border-l2) !important;
+  box-shadow: var(--edge-top) !important;
+}
+#nav button.on {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%) !important;
+  border-color: rgba(191, 219, 254, 0.45) !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45), var(--edge-top-bright) !important;
+}
+
+/* Layer 2: การ์ดหลัก (ลอยขึ้นมาจากพื้นหลัง Layer 0/1) */
+.card {
+  background: linear-gradient(180deg, #10203d 0%, var(--layer-2) 100%) !important;
+  border: 1px solid var(--border-l2) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 14px 32px rgba(2, 6, 18, 0.65), var(--edge-top) !important;
+}
+.card .hd h2 {
+  font-family: 'Prompt', sans-serif !important;
+  color: var(--text-main) !important;
+}
+
+/* Layer 3: กล่องสถิติ KPI และรายการย่อยภายใน์การ์ด (สว่างขึ้นอีกระดับ) */
+.stats .st {
+  background: linear-gradient(180deg, #182c50 0%, var(--layer-3) 100%) !important;
+  border: 1px solid var(--border-l2) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 16px rgba(3, 8, 22, 0.45), var(--edge-top) !important;
+  transition: all 0.2s ease !important;
+}
+.stats .st:nth-child(1) { border-top: 3px solid #ef4444 !important; }
+.stats .st:nth-child(2) { border-top: 3px solid #f59e0b !important; }
+.stats .st:nth-child(3) { border-top: 3px solid #10b981 !important; }
+.stats .st:nth-child(4) { border-top: 3px solid #38bdf8 !important; }
+.stats .st b {
+  font-family: 'Prompt', sans-serif !important;
+  font-size: 1.85rem !important;
+}
+
+.it, .nws, .row {
+  background: linear-gradient(180deg, #172b4d 0%, var(--layer-3) 100%) !important;
+  border: 1px solid var(--border-l2) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 12px rgba(3, 8, 22, 0.35), var(--edge-top) !important;
+  transition: all 0.2s ease !important;
+}
+
+/* Layer 4: สถานะ Hover และปุ่มควบคุมที่ลอยเด่นสุด */
+.stats .st:hover, .it:hover, .nws:hover, .row:hover {
+  background: linear-gradient(180deg, #223d6d 0%, var(--layer-4) 100%) !important;
+  border-color: var(--border-l3) !important;
+  box-shadow: 0 10px 24px rgba(2, 6, 18, 0.55), var(--edge-top-bright) !important;
+  transform: translateY(-2px);
+}
+
+/* ช่องกรอกข้อมูล (เจาะลึกลงไปเป็นสี Layer 0 เพื่อให้ดูเป็นหลุมรับข้อมูล) */
+.srch, input, select, textarea {
+  background: var(--layer-0) !important;
+  border: 1px solid var(--border-l2) !important;
+  border-radius: 12px !important;
+  color: var(--text-main) !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5) !important;
+}
+.srch:focus, input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: var(--accent-sky) !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+}
+
+/* ปุ่ม Chips ตัวกรอง (Layer 3 -> Layer 4 สว่างเด่นเมื่อเลือก) */
+.chips button {
+  background: var(--layer-3) !important;
+  border: 1px solid var(--border-l2) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--edge-top) !important;
+  transition: all 0.2s ease !important;
+}
+.chips button:hover {
+  background: var(--layer-4) !important;
+  border-color: var(--border-l3) !important;
+}
+.chips button.on {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
+  border-color: #93c5fd !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.45), var(--edge-top-bright) !important;
+}
+
+/* กรอบแผนที่และกล่องลอยบนแผนที่ (Layer 3/4 Glass) */
+.map {
+  border-radius: 14px !important;
+  border: 1px solid var(--border-l3) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+}
+.zc button, .leg, .alist, .tag {
+  background: rgba(21, 39, 71, 0.9) !important;
+  backdrop-filter: blur(10px) !important;
+  border: 1px solid var(--border-l3) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), var(--edge-top) !important;
+}
+
+/* ปุ่ม SOS ฉุกเฉิน */
+.sosbtn {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%) !important;
+  border: 1px solid rgba(254, 202, 202, 0.45) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 26px rgba(220, 38, 38, 0.4), var(--edge-top-bright) !important;
+}
+
+/* แถบเมนูล่างมือถือ (.tabbar) */
+@media (max-width: 980px) {
+  .tabbar {
+    background: rgba(14, 27, 51, 0.94) !important;
+    backdrop-filter: blur(16px) !important;
+    border-top: 1px solid var(--border-l3) !important;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65), var(--edge-top) !important;
+  }
+  .tabbar button.on {
+    background: var(--layer-4) !important;
+    color: #60a5fa !important;
+    border-radius: 12px !important;
+    box-shadow: var(--edge-top) !important;
+  }
+  .tabbar button.sosb i.fab {
+    background: linear-gradient(180deg, #f87171 0%, #dc2626 100%) !important;
+    box-shadow: 0 6px 18px rgba(239, 68, 68, 0.55), var(--edge-top-bright) !important;
+  }
+}
