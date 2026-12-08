@@ -261,10 +261,10 @@ function renderNews(){var all=document.body.dataset.v==="news",l=all?news:news.s
 new MutationObserver(renderNews).observe(document.body,{attributes:true,attributeFilter:["data-v"]});renderNews();
 
 var NAVD={all:["🏠","หน้าหลัก","Dashboard"],map:["📍","แผนที่ภัยพิบัติ","Flood Map"],supply:["📦","ค้นหาเสบียง","Find Supplies"],shelter:["🏫","ศูนย์พักพิง","Emergency Shelter"],sos:["🆘","ขอความช่วยเหลือ","Emergency SOS"],news:["📰","ข่าวสาร","News"],admin:["⚙️","แอดมิน","Admin"]};
-var NMD={t:"BKK Flood Watch",s:"ศูนย์เฝ้าระวังอุทกภัยและจุดช่วยเหลือกรุงเทพมหานคร"},NM=JSON.parse(JSON.stringify({t:NMD.t,s:NMD.s,n:{}}));
+var NMD={t:"Flood Alert & Shelter",s:"ระบบแจ้งเตือนภัยอุทกภัยและค้นหาจุดเสบียงและที่พักพิง (กทม.)"},NM=JSON.parse(JSON.stringify({t:NMD.t,s:NMD.s,n:{}}));
 Object.keys(NAVD).forEach(function(k){NM.n[k]=[NAVD[k][1],NAVD[k][2]]});
 try{var sv=JSON.parse(localStorage.getItem("fa_names")||"null");if(sv){NM.t=sv.t||NM.t;NM.s=sv.s||NM.s;Object.keys(NM.n).forEach(function(k){if(sv.n&&sv.n[k])NM.n[k]=sv.n[k]})}}catch(e){}
-function applyNames(){document.querySelector(".brand b").textContent=NM.t;document.querySelector(".brand small").textContent=NM.s;document.title=NM.t;
+function applyNames(){document.querySelector(".brand b").textContent=NM.t;document.querySelector(".brand small").textContent=NM.s;document.title=NM.t+" | "+NM.s;
  Object.keys(NM.n).forEach(function(k){var b=document.querySelector('#nav [data-v="'+k+'"]');if(b)b.innerHTML=NAVD[k][0]+" "+esc(NM.n[k][0])+"<small>"+esc(NM.n[k][1])+"</small>"})}
 function renderRn(){var h='<div class="g2"><label>ชื่อระบบ<input id="rt" maxlength="40" value="'+esc(NM.t)+'"></label><label>คำอธิบายใต้ชื่อ<input id="rs" maxlength="80" value="'+esc(NM.s)+'"></label></div>';
  Object.keys(NM.n).forEach(function(k){h+='<div class="ic">'+NAVD[k][0]+' เมนู: '+esc(NAVD[k][1])+'</div><div class="g2"><input data-k="'+k+'" data-i="0" maxlength="24" aria-label="ชื่อเมนูไทย" value="'+esc(NM.n[k][0])+'"><input data-k="'+k+'" data-i="1" maxlength="28" aria-label="ชื่อเมนูอังกฤษ" value="'+esc(NM.n[k][1])+'"></div>'});
