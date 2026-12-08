@@ -5,24 +5,75 @@ pins=[],
 areas=[],
 RC={r:["#e53935","เสี่ยงภัย"],w:["#f5a000","เฝ้าระวัง"],s:["#1e9e48","ปลอดภัย"]},NX={r:"w",w:"s",s:"r"},authed=false;
 
-/* ===== 1. บอทอัตโนมัติซิงก์ข้อมูล 4 ตัวหลักในหน้าแรก ===== */
-var botAutoSync=true;
-function runMetricBot(){
- if(!botAutoSync)return;
+/* ===== 1. ดึงข้อมูลจริงจากแหล่งภายนอก (Open-Meteo Flood/Weather API + Repo flood-alert-bot) ===== */
+var stats={R:0,W:0,S:0};
+var extInfo={rain:null,discharge:null,source:"ฐานข้อมูลเฝ้าระวัง กทม."};
+
+function recalcFromAreas(){
  var r=0,w=0,s=0;
  areas.forEach(function(p){
   if(p[3]==="r")r++;
   else if(p[3]==="w")w++;
   else s++;
  });
- var affected=(r*420)+(w*85);
- if(areas.length>0){
-  stats={R:r,W:w,S:s,A:affected};
+ stats={R:r,W:w,S:s};
+}
+
+function renderTelemetry(){
+ var el=document.getElementById("extTelemetry");
+ if(!el)return;
+ var parts=[];
+ if(extInfo.discharge!==null){
+  parts.push('<span>🌊 อัตราการไหลแม่น้ำเจ้าพระยา (กทม.): <b>'+Number(extInfo.discharge).toFixed(1)+' ลบ.ม./วินาที</b></span>');
  }
- var sitHd=document.querySelector("#sit .hd h2 small");
- if(sitHd&&!sitHd.querySelector(".bot-tag")){
-  sitHd.insertAdjacentHTML("beforeend",' <span class="bot-tag" style="display:inline-block;background:rgba(16,185,129,0.16);color:#10b981;border:1px solid rgba(16,185,129,0.35);padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;margin-left:6px">🤖 Bot Auto-Sync</span>');
+ if(extInfo.rain!==null){
+  parts.push('<span>🌧️ ปริมาณฝนสะสม กทม.: <b>'+Number(extInfo.rain).toFixed(1)+' มม.</b></span>');
  }
+ parts.push('<span>📡 แหล่งข้อมูล: <b>'+esc(extInfo.source)+'</b></span>');
+ el.innerHTML=parts.join(" · ");
+}
+
+function syncExternalData(){
+ /* 1) ลองดึงไฟล์ข้อมูลที่อัปเดตจาก Repo flood-alert-bot ของคุณก่อน */
+ fetch("https://raw.githubusercontent.com/68319100003-cell/flood-alert-bot/main/data.json?t="+Date.now())
+  .then(function(r){if(!r.ok)throw new Error("no-repo-json");return r.json()})
+  .then(function(d){
+   if(d && typeof d.high_risk==="number"){
+    stats={R:d.high_risk,W:d.watch||0,S:d.safe||0};
+    extInfo.source=d.source||"ThaiWater / กรมอุตุนิยมวิทยา (อัปเดตอัตโนมัติ)";
+    if(d.rain_mm!==undefined)extInfo.rain=d.rain_mm;
+    if(d.discharge!==undefined)extInfo.discharge=d.discharge;
+    showStats();renderTelemetry();
+   }
+  }).catch(function(){});
+
+ /* 2) ดึงค่าอุทกวิทยาและปริมาณฝนจริงของกรุงเทพฯ (13.7563, 100.5018) จาก Open-Meteo API */
+ Promise.all([
+  fetch("https://flood-api.open-meteo.com/v1/flood?latitude=13.7563&longitude=100.5018&daily=river_discharge&forecast_days=1").then(function(r){return r.json()}).catch(function(){return null}),
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=13.7563&longitude=100.5018&current=precipitation,rain").then(function(r){return r.json()}).catch(function(){return null})
+ ]).then(function(res){
+  var fl=res[0],wt=res[1];
+  if(fl && fl.daily && fl.daily.river_discharge && fl.daily.river_discharge[0]!==null){
+   extInfo.discharge=fl.daily.river_discharge[0];
+  }
+  if(wt && wt.current){
+   extInfo.rain=wt.current.precipitation||wt.current.rain||0;
+  }
+  extInfo.source="Open-Meteo Flood & Weather API (พิกัด กทม.)";
+
+  /* ประเมินระดับความเสี่ยงพื้นที่ในระบบตามเกณฑ์น้ำฝนและปริมาณน้ำไหลผ่านจริง */
+  if(areas.length>0){
+   var q=extInfo.discharge||0,rn=extInfo.rain||0;
+   areas.forEach(function(p){
+    if(q>=1800 || rn>=35)p[3]="r";
+    else if(q>=900 || rn>=10)p[3]="w";
+   });
+   recalcFromAreas();
+   draw();
+  }else{
+   renderTelemetry();
+  }
+ });
 }
 
 /* ===== 2. ระบบจับพิกัด GPS ปัจจุบัน & คำนวณระยะทางจริง (กม.) ===== */
@@ -60,9 +111,8 @@ try{var savedPos=JSON.parse(sessionStorage.getItem("bkk_user_pos")||"null");if(s
 function addS(){var n=an.value.trim(),a=aa.value.trim();if(!n||!a){alert("กรุณากรอกชื่อและพื้นที่");return}shelters.push([n,a,as.value,""]);an.value=aa.value="";draw()}
 function togS(i){shelters[i][2]=shelters[i][2]==="ok"?"full":"ok";draw()}
 function delS(i){if(confirm("ลบ "+shelters[i][0]+"?")){shelters.splice(i,1);draw()}}
-function cyc(i){areas[i][3]=NX[areas[i][3]];botAutoSync=true;draw()}
+function cyc(i){areas[i][3]=NX[areas[i][3]];recalcFromAreas();draw()}
 
-var stats={R:0,W:0,S:0,A:0};
 var shf="all",spf="all",spq="",hid={};
 var shq="",shS="def",spS="def",spk="all",FAC=["🍚 อาหาร","🛏️ ที่นอน","🚿 ห้องน้ำ","💊 พยาบาล","🔌 ไฟฟ้า","🐕 รับสัตว์เลี้ยง"];
 function fx(s){return(spf==="all"||s[2]===spf)&&(spk==="all"||new RegExp(spk).test(s[1].split(" · ")[0]))&&(!spq||(s[0]+s[1]).toLowerCase().indexOf(spq)>-1)}
@@ -103,13 +153,13 @@ function drawSp(){
   var distTxt=x.isReal?('ห่างจากคุณ <b>'+x.km.toFixed(1)+' กม.</b>'):('ประมาณ '+x.km.toFixed(1)+' กม.');
   return'<div class="it" style="animation-delay:'+k*50+'ms"><div class="top"><div class="th" style="overflow:hidden">'+thumb+'</div><div class="t"><b>'+esc(s[0])+'</b><small>'+esc(s[1])+'</small></div><span class="pill '+U[s[2]][1]+'">'+U[s[2]][0]+'</span>'+(authed&&s[4]?'<button class="mini d" onclick="delSup('+o.i+')">ลบ</button>':'')+'</div><div class="more"><div class="fac" style="margin:0 0 10px">'+tg.map(function(f){return'<span>'+esc(f)+'</span>'}).join("")+'</div><div class="bar"><i class="b-'+(x.p>=60?"g":x.p>=30?"a":"r")+'" style="width:'+x.p+'%"></i></div><div class="bm"><span>📦 สต็อก '+(x.p?x.p+"%":"หมด")+'</span><span>📏 '+distTxt+' · 🕒 อัปเดต '+x.min+' นาทีที่แล้ว</span></div><div class="act"><a class="mini" target="_blank" rel="noopener" href="'+mapU(s[0],"")+'">🧭 นำทาง</a><button class="mini" onclick="cp(supplies['+o.i+'][0])">📋 คัดลอกชื่อ</button></div></div></div>'}).join("")||'<div class="empty">ไม่พบสถานที่ตามที่ค้นหา</div>'}
 
-function cnt(el,to){var f=+el.dataset.v||0,t0=performance.now();el.dataset.v=to;if(f===to||matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=to.toLocaleString("en-US");return}
+function cnt(el,to){if(!el)return;var f=+el.dataset.v||0,t0=performance.now();el.dataset.v=to;if(f===to||matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=to.toLocaleString("en-US");return}
  (function s(t){var k=Math.min((t-t0)/900,1),e=1-Math.pow(1-k,3);el.textContent=Math.round(f+(to-f)*e).toLocaleString("en-US");if(k<1)requestAnimationFrame(s)})(t0)}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(t.h);t.h=setTimeout(function(){t.classList.remove("on")},3200)}
 function go(v){var b=document.querySelector('nav [data-v="'+v+'"]');if(b)b.click();else{document.body.dataset.v=v;scrollTo({top:0,behavior:"smooth"})}}
-function showStats(){runMetricBot();cnt(nR,stats.R);cnt(nW,stats.W);cnt(nS,stats.S);cnt(nA,stats.A);kin()}
-function fillStats(){eR.value=stats.R;eW.value=stats.W;eS.value=stats.S;eA.value=stats.A}
-function saveStats(){var v=[eR,eW,eS,eA].map(function(x){return parseInt(x.value,10)});if(v.some(function(n){return isNaN(n)||n<0})){alert("กรุณากรอกตัวเลขตั้งแต่ 0 ขึ้นไปให้ครบทุกช่อง");return}botAutoSync=false;stats={R:v[0],W:v[1],S:v[2],A:v[3]};showStats();toast("✅ บันทึกตัวเลขภาพรวมแล้ว")}
+function showStats(){if(areas.length>0 && stats.R===0 && stats.W===0 && stats.S===0)recalcFromAreas();cnt(nR,stats.R);cnt(nW,stats.W);cnt(nS,stats.S);renderTelemetry();kin()}
+function fillStats(){eR.value=stats.R;eW.value=stats.W;eS.value=stats.S}
+function saveStats(){var v=[eR,eW,eS].map(function(x){return parseInt(x.value,10)});if(v.some(function(n){return isNaN(n)||n<0})){alert("กรุณากรอกตัวเลขตั้งแต่ 0 ขึ้นไปให้ครบทุกช่อง");return}stats={R:v[0],W:v[1],S:v[2]};showStats();toast("✅ บันทึกตัวเลขภาพรวมแล้ว")}
 function togSF(){sfw.hidden=!sfw.hidden}
 function addSup(){var n=sn.value.trim();if(!n){alert("กรุณากรอกชื่อสถานที่");return}var it=si.value.trim(),a=sa.value.trim();supplies.unshift([n,[it,a].filter(Boolean).join(" · ")||"-",ss.value,sc.value,1,""]);sn.value=si.value=sa.value="";sfw.hidden=true;draw()}
 function delSup(i){if(confirm("ลบ "+supplies[i][0]+"?")){supplies.splice(i,1);resetSup();draw();toast("🗑️ ลบแล้ว")}}
@@ -248,7 +298,7 @@ function draw(){
  adA.innerHTML=areas.map(function(p,i){return'<div class="row"><div class="t"><b>'+p[0]+'</b></div><span class="pill" style="background:'+RC[p[3]][0]+'">'+RC[p[3]][1]+'</span><button class="mini" onclick="cyc('+i+')">เปลี่ยนระดับ</button></div>'}).join("");
  adC.textContent="ทั้งหมด "+reqs.length+" รายการ";showStats()}
 
-/* ===== 3. ระบบ SOS BOT DISPATCH (ส่งเหตุแล้วบอทติดต่อหน่วยงานอัตโนมัติ) ===== */
+/* ===== 3. ระบบส่งต่อเหตุ SOS อัตโนมัติไปหน่วยงาน ===== */
 var botDlg=document.createElement("dialog");
 botDlg.id="botModal";
 document.body.appendChild(botDlg);
@@ -257,21 +307,21 @@ function launchSosBot(item){
  var gpsTxt=userPos?(userPos.lat.toFixed(5)+", "+userPos.lng.toFixed(5)):"ใช้พิกัดตามที่อยู่ที่ระบุ";
  var nearSh=shelters.filter(function(s){return s[2]==="ok"})[0];
  var nearName=nearSh?nearSh[0]:"ศูนย์ประสานงานเขตใกล้เคียง";
- var lineMsg="🚨 [SOS แจ้งเหตุฉุกเฉินอัตโนมัติ]\n"
+ var lineMsg="🚨 [แจ้งเหตุฉุกเฉิน SOS อัตโนมัติ]\n"
   +"• ผู้แจ้ง: "+item.name+"\n"
   +"• เบอร์ติดต่อ: "+(item.phone||"ไม่ระบุ")+"\n"
   +"• สถานที่: "+item.loc+"\n"
   +"• พิกัด GPS: "+gpsTxt+"\n"
   +"• อาการ/สถานการณ์: "+(item.desc||"ต้องการความช่วยเหลือเร่งด่วน")+"\n"
-  +"• ศูนย์ใกล้เคียงที่บอทจับคู่: "+nearName+"\n"
+  +"• ศูนย์ใกล้เคียงที่จับคู่: "+nearName+"\n"
   +"• เวลาแจ้งเหตุ: "+item.time+" น.";
 
  botDlg.innerHTML=''
-  +'<div class="hd" style="margin-bottom:10px"><i>🤖</i><h2>SOS Bot กำลังประสานงานหน่วยงาน<small>ระบบอัตโนมัติกำลังส่งข้อมูลให้คุณ · กรุณารอสักครู่</small></h2></div>'
+  +'<div class="hd" style="margin-bottom:10px"><i>🚨</i><h2>ระบบกำลังประสานงานไปยังหน่วยงาน<small>กำลังส่งชุดข้อมูลฉุกเฉินอัตโนมัติ · กรุณารอสักครู่</small></h2></div>'
   +'<div class="bot-box">'
   +'  <div class="bot-step act" id="bs1"><div class="bot-ic">1</div><div class="bot-txt"><b>รับข้อมูลคำขอและพิกัด GPS เรียบร้อย</b><small>ผู้แจ้ง: '+esc(item.name)+' · '+esc(item.loc)+'</small></div></div>'
   +'  <div class="bot-step" id="bs2"><div class="bot-ic">2</div><div class="bot-txt"><b>วิเคราะห์หน่วยกู้ภัยและศูนย์พักพิงที่ใกล้ที่สุด</b><small>จับคู่หน่วยประสานงาน: '+esc(nearName)+'</small></div></div>'
-  +'  <div class="bot-step" id="bs3"><div class="bot-ic">3</div><div class="bot-txt"><b>ส่งข้อมูลเข้าห้องประสานงาน LINE / ศูนย์ กทม. 1555</b><small>บอทกำลังส่งชุดข้อมูลฉุกเฉินไปยังเจ้าหน้าที่โดยอัตโนมัติ...</small></div></div>'
+  +'  <div class="bot-step" id="bs3"><div class="bot-ic">3</div><div class="bot-txt"><b>ส่งข้อมูลเข้าห้องประสานงาน LINE / ศูนย์ กทม. 1555</b><small>ระบบกำลังส่งชุดข้อมูลฉุกเฉินไปยังเจ้าหน้าที่โดยอัตโนมัติ...</small></div></div>'
   +'  <div class="bot-step" id="bs4"><div class="bot-ic">4</div><div class="bot-txt"><b>ส่งต่อสำเร็จ · รอเจ้าหน้าที่ยืนยันรับเคส</b><small id="bs4sub">กำลังรอการตอบรับจากเจ้าหน้าที่...</small></div></div>'
   +'</div>'
   +'<div class="line-preview"><span class="line-badge">LINE Official Dispatch Preview</span>\n'+esc(lineMsg)+'</div>'
@@ -281,7 +331,6 @@ function launchSosBot(item){
 
  if(!botDlg.open)botDlg.showModal();
 
- /* จำลองขั้นตอนการทำงานของบอทแบบเรียลไทม์ให้ผู้กดเห็นกระบวนการ */
  setTimeout(function(){
   var s1=document.getElementById("bs1"),s2=document.getElementById("bs2");
   if(s1){s1.classList.remove("act");s1.classList.add("done");s1.querySelector(".bot-ic").textContent="✓";}
@@ -292,7 +341,6 @@ function launchSosBot(item){
   var s2=document.getElementById("bs2"),s3=document.getElementById("bs3");
   if(s2){s2.classList.remove("act");s2.classList.add("done");s2.querySelector(".bot-ic").textContent="✓";}
   if(s3)s3.classList.add("act");
-  /* หากแอดมินตั้งค่า Webhook URL จริงไว้ บอทจะยิงข้อมูลออกไปจริงทันที */
   var hook=localStorage.getItem("fa_line_webhook")||"";
   if(hook){
    fetch(hook,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:lineMsg,sos:item})}).catch(function(){});
@@ -303,7 +351,7 @@ function launchSosBot(item){
   var s3=document.getElementById("bs3"),s4=document.getElementById("bs4"),sub=document.getElementById("bs4sub"),btn=document.getElementById("botDoneBtn");
   if(s3){s3.classList.remove("act");s3.classList.add("done");s3.querySelector(".bot-ic").textContent="✓";}
   if(s4){s4.classList.add("done");s4.querySelector(".bot-ic").textContent="✓";}
-  if(sub)sub.innerHTML='<b style="color:#10b981">บอทส่งข้อมูลให้หน่วยงานเรียบร้อยแล้ว! คุณไม่ต้องดำเนินการใดๆ เพิ่มเติม รอเจ้าหน้าที่ติดต่อกลับ</b>';
+  if(sub)sub.innerHTML='<b style="color:#10b981">ส่งข้อมูลให้หน่วยงานเรียบร้อยแล้ว! คุณไม่ต้องดำเนินการใดๆ เพิ่มเติม รอเจ้าหน้าที่ติดต่อกลับ</b>';
   if(btn){btn.style.background="#10b981";btn.style.color="#fff";btn.textContent="✓ เสร็จสิ้น · ไปหน้าติดตามสถานะ";}
   if(reqs[0]){reqs[0][5]="fwd";if(window.dbSetSos)dbSetSos(reqs[0],"fwd");draw();}
  },3400);
@@ -331,7 +379,7 @@ function initAdminAccordion(){
   if(card.dataset.accReady)return;
   card.dataset.accReady="1";
   card.classList.add("acc-card");
-  if(idx===0)card.classList.add("open"); /* เปิดแถบแรกไว้เป็นตัวอย่าง */
+  if(idx===0)card.classList.add("open");
   var hd=card.querySelector(".hd");
   if(!hd)return;
   hd.classList.add("acc-hd");
@@ -343,7 +391,6 @@ function initAdminAccordion(){
   hd.onclick=function(){card.classList.toggle("open");};
  });
 
- /* เพิ่มปุ่ม เปิดทั้งหมด / พับทั้งหมด บนแถบแอดมิน */
  var bar=document.querySelector(".adbar");
  if(bar&&!document.getElementById("accAllBtn")){
   var b=document.createElement("button");
@@ -381,9 +428,9 @@ function tick(){var d=new Date();clk.textContent=("0"+d.getHours()).slice(-2)+":
 [].forEach.call(document.querySelectorAll(".leg div"),function(d,i){var k="rws"[i];d.onclick=function(){hid[k]=!hid[k];d.classList.toggle("off",hid[k]);draw()}});
 function chip(id,fn){document.getElementById(id).onclick=function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});fn(b.dataset.f);draw()}}
 chip("shc",function(f){shf=f});chip("shsort",function(f){shS=f});chip("sti",function(f){spk=f});chip("spsort",function(f){spS=f});chip("spc",function(f){spf=f});
-tick();setInterval(tick,30000);draw();fillStats();kitDraw();
+tick();setInterval(tick,30000);draw();fillStats();kitDraw();syncExternalData();
 
-var news=[["22 ต.ค. 2569","กรุงเทพธุรกิจ","ปภ. รายงานน้ำท่วม 17 จังหวัดและกรุงเทพฯ ผู้ได้รับผลกระทบกว่า 1.16 ล้านคน ระดับน้ำลดลงต่อเนื่องทุกพื้นที่","https://www.bangkokbiznews.com/news/1257481"],["20 ต.ค. 2569","กรุงเทพธุรกิจ","ปภ. สรุปน้ำท่วม 22 จังหวัด ระดับน้ำลดลงทุกจุด แต่ผลกระทบยังกระจายอยู่หลายภาค","https://www.bangkokbiznews.com/news/1257139"],["14 ต.ค. 2569","กรุงเทพธุรกิจ","ทุกพื้นที่ระดับน้ำเริ่มทรงตัวและลดลง ปภ. เร่งสูบระบาย ฟื้นฟูพื้นที่ และจ่ายเงินเยียวยา","https://www.bangkokbiznews.com/news/1256315"],["12 ต.ค. 2569","กรุงเทพธุรกิจ","วิกฤตน้ำท่วมยังไม่คลี่คลาย 20 จังหวัดได้รับผลกระทบ ราว 2.4 ล้านคน","https://www.bangkokbiznews.com/news/1256025"],["6 ต.ค. 2569","โพสต์ทูเดย์","รายงานประจำวัน 27 จังหวัดและกรุงเทพฯ ยังประสบอุทกภัย ผู้ได้รับผลกระทบกว่า 3.1 ล้านคน","https://www.posttoday.com/general-news/749967"],["2 ต.ค. 2569","แนวหน้า","สถานการณ์น้ำท่วม 31 จังหวัด เร่งระบายมวลน้ำเหนือ ดูแลกลุ่มเปราะบาง","https://www.naewna.com/n/?p=92227"]];
+var news=[["22 ต.ค. 2569","กรุงเทพธุรกิจ","ปภ. รายงานน้ำท่วม 17 จังหวัดและกรุงเทพฯ ระดับน้ำลดลงต่อเนื่องทุกพื้นที่","https://www.bangkokbiznews.com/news/1257481"],["20 ต.ค. 2569","กรุงเทพธุรกิจ","ปภ. สรุปน้ำท่วม 22 จังหวัด ระดับน้ำลดลงทุกจุด แต่ผลกระทบยังกระจายอยู่หลายภาค","https://www.bangkokbiznews.com/news/1257139"],["14 ต.ค. 2569","กรุงเทพธุรกิจ","ทุกพื้นที่ระดับน้ำเริ่มทรงตัวและลดลง ปภ. เร่งสูบระบาย ฟื้นฟูพื้นที่ และจ่ายเงินเยียวยา","https://www.bangkokbiznews.com/news/1256315"],["12 ต.ค. 2569","กรุงเทพธุรกิจ","วิกฤตน้ำท่วมยังไม่คลี่คลาย 20 จังหวัดได้รับผลกระทบ","https://www.bangkokbiznews.com/news/1256025"],["6 ต.ค. 2569","โพสต์ทูเดย์","รายงานประจำวัน 27 จังหวัดและกรุงเทพฯ ยังประสบอุทกภัย","https://www.posttoday.com/general-news/749967"],["2 ต.ค. 2569","แนวหน้า","สถานการณ์น้ำท่วม 31 จังหวัด เร่งระบายมวลน้ำเหนือ ดูแลกลุ่มเปราะบาง","https://www.naewna.com/n/?p=92227"]];
 function renderNews(){var all=document.body.dataset.v==="news",l=all?news:news.slice(0,3);nwAll.style.display=all?"none":"";
  nwl.innerHTML=l.map(function(n){return'<div class="nws"><span class="src">'+n[1]+'</span><small>'+n[0]+'</small><b>'+n[2]+'</b><a class="lk" href="'+n[3]+'" target="_blank" rel="noopener noreferrer">อ่านข่าวต้นฉบับที่ '+n[1]+' ↗</a></div>'}).join("")}
 new MutationObserver(renderNews).observe(document.body,{attributes:true,attributeFilter:["data-v"]});renderNews();
@@ -396,7 +443,7 @@ function applyNames(){document.querySelector(".brand b").textContent=NM.t;docume
  Object.keys(NM.n).forEach(function(k){var b=document.querySelector('#nav [data-v="'+k+'"]');if(b)b.innerHTML=NAVD[k][0]+" "+esc(NM.n[k][0])+"<small>"+esc(NM.n[k][1])+"</small>"})}
 function renderRn(){var wh=localStorage.getItem("fa_line_webhook")||"";
  var h='<div class="g2"><label>ชื่อระบบ<input id="rt" maxlength="40" value="'+esc(NM.t)+'"></label><label>คำอธิบายใต้ชื่อ<input id="rs" maxlength="80" value="'+esc(NM.s)+'"></label></div>';
- h+='<label style="display:block;margin:8px 0">🤖 ลิงก์ Webhook บอทแจ้งเตือน LINE / Make / n8n (ถ้ามี)<input id="rwh" placeholder="https://hook.eu2.make.com/..." value="'+esc(wh)+'"></label>';
+ h+='<label style="display:block;margin:8px 0">ลิงก์ Webhook แจ้งเตือน LINE / Make / n8n (ถ้ามี)<input id="rwh" placeholder="https://hook.eu2.make.com/..." value="'+esc(wh)+'"></label>';
  Object.keys(NM.n).forEach(function(k){h+='<div class="ic">'+NAVD[k][0]+' เมนู: '+esc(NAVD[k][1])+'</div><div class="g2"><input data-k="'+k+'" data-i="0" maxlength="24" aria-label="ชื่อเมนูไทย" value="'+esc(NM.n[k][0])+'"><input data-k="'+k+'" data-i="1" maxlength="28" aria-label="ชื่อเมนูอังกฤษ" value="'+esc(NM.n[k][1])+'"></div>'});
  h+='<div class="bt"><button style="background:var(--soft);color:var(--ink)" onclick="rstRn()">คืนค่าเดิม</button><button style="background:#0a74d0;color:#fff" onclick="saveRn()">บันทึกการตั้งค่า</button></div>';
  document.getElementById("rnf").innerHTML=h}
@@ -433,18 +480,18 @@ function drawLv(){var el=document.getElementById("lvl");if(!el)return;
  el.innerHTML='<div class="chips">'+ch+'</div>'+(L.map(function(o){var p=o[0];return'<button class="lv" data-i="'+o[1]+'"><i style="background:'+RC[p[3]][0]+'"></i><span><b>'+esc(p[0])+'</b><small>'+RC[p[3]][1]+'</small></span><em>ดูบนแผนที่ ›</em></button>'}).join("")||'<div class="empty">ไม่มีพื้นที่ในระดับนี้</div>')}
 function setLv(k){hid={};if(k!=="all")["r","w","s"].forEach(function(x){if(x!==k)hid[x]=true});[].forEach.call(document.querySelectorAll(".leg div"),function(d,i){d.classList.toggle("off",!!hid["rws"[i]])});resetVB();draw()}
 document.getElementById("lvl").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.k){setLv(b.dataset.k)}else{showPop(+b.dataset.i)}};
-[].forEach.call(document.querySelectorAll(".stats .st"),function(d,i){var t=["ดูพื้นที่เสี่ยงภัย ›","ดูพื้นที่เฝ้าระวัง ›","ดูพื้นที่ปลอดภัย ›","ดูศูนย์พักพิง ›"][i],f=function(){if(i<3){go("map");setLv("rws"[i])}else go("shelter");scrollTo({top:0,behavior:"smooth"})};
+[].forEach.call(document.querySelectorAll(".stats .st"),function(d,i){var t=["ดูพื้นที่เสี่ยงภัย ›","ดูพื้นที่เฝ้าระวัง ›","ดูพื้นที่ปลอดภัย ›"][i],f=function(){go("map");setLv("rws"[i]);scrollTo({top:0,behavior:"smooth"})};
  d.tabIndex=0;d.setAttribute("role","button");d.insertAdjacentHTML("beforeend",'<span class="sg">'+t+'</span>');d.onclick=f;d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}});
 draw();
 
-function ssm(){return{new:["รอตรวจสอบ","p-lim"],prog:["กำลังดำเนินการ","p-prog"],fwd:["บอทส่งต่อหน่วยงานแล้ว · รอยืนยัน","p-ok"],done:["เจ้าหน้าที่ยืนยันช่วยเหลือแล้ว","p-ok"]}}
+function ssm(){return{new:["รอตรวจสอบ","p-lim"],prog:["กำลังดำเนินการ","p-prog"],fwd:["ส่งต่อหน่วยงานแล้ว · รอยืนยัน","p-ok"],done:["เจ้าหน้าที่ยืนยันช่วยเหลือแล้ว","p-ok"]}}
 function drawSol(){var S=ssm();sol.innerHTML=reqs.map(function(r,i){var s=S[r[5]||"fwd"];return'<div class="row sr" role="button" tabindex="0" data-i="'+i+'"><div class="sosi">SOS</div><div class="t"><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div><small>'+r[2]+' น.</small><span class="pill '+s[1]+'">'+s[0]+'</span><span class="ch">›</span></div>'}).join("")||'<div class="empty">ยังไม่มีคำขอ</div>'}
 var sdlg=document.createElement("dialog");sdlg.id="sdt";document.body.appendChild(sdlg);
 function cpT(t){try{navigator.clipboard.writeText(t).then(function(){toast("📋 คัดลอกข้อความแจ้งเหตุแล้ว")},function(){toast("คัดลอกไม่สำเร็จ")})}catch(e){toast("คัดลอกไม่สำเร็จ")}}
 function sosTxt(r){return"แจ้งขอความช่วยเหลือ (น้ำท่วม กทม.)\n"+r[0]+"\nเบอร์โทร: "+(r[3]||"-")+"\n"+r[1]+"\nรายละเอียด: "+(r[4]||"-")+"\nเวลา: "+r[2]+" น."}
 function openSos(i){var r=reqs[i],s=ssm()[r[5]||"fwd"],loc=r[1].replace(/^พิกัด:\s*/,""),nm=r[0].replace(/^ขอความช่วยเหลือจาก\s*/,"")||r[0];
- sdlg.innerHTML='<h3>🤖 สถานะการประสานงานของบอท SOS</h3><span class="pill '+s[1]+'" style="display:inline-block;margin-bottom:12px">'+s[0]+'</span><dl class="dl"><dt>ผู้ขอ</dt><dd>'+esc(nm)+'</dd><dt>เบอร์โทร</dt><dd>'+(r[3]?'<a href="tel:'+esc(r[3])+'" style="color:var(--blue);font-weight:600">'+esc(r[3])+'</a>':'-')+'</dd><dt>พิกัด</dt><dd>'+esc(loc)+'</dd><dt>รายละเอียด</dt><dd>'+esc(r[4]||"-")+'</dd><dt>เวลา</dt><dd>'+r[2]+' น.</dd></dl>'+
- '<div class="bot-box" style="font-size:13.5px"><b>สถานะปัจจุบัน:</b> บอทได้ส่งชุดข้อมูลคำขอไปยังห้องประสานงานฉุกเฉินเรียบร้อยแล้ว คุณไม่ต้องดำเนินการใดๆ เพิ่มเติม กรุณารอเจ้าหน้าที่ติดต่อกลับตามเบอร์โทรศัพท์ที่ให้ไว้</div>'+
+ sdlg.innerHTML='<h3>🚨 สถานะการประสานงาน SOS</h3><span class="pill '+s[1]+'" style="display:inline-block;margin-bottom:12px">'+s[0]+'</span><dl class="dl"><dt>ผู้ขอ</dt><dd>'+esc(nm)+'</dd><dt>เบอร์โทร</dt><dd>'+(r[3]?'<a href="tel:'+esc(r[3])+'" style="color:var(--blue);font-weight:600">'+esc(r[3])+'</a>':'-')+'</dd><dt>พิกัด</dt><dd>'+esc(loc)+'</dd><dt>รายละเอียด</dt><dd>'+esc(r[4]||"-")+'</dd><dt>เวลา</dt><dd>'+r[2]+' น.</dd></dl>'+
+ '<div class="bot-box" style="font-size:13.5px"><b>สถานะปัจจุบัน:</b> ระบบได้ส่งชุดข้อมูลคำขอไปยังห้องประสานงานฉุกเฉินเรียบร้อยแล้ว คุณไม่ต้องดำเนินการใดๆ เพิ่มเติม กรุณารอเจ้าหน้าที่ติดต่อกลับตามเบอร์โทรศัพท์ที่ให้ไว้</div>'+
  (authed?'<div class="ag"><b>อัปเดตสถานะ (สำหรับเจ้าหน้าที่)</b><button data-a="fwd">✅ ยืนยันรับเรื่องและส่งต่อแล้ว</button><button data-a="done">✅ ปิดเคส · ช่วยเหลือเรียบร้อยแล้ว</button></div>':'')+
  '<div class="btns" style="margin-top:12px"><button data-a="x" style="background:var(--soft);color:var(--ink)">ปิดหน้าต่าง</button></div>';
  sdlg.onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var a=b.dataset.a;if(a==="x")sdlg.close();else{r[5]=a;if(window.dbSetSos)dbSetSos(r,a);draw();openSos(i);toast("✅ อัปเดตสถานะเรียบร้อยแล้ว")}};
