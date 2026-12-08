@@ -888,3 +888,90 @@ footer { text-align: center; padding: 24px 16px; color: var(--ink-3); font-size:
   border: 1px solid rgba(56, 189, 248, 0.35) !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
 }
+/* =========================================================
+   ADMIN ACCORDION PANELS & SOS BOT DISPATCH CONSOLE
+   ========================================================= */
+/* แถบเปิด-ปิดในหน้าแอดมิน */
+.acc-card { padding: 0 !important; overflow: hidden; }
+.acc-hd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease;
+}
+.acc-hd:hover { background: var(--layer-3); }
+.acc-hd .chev {
+  margin-left: auto;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--blue);
+  transition: transform 0.25s ease;
+}
+.acc-card.open .acc-hd .chev { transform: rotate(90deg); }
+.acc-body {
+  display: none;
+  padding: 0 20px 20px;
+  border-top: 1px solid var(--border-1);
+  padding-top: 16px;
+}
+.acc-card.open .acc-body { display: block; }
+
+/* หน้าต่างติดตามการทำงานของบอท SOS */
+#botModal { max-width: 520px; }
+.bot-box {
+  background: var(--layer-3);
+  border: 1px solid var(--border-2);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 12px 0;
+}
+.bot-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--border-1);
+  opacity: 0.45;
+  transition: all 0.3s ease;
+}
+.bot-step:last-child { border-bottom: 0; }
+.bot-step.act { opacity: 1; }
+.bot-step.done { opacity: 1; }
+.bot-ic {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--layer-2);
+  border: 1px solid var(--border-2);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.bot-step.act .bot-ic { background: #2563eb; color: #fff; border-color: #60a5fa; animation: pulseLive 1.4s infinite; }
+.bot-step.done .bot-ic { background: #10b981; color: #fff; border-color: #34d399; }
+.bot-txt b { display: block; font-size: 14.5px; color: var(--ink-1); }
+.bot-txt small { display: block; font-size: 13px; color: var(--ink-2); }
+.line-preview {
+  background: #06c75518;
+  border: 1px solid #06c75566;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--ink-1);
+  white-space: pre-line;
+  margin-top: 10px;
+}
+.line-badge {
+  display: inline-block;
+  background: #06c755;
+  color: #fff;
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
