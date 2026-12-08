@@ -3,13 +3,18 @@
 var EXPIRE_H=24;
 var URL_="https://upcmlypifefriqedcmww.supabase.co",KEY="sb_publishable_PdHBvfdcG4QAZYUXhIKaeA_zshBt7km",S=null,Q=[];
 var KI={"ร้านค้า":"🏪","วัด":"🛕","สถานพยาบาล":"🏥","โรงเรียน":"🏫","เต็นท์":"⛺","รถแจก":"🚚"};
-function toast(m){if(typeof window.toast==="function"){window.toast(m);return}var e=document.getElementById("toast");if(e){e.textContent=m;e.classList.add("on");setTimeout(function(){e.classList.remove("on")},3000)}}
+function toast(m){if(typeof window.toast==="function"){window.toast(m);return}var e=document.getElementById("toast");if(e){e.textContent=m;e.classList.add("on");setTimeout(function(){e.classList.remove("on")},3500)}}
 function api(p,o,tok){o=o||{};var h={apikey:KEY,"Content-Type":"application/json"};if(tok)h.Authorization="Bearer "+tok;if(o.prefer)h.Prefer=o.prefer;
  return fetch(URL_+p,{method:o.method||"GET",headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){
   if(!r.ok)return r.text().then(function(t){throw new Error(r.status+" "+t)});
   return r.status===204?null:r.text().then(function(t){return t?JSON.parse(t):null})})}
 function loc(a,p){return(a||"")+(p?" "+p:"")}
-function fail(e){if(/^401/.test(e.message)){logout();toast("หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่")}else toast("ทำรายการไม่สำเร็จ")}
+function fail(e){
+ console.error("Supabase Error:", e);
+ var msg = (e && e.message) ? e.message : "";
+ if(/^401/.test(msg)){logout();toast("หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่")}
+ else{toast("ทำรายการไม่สำเร็จ: " + msg.slice(0,90))}
+}
 
 function load(){return Promise.all([
  api("/rest/v1/alerts?select=*&status=eq.approved&province=eq.กรุงเทพมหานคร&order=created_at.desc"),
@@ -40,8 +45,8 @@ function load(){return Promise.all([
 window.send=function(){var n=fn.value.trim(),l=fl.value.trim(),p=fp.value.trim();
  if(!n||p.length<8||p.length>20||l.length<3){toast("กรุณากรอกชื่อ เบอร์โทร 8–20 ตัว และพิกัดอย่างน้อย 3 ตัวอักษร");return}
  api("/rest/v1/sos_requests",{method:"POST",prefer:"return=minimal",body:{name:n,phone:p,location_text:l,detail:fd.value.trim()}}).then(function(){
-  sos.close();fn.value=fp.value=fl.value=fd.value="";toast("🚨 บันทึกคำขอแล้ว (ยังไม่ส่งถึงเจ้าหน้าที่โดยตรง) ฉุกเฉินโทร 1555 / 1784");if(S)adminLoad()
- }).catch(function(e){var m=e.message||"";toast(/check constraint/i.test(m)?"ข้อมูลไม่ตรงเงื่อนไข (เบอร์ 8–20 ตัว พิกัด 3 ตัวอักษรขึ้นไป)":"ส่งไม่สำเร็จ ("+m.slice(0,40)+") โทร 1555 / 1784 โดยตรง")})};
+  sos.close();fn.value=fp.value=fl.value=fd.value="";toast("🚨 บันทึกคำขอแล้ว ฉุกเฉินโทร 1555 / 1784");if(S)adminLoad()
+ }).catch(function(e){var m=e.message||"";toast("ส่งไม่สำเร็จ ("+m.slice(0,50)+") โทร 1555 / 1784 โดยตรง")})};
 
 function enter(r){S={t:r.access_token};return api("/rest/v1/admins?select=user_id",{},S.t).then(function(rows){
  if(!rows||!rows.length){S=null;lgErr("บัญชีนี้ไม่มีสิทธิ์แอดมิน");return false}
@@ -49,7 +54,7 @@ function enter(r){S={t:r.access_token};return api("/rest/v1/admins?select=user_i
  lp.value="";lgmsg.textContent="";setA(true);adminLoad();return true})}
 window.doLogin=function(e){e.preventDefault();
  api("/auth/v1/token?grant_type=password",{method:"POST",body:{email:lu.value.trim(),password:lp.value}}).then(function(r){
-  return enter(r).then(function(ok){if(ok)toast("✅ เข้าสู่ระบบสำเร็จ")})}).catch(function(e){lp.value="";var m=e.message||"";lgErr(/Invalid login/i.test(m)?"อีเมลหรือรหัสผ่านไม่ถูกต้อง":/not confirmed/i.test(m)?"อีเมลนี้ยังไม่ได้ยืนยันใน Supabase":"เข้าสู่ระบบไม่สำเร็จ: "+m.slice(0,90))})};
+  return enter(r).then(function(ok){if(ok)toast("✅ เข้าสู่ระบบสำเร็จ")})}).catch(function(e){lp.value="";var m=e.message||"";lgErr(/Invalid login/i.test(m)?"อีเมลหรือรหัสผ่านไม่ถูกต้อง":"เข้าสู่ระบบไม่สำเร็จ: "+m.slice(0,90))})};
 var _lo=window.logout;window.logout=function(){S=null;Q=[];reqs.length=0;try{sessionStorage.removeItem("sbs")}catch(e){}_lo()};
 window.dbRestore=function(){try{var s=JSON.parse(sessionStorage.getItem("sbs")||"null");if(s&&s.t)enter({access_token:s.t}).catch(function(){S=null})}catch(e){}};
 function adminLoad(){if(!S)return;
@@ -57,15 +62,22 @@ function adminLoad(){if(!S)return;
  var M={"new":"new",reviewing:"prog",forwarded:"fwd",done:"done",spam:"done"};
  api("/rest/v1/sos_requests?select=*&order=created_at.desc&limit=100",{},S.t).then(function(rows){reqs.length=0;rows.forEach(function(r){var d=new Date(r.created_at);
   reqs.push(["ขอความช่วยเหลือจาก "+(r.name||"ไม่ระบุชื่อ"),"พิกัด: "+r.location_text,("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2),r.phone,r.detail||"",M[r.status]||"new",r.id])});draw()}).catch(fail)}
-function aprBody(o,ok){var b={status:ok?"approved":"rejected",approved_at:new Date().toISOString()};
- if(ok&&o.t==="alerts")b.expires_at=new Date(Date.now()+EXPIRE_H*36e5).toISOString();return b}
-function drawQ(){adQ.innerHTML=Q.map(function(o,i){var x=o.x,d=o.t==="alerts"?"ระดับ "+x.level+" · แสดง "+EXPIRE_H+" ชม. หลังอนุมัติ":(x.availability||"");
- return'<div class="row"><div class="t"><b>'+esc(x.name||x.area_name)+'</b><small>'+esc(o.t+" · "+loc(x.area||x.area_name,x.province)+" · "+d+(x.detail?" · "+x.detail:""))+'</small></div><button class="mini" onclick="dbQ('+i+',1)">อนุมัติ</button><button class="mini d" onclick="dbQ('+i+',0)">ปฏิเสธ</button></div>'}).join("")||"<small>ไม่มีรายการรออนุมัติ</small>"}
-window.dbQ=function(i,ok){var o=Q[i];if(!o||!S)return;
- api("/rest/v1/"+o.t+"?id=eq."+o.x.id,{method:"PATCH",prefer:"return=minimal",body:aprBody(o,ok)},S.t).then(function(){
-  Q.splice(i,1);drawQ();if(ok)load();toast(ok?"✅ อนุมัติแล้ว":"ปฏิเสธรายการแล้ว")}).catch(fail)};
+
+function drawQ(){adQ.innerHTML=Q.map(function(o,i){var x=o.x,d=o.t==="alerts"?"ระดับ "+x.level:(x.availability||"");
+ return'<div class="row"><div class="t"><b>'+esc(x.name||x.area_name||"ไม่มีชื่อ")+'</b><small>'+esc(o.t+" · "+loc(x.area||x.area_name,x.province)+" · "+d+(x.detail?" · "+x.detail:""))+'</small></div><button class="mini" onclick="dbQ('+i+',1)">อนุมัติ</button><button class="mini d" onclick="dbQ('+i+',0)">ปฏิเสธ</button></div>'}).join("")||"<small>ไม่มีรายการรออนุมัติ</small>"}
+
+window.dbQ=function(i,ok){
+ var o=Q[i];if(!o||!S){toast("กรุณาเข้าสู่ระบบแอดมินใหม่");return;}
+ var nextStatus = ok ? "approved" : "rejected";
+ api("/rest/v1/"+o.t+"?id=eq."+o.x.id,{method:"PATCH",prefer:"return=minimal",body:{status:nextStatus}},S.t)
+  .then(function(){
+   Q.splice(i,1);drawQ();if(ok)load();toast(ok?"✅ อนุมัติแล้ว":"ปฏิเสธรายการแล้ว");
+  }).catch(fail);
+};
+
 window.dbSetSos=function(r,a){if(!S||!r[6])return;
  api("/rest/v1/sos_requests?id=eq."+r[6],{method:"PATCH",prefer:"return=minimal",body:{status:{fwd:"forwarded",done:"done"}[a]}},S.t).catch(fail)};
+
 try{shelters.length=areas.length=supplies.length=reqs.length=pins.length=0;draw()}catch(e){}
 load();setInterval(function(){load();adminLoad()},30000);dbRestore();
 })();
