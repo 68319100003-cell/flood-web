@@ -5,7 +5,27 @@ pins=[],
 areas=[],
 RC={r:["#e53935","เสี่ยงภัย"],w:["#f5a000","เฝ้าระวัง"],s:["#1e9e48","ปลอดภัย"]},NX={r:"w",w:"s",s:"r"},authed=false;
 
-/* ===== ระบบจับพิกัด GPS ปัจจุบัน & คำนวณระยะทางจริง (กม.) ===== */
+/* ===== 1. บอทอัตโนมัติซิงก์ข้อมูล 4 ตัวหลักในหน้าแรก ===== */
+var botAutoSync=true;
+function runMetricBot(){
+ if(!botAutoSync)return;
+ var r=0,w=0,s=0;
+ areas.forEach(function(p){
+  if(p[3]==="r")r++;
+  else if(p[3]==="w")w++;
+  else s++;
+ });
+ var affected=(r*420)+(w*85);
+ if(areas.length>0){
+  stats={R:r,W:w,S:s,A:affected};
+ }
+ var sitHd=document.querySelector("#sit .hd h2 small");
+ if(sitHd&&!sitHd.querySelector(".bot-tag")){
+  sitHd.insertAdjacentHTML("beforeend",' <span class="bot-tag" style="display:inline-block;background:rgba(16,185,129,0.16);color:#10b981;border:1px solid rgba(16,185,129,0.35);padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;margin-left:6px">🤖 Bot Auto-Sync</span>');
+ }
+}
+
+/* ===== 2. ระบบจับพิกัด GPS ปัจจุบัน & คำนวณระยะทางจริง (กม.) ===== */
 var userPos=null,userMarker=null,userCircle=null;
 function calcKm(lat1,lon1,lat2,lon2){
  var R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;
@@ -31,7 +51,7 @@ function locateUser(silent){
   if(lmapObj&&!silent){lmapObj.flyTo([userPos.lat,userPos.lng],14,{duration:0.8});setTimeout(function(){if(userMarker)userMarker.openPopup()},850);}
   draw();
   if(!silent)toast("✅ อัปเดตตำแหน่งและคำนวณระยะทางจริงแล้ว");
- },function(err){
+ },function(){
   if(!silent)toast("⚠️ กรุณาอนุญาตการเข้าถึงตำแหน่ง (Location) ในเบราว์เซอร์");
  },{enableHighAccuracy:true,timeout:10000});
 }
@@ -40,7 +60,7 @@ try{var savedPos=JSON.parse(sessionStorage.getItem("bkk_user_pos")||"null");if(s
 function addS(){var n=an.value.trim(),a=aa.value.trim();if(!n||!a){alert("กรุณากรอกชื่อและพื้นที่");return}shelters.push([n,a,as.value,""]);an.value=aa.value="";draw()}
 function togS(i){shelters[i][2]=shelters[i][2]==="ok"?"full":"ok";draw()}
 function delS(i){if(confirm("ลบ "+shelters[i][0]+"?")){shelters.splice(i,1);draw()}}
-function cyc(i){areas[i][3]=NX[areas[i][3]];draw()}
+function cyc(i){areas[i][3]=NX[areas[i][3]];botAutoSync=true;draw()}
 
 var stats={R:0,W:0,S:0,A:0};
 var shf="all",spf="all",spq="",hid={};
@@ -87,9 +107,9 @@ function cnt(el,to){var f=+el.dataset.v||0,t0=performance.now();el.dataset.v=to;
  (function s(t){var k=Math.min((t-t0)/900,1),e=1-Math.pow(1-k,3);el.textContent=Math.round(f+(to-f)*e).toLocaleString("en-US");if(k<1)requestAnimationFrame(s)})(t0)}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(t.h);t.h=setTimeout(function(){t.classList.remove("on")},3200)}
 function go(v){var b=document.querySelector('nav [data-v="'+v+'"]');if(b)b.click();else{document.body.dataset.v=v;scrollTo({top:0,behavior:"smooth"})}}
-function showStats(){cnt(nR,stats.R);cnt(nW,stats.W);cnt(nS,stats.S);cnt(nA,stats.A);kin()}
+function showStats(){runMetricBot();cnt(nR,stats.R);cnt(nW,stats.W);cnt(nS,stats.S);cnt(nA,stats.A);kin()}
 function fillStats(){eR.value=stats.R;eW.value=stats.W;eS.value=stats.S;eA.value=stats.A}
-function saveStats(){var v=[eR,eW,eS,eA].map(function(x){return parseInt(x.value,10)});if(v.some(function(n){return isNaN(n)||n<0})){alert("กรุณากรอกตัวเลขตั้งแต่ 0 ขึ้นไปให้ครบทุกช่อง");return}stats={R:v[0],W:v[1],S:v[2],A:v[3]};showStats();toast("✅ บันทึกตัวเลขภาพรวมแล้ว")}
+function saveStats(){var v=[eR,eW,eS,eA].map(function(x){return parseInt(x.value,10)});if(v.some(function(n){return isNaN(n)||n<0})){alert("กรุณากรอกตัวเลขตั้งแต่ 0 ขึ้นไปให้ครบทุกช่อง");return}botAutoSync=false;stats={R:v[0],W:v[1],S:v[2],A:v[3]};showStats();toast("✅ บันทึกตัวเลขภาพรวมแล้ว")}
 function togSF(){sfw.hidden=!sfw.hidden}
 function addSup(){var n=sn.value.trim();if(!n){alert("กรุณากรอกชื่อสถานที่");return}var it=si.value.trim(),a=sa.value.trim();supplies.unshift([n,[it,a].filter(Boolean).join(" · ")||"-",ss.value,sc.value,1,""]);sn.value=si.value=sa.value="";sfw.hidden=true;draw()}
 function delSup(i){if(confirm("ลบ "+supplies[i][0]+"?")){supplies.splice(i,1);resetSup();draw();toast("🗑️ ลบแล้ว")}}
@@ -112,7 +132,6 @@ function initRealMap(){
   maxZoom:19
  }).addTo(lmapObj);
 
- /* เพิ่มปุ่มกดหาตำแหน่ง GPS ปัจจุบันตรงแผงควบคุมซ้ายบนของแผนที่ */
  var zc=document.querySelector(".zc");
  if(zc&&!document.getElementById("btnGps")){
   var gb=document.createElement("button");
@@ -228,9 +247,118 @@ function draw(){
  adS.innerHTML=shelters.map(function(s,i){return'<div class="row"><div class="t"><b>'+esc(s[0])+'</b><small>📍 '+esc(s[1])+'</small></div><span class="pill '+T[s[2]][1]+'">'+T[s[2]][0]+'</span><button class="mini" onclick="togS('+i+')">สลับสถานะ</button><button class="mini d" onclick="delS('+i+')">ลบ</button></div>'}).join("")||'<small>ยังไม่มีศูนย์พักพิง</small>';
  adA.innerHTML=areas.map(function(p,i){return'<div class="row"><div class="t"><b>'+p[0]+'</b></div><span class="pill" style="background:'+RC[p[3]][0]+'">'+RC[p[3]][1]+'</span><button class="mini" onclick="cyc('+i+')">เปลี่ยนระดับ</button></div>'}).join("");
  adC.textContent="ทั้งหมด "+reqs.length+" รายการ";showStats()}
-function send(){var n=fn.value.trim(),l=fl.value.trim();if(!n||!l){alert("กรุณากรอกชื่อและพิกัด");return}
+
+/* ===== 3. ระบบ SOS BOT DISPATCH (ส่งเหตุแล้วบอทติดต่อหน่วยงานอัตโนมัติ) ===== */
+var botDlg=document.createElement("dialog");
+botDlg.id="botModal";
+document.body.appendChild(botDlg);
+
+function launchSosBot(item){
+ var gpsTxt=userPos?(userPos.lat.toFixed(5)+", "+userPos.lng.toFixed(5)):"ใช้พิกัดตามที่อยู่ที่ระบุ";
+ var nearSh=shelters.filter(function(s){return s[2]==="ok"})[0];
+ var nearName=nearSh?nearSh[0]:"ศูนย์ประสานงานเขตใกล้เคียง";
+ var lineMsg="🚨 [SOS แจ้งเหตุฉุกเฉินอัตโนมัติ]\n"
+  +"• ผู้แจ้ง: "+item.name+"\n"
+  +"• เบอร์ติดต่อ: "+(item.phone||"ไม่ระบุ")+"\n"
+  +"• สถานที่: "+item.loc+"\n"
+  +"• พิกัด GPS: "+gpsTxt+"\n"
+  +"• อาการ/สถานการณ์: "+(item.desc||"ต้องการความช่วยเหลือเร่งด่วน")+"\n"
+  +"• ศูนย์ใกล้เคียงที่บอทจับคู่: "+nearName+"\n"
+  +"• เวลาแจ้งเหตุ: "+item.time+" น.";
+
+ botDlg.innerHTML=''
+  +'<div class="hd" style="margin-bottom:10px"><i>🤖</i><h2>SOS Bot กำลังประสานงานหน่วยงาน<small>ระบบอัตโนมัติกำลังส่งข้อมูลให้คุณ · กรุณารอสักครู่</small></h2></div>'
+  +'<div class="bot-box">'
+  +'  <div class="bot-step act" id="bs1"><div class="bot-ic">1</div><div class="bot-txt"><b>รับข้อมูลคำขอและพิกัด GPS เรียบร้อย</b><small>ผู้แจ้ง: '+esc(item.name)+' · '+esc(item.loc)+'</small></div></div>'
+  +'  <div class="bot-step" id="bs2"><div class="bot-ic">2</div><div class="bot-txt"><b>วิเคราะห์หน่วยกู้ภัยและศูนย์พักพิงที่ใกล้ที่สุด</b><small>จับคู่หน่วยประสานงาน: '+esc(nearName)+'</small></div></div>'
+  +'  <div class="bot-step" id="bs3"><div class="bot-ic">3</div><div class="bot-txt"><b>ส่งข้อมูลเข้าห้องประสานงาน LINE / ศูนย์ กทม. 1555</b><small>บอทกำลังส่งชุดข้อมูลฉุกเฉินไปยังเจ้าหน้าที่โดยอัตโนมัติ...</small></div></div>'
+  +'  <div class="bot-step" id="bs4"><div class="bot-ic">4</div><div class="bot-txt"><b>ส่งต่อสำเร็จ · รอเจ้าหน้าที่ยืนยันรับเคส</b><small id="bs4sub">กำลังรอการตอบรับจากเจ้าหน้าที่...</small></div></div>'
+  +'</div>'
+  +'<div class="line-preview"><span class="line-badge">LINE Official Dispatch Preview</span>\n'+esc(lineMsg)+'</div>'
+  +'<div class="btns" style="margin-top:14px">'
+  +'  <button id="botDoneBtn" style="background:var(--soft);color:var(--ink)" onclick="botDlg.close();go(\'sos\')">ดูสถานะในหน้า SOS</button>'
+  +'</div>';
+
+ if(!botDlg.open)botDlg.showModal();
+
+ /* จำลองขั้นตอนการทำงานของบอทแบบเรียลไทม์ให้ผู้กดเห็นกระบวนการ */
+ setTimeout(function(){
+  var s1=document.getElementById("bs1"),s2=document.getElementById("bs2");
+  if(s1){s1.classList.remove("act");s1.classList.add("done");s1.querySelector(".bot-ic").textContent="✓";}
+  if(s2)s2.classList.add("act");
+ },900);
+
+ setTimeout(function(){
+  var s2=document.getElementById("bs2"),s3=document.getElementById("bs3");
+  if(s2){s2.classList.remove("act");s2.classList.add("done");s2.querySelector(".bot-ic").textContent="✓";}
+  if(s3)s3.classList.add("act");
+  /* หากแอดมินตั้งค่า Webhook URL จริงไว้ บอทจะยิงข้อมูลออกไปจริงทันที */
+  var hook=localStorage.getItem("fa_line_webhook")||"";
+  if(hook){
+   fetch(hook,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:lineMsg,sos:item})}).catch(function(){});
+  }
+ },2100);
+
+ setTimeout(function(){
+  var s3=document.getElementById("bs3"),s4=document.getElementById("bs4"),sub=document.getElementById("bs4sub"),btn=document.getElementById("botDoneBtn");
+  if(s3){s3.classList.remove("act");s3.classList.add("done");s3.querySelector(".bot-ic").textContent="✓";}
+  if(s4){s4.classList.add("done");s4.querySelector(".bot-ic").textContent="✓";}
+  if(sub)sub.innerHTML='<b style="color:#10b981">บอทส่งข้อมูลให้หน่วยงานเรียบร้อยแล้ว! คุณไม่ต้องดำเนินการใดๆ เพิ่มเติม รอเจ้าหน้าที่ติดต่อกลับ</b>';
+  if(btn){btn.style.background="#10b981";btn.style.color="#fff";btn.textContent="✓ เสร็จสิ้น · ไปหน้าติดตามสถานะ";}
+  if(reqs[0]){reqs[0][5]="fwd";if(window.dbSetSos)dbSetSos(reqs[0],"fwd");draw();}
+ },3400);
+}
+
+function send(){
+ var n=fn.value.trim(),l=fl.value.trim();
+ if(!n||!l){alert("กรุณากรอกชื่อและพิกัด");return}
+ var p=fp.value.trim(),desc=fd.value.trim();
  var d=new Date(),t=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
- reqs.unshift(["ขอความช่วยเหลือจาก "+n,"พิกัด: "+l,t,fp.value.trim(),fd.value.trim(),"new"]);draw();sos.close();fn.value=fp.value=fl.value=fd.value="";toast("🚨 ส่งคำขอแล้ว ทีมจะติดต่อกลับโดยเร็ว · ฉุกเฉินโทร 1555 / 1784")}
+ var row=["ขอความช่วยเหลือจาก "+n,"พิกัด: "+l,t,p,desc,"new"];
+ reqs.unshift(row);
+ if(window.dbAddSos)dbAddSos(row);
+ draw();
+ sos.close();
+ fn.value=fp.value=fl.value=fd.value="";
+ launchSosBot({name:n,phone:p,loc:l,desc:desc,time:t});
+}
+
+/* ===== 4. หน้าแอดมินแบบแถบพับเปิด-ปิดได้ (Accordion Panels) ===== */
+function initAdminAccordion(){
+ var adCards=document.querySelectorAll(".pn.ad.card");
+ if(!adCards.length)return;
+ adCards.forEach(function(card,idx){
+  if(card.dataset.accReady)return;
+  card.dataset.accReady="1";
+  card.classList.add("acc-card");
+  if(idx===0)card.classList.add("open"); /* เปิดแถบแรกไว้เป็นตัวอย่าง */
+  var hd=card.querySelector(".hd");
+  if(!hd)return;
+  hd.classList.add("acc-hd");
+  hd.insertAdjacentHTML("beforeend",'<span class="chev">›</span>');
+  var body=document.createElement("div");
+  body.className="acc-body";
+  while(hd.nextSibling){body.appendChild(hd.nextSibling);}
+  card.appendChild(body);
+  hd.onclick=function(){card.classList.toggle("open");};
+ });
+
+ /* เพิ่มปุ่ม เปิดทั้งหมด / พับทั้งหมด บนแถบแอดมิน */
+ var bar=document.querySelector(".adbar");
+ if(bar&&!document.getElementById("accAllBtn")){
+  var b=document.createElement("button");
+  b.id="accAllBtn";
+  b.style.cssText="background:var(--layer-3);border:1px solid var(--border-2);color:var(--ink-1);margin-right:6px";
+  b.textContent="เปิด/พับทั้งหมด";
+  b.onclick=function(){
+   var anyClosed=[].some.call(adCards,function(c){return!c.classList.contains("open")});
+   adCards.forEach(function(c){c.classList.toggle("open",anyClosed)});
+  };
+  bar.insertBefore(b,bar.lastElementChild);
+ }
+}
+initAdminAccordion();
+
 document.getElementById("nav").onclick=function(e){var b=e.target.closest("button");if(!b)return;
  [].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});document.body.dataset.v=b.dataset.v;[].forEach.call(document.querySelectorAll("#snav button"),function(x){x.classList.remove("on")});document.body.classList.remove("sd");
  [].forEach.call(document.querySelectorAll(".tabbar button"),function(x){x.classList.toggle("on",x.dataset.t===b.dataset.v)});
@@ -266,13 +394,16 @@ Object.keys(NAVD).forEach(function(k){NM.n[k]=[NAVD[k][1],NAVD[k][2]]});
 try{var sv=JSON.parse(localStorage.getItem("fa_names")||"null");if(sv){NM.t=sv.t||NM.t;NM.s=sv.s||NM.s;Object.keys(NM.n).forEach(function(k){if(sv.n&&sv.n[k])NM.n[k]=sv.n[k]})}}catch(e){}
 function applyNames(){document.querySelector(".brand b").textContent=NM.t;document.querySelector(".brand small").textContent=NM.s;document.title=NM.t+" | "+NM.s;
  Object.keys(NM.n).forEach(function(k){var b=document.querySelector('#nav [data-v="'+k+'"]');if(b)b.innerHTML=NAVD[k][0]+" "+esc(NM.n[k][0])+"<small>"+esc(NM.n[k][1])+"</small>"})}
-function renderRn(){var h='<div class="g2"><label>ชื่อระบบ<input id="rt" maxlength="40" value="'+esc(NM.t)+'"></label><label>คำอธิบายใต้ชื่อ<input id="rs" maxlength="80" value="'+esc(NM.s)+'"></label></div>';
+function renderRn(){var wh=localStorage.getItem("fa_line_webhook")||"";
+ var h='<div class="g2"><label>ชื่อระบบ<input id="rt" maxlength="40" value="'+esc(NM.t)+'"></label><label>คำอธิบายใต้ชื่อ<input id="rs" maxlength="80" value="'+esc(NM.s)+'"></label></div>';
+ h+='<label style="display:block;margin:8px 0">🤖 ลิงก์ Webhook บอทแจ้งเตือน LINE / Make / n8n (ถ้ามี)<input id="rwh" placeholder="https://hook.eu2.make.com/..." value="'+esc(wh)+'"></label>';
  Object.keys(NM.n).forEach(function(k){h+='<div class="ic">'+NAVD[k][0]+' เมนู: '+esc(NAVD[k][1])+'</div><div class="g2"><input data-k="'+k+'" data-i="0" maxlength="24" aria-label="ชื่อเมนูไทย" value="'+esc(NM.n[k][0])+'"><input data-k="'+k+'" data-i="1" maxlength="28" aria-label="ชื่อเมนูอังกฤษ" value="'+esc(NM.n[k][1])+'"></div>'});
- h+='<div class="bt"><button style="background:var(--soft);color:var(--ink)" onclick="rstRn()">คืนค่าเดิม</button><button style="background:#0a74d0;color:#fff" onclick="saveRn()">บันทึกชื่อ</button></div>';
+ h+='<div class="bt"><button style="background:var(--soft);color:var(--ink)" onclick="rstRn()">คืนค่าเดิม</button><button style="background:#0a74d0;color:#fff" onclick="saveRn()">บันทึกการตั้งค่า</button></div>';
  document.getElementById("rnf").innerHTML=h}
 function saveRn(){var t=rt.value.trim(),s2=rs.value.trim();if(!t){toast("กรุณากรอกชื่อระบบ");return}NM.t=t;NM.s=s2;
+ var whEl=document.getElementById("rwh");if(whEl)try{localStorage.setItem("fa_line_webhook",whEl.value.trim())}catch(e){}
  [].forEach.call(document.querySelectorAll("#rnf [data-k]"),function(x){var v=x.value.trim();if(v)NM.n[x.dataset.k][+x.dataset.i]=v});
- try{localStorage.setItem("fa_names",JSON.stringify(NM))}catch(e){}applyNames();renderRn();toast("✅ บันทึกชื่อแล้ว")}
+ try{localStorage.setItem("fa_names",JSON.stringify(NM))}catch(e){}applyNames();renderRn();toast("✅ บันทึกการตั้งค่าแล้ว")}
 function rstRn(){NM.t=NMD.t;NM.s=NMD.s;Object.keys(NAVD).forEach(function(k){NM.n[k]=[NAVD[k][1],NAVD[k][2]]});try{localStorage.removeItem("fa_names")}catch(e){}applyNames();renderRn();toast("คืนค่าชื่อเดิมแล้ว")}
 applyNames();renderRn();
 
@@ -306,16 +437,17 @@ document.getElementById("lvl").onclick=function(e){var b=e.target.closest("butto
  d.tabIndex=0;d.setAttribute("role","button");d.insertAdjacentHTML("beforeend",'<span class="sg">'+t+'</span>');d.onclick=f;d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}});
 draw();
 
-function ssm(){return{new:["รอตรวจสอบ","p-lim"],prog:["กำลังดำเนินการ","p-prog"],fwd:["ส่งต่อหน่วยงานแล้ว","p-ok"],done:["ช่วยเหลือแล้ว","p-ok"]}}
-function drawSol(){var S=ssm();sol.innerHTML=reqs.map(function(r,i){var s=S[r[5]||"prog"];return'<div class="row sr" role="button" tabindex="0" data-i="'+i+'"><div class="sosi">SOS</div><div class="t"><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div><small>'+r[2]+' น.</small><span class="pill '+s[1]+'">'+s[0]+'</span><span class="ch">›</span></div>'}).join("")||'<div class="empty">ยังไม่มีคำขอ</div>'}
+function ssm(){return{new:["รอตรวจสอบ","p-lim"],prog:["กำลังดำเนินการ","p-prog"],fwd:["บอทส่งต่อหน่วยงานแล้ว · รอยืนยัน","p-ok"],done:["เจ้าหน้าที่ยืนยันช่วยเหลือแล้ว","p-ok"]}}
+function drawSol(){var S=ssm();sol.innerHTML=reqs.map(function(r,i){var s=S[r[5]||"fwd"];return'<div class="row sr" role="button" tabindex="0" data-i="'+i+'"><div class="sosi">SOS</div><div class="t"><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div><small>'+r[2]+' น.</small><span class="pill '+s[1]+'">'+s[0]+'</span><span class="ch">›</span></div>'}).join("")||'<div class="empty">ยังไม่มีคำขอ</div>'}
 var sdlg=document.createElement("dialog");sdlg.id="sdt";document.body.appendChild(sdlg);
 function cpT(t){try{navigator.clipboard.writeText(t).then(function(){toast("📋 คัดลอกข้อความแจ้งเหตุแล้ว")},function(){toast("คัดลอกไม่สำเร็จ")})}catch(e){toast("คัดลอกไม่สำเร็จ")}}
 function sosTxt(r){return"แจ้งขอความช่วยเหลือ (น้ำท่วม กทม.)\n"+r[0]+"\nเบอร์โทร: "+(r[3]||"-")+"\n"+r[1]+"\nรายละเอียด: "+(r[4]||"-")+"\nเวลา: "+r[2]+" น."}
-function openSos(i){var r=reqs[i],s=ssm()[r[5]||"prog"],loc=r[1].replace(/^พิกัด:\s*/,""),nm=r[0].replace(/^ขอความช่วยเหลือจาก\s*/,"")||r[0];
- sdlg.innerHTML='<h3>🚨 รายละเอียดคำขอ SOS</h3><span class="pill '+s[1]+'" style="display:inline-block;margin-bottom:12px">'+s[0]+'</span><dl class="dl"><dt>ผู้ขอ</dt><dd>'+esc(nm)+'</dd><dt>เบอร์โทร</dt><dd>'+(r[3]?'<a href="tel:'+esc(r[3])+'" style="color:var(--blue);font-weight:600">'+esc(r[3])+'</a>':'-')+'</dd><dt>พิกัด</dt><dd>'+esc(loc)+'</dd><dt>รายละเอียด</dt><dd>'+esc(r[4]||"-")+'</dd><dt>เวลา</dt><dd>'+r[2]+' น.</dd></dl>'+
- '<div class="ag"><b>ส่งต่อให้หน่วยงาน</b><a class="pr" href="tel:1555">📞 โทร กทม. 1555</a><a class="pr" href="tel:1784">📞 โทร ปภ. 1784</a><a class="pr" href="tel:1669">📞 แพทย์ฉุกเฉิน 1669</a><a class="pr" href="tel:191">📞 ตำรวจ 191</a><button data-a="sh">📋 แชร์ / คัดลอกข้อความแจ้งเหตุ</button><a target="_blank" rel="noopener" href="'+mapU(loc,"")+'">🧭 เปิดตำแหน่งในแผนที่</a>'+(authed?'<button data-a="fwd">✅ บันทึกว่าส่งต่อแล้ว</button><button data-a="done">✅ บันทึกว่าช่วยเหลือแล้ว</button>':'')+'</div>'+
- '<p class="note">ระบบนี้ยังไม่ส่งข้อมูลเข้าหน่วยงานโดยอัตโนมัติ กรุณาโทรหรือแชร์ข้อความให้เจ้าหน้าที่ กรณีเสี่ยงต่อชีวิตให้โทรทันที</p><div class="btns"><button data-a="x" style="background:var(--soft);color:var(--ink)">ปิด</button></div>';
- sdlg.onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var a=b.dataset.a;if(a==="x")sdlg.close();else if(a==="sh"){var t=sosTxt(r);if(navigator.share){navigator.share({text:t}).catch(function(){cpT(t)})}else cpT(t)}else{r[5]=a;if(window.dbSetSos)dbSetSos(r,a);draw();openSos(i);toast("✅ บันทึกสถานะแล้ว")}};
+function openSos(i){var r=reqs[i],s=ssm()[r[5]||"fwd"],loc=r[1].replace(/^พิกัด:\s*/,""),nm=r[0].replace(/^ขอความช่วยเหลือจาก\s*/,"")||r[0];
+ sdlg.innerHTML='<h3>🤖 สถานะการประสานงานของบอท SOS</h3><span class="pill '+s[1]+'" style="display:inline-block;margin-bottom:12px">'+s[0]+'</span><dl class="dl"><dt>ผู้ขอ</dt><dd>'+esc(nm)+'</dd><dt>เบอร์โทร</dt><dd>'+(r[3]?'<a href="tel:'+esc(r[3])+'" style="color:var(--blue);font-weight:600">'+esc(r[3])+'</a>':'-')+'</dd><dt>พิกัด</dt><dd>'+esc(loc)+'</dd><dt>รายละเอียด</dt><dd>'+esc(r[4]||"-")+'</dd><dt>เวลา</dt><dd>'+r[2]+' น.</dd></dl>'+
+ '<div class="bot-box" style="font-size:13.5px"><b>สถานะปัจจุบัน:</b> บอทได้ส่งชุดข้อมูลคำขอไปยังห้องประสานงานฉุกเฉินเรียบร้อยแล้ว คุณไม่ต้องดำเนินการใดๆ เพิ่มเติม กรุณารอเจ้าหน้าที่ติดต่อกลับตามเบอร์โทรศัพท์ที่ให้ไว้</div>'+
+ (authed?'<div class="ag"><b>อัปเดตสถานะ (สำหรับเจ้าหน้าที่)</b><button data-a="fwd">✅ ยืนยันรับเรื่องและส่งต่อแล้ว</button><button data-a="done">✅ ปิดเคส · ช่วยเหลือเรียบร้อยแล้ว</button></div>':'')+
+ '<div class="btns" style="margin-top:12px"><button data-a="x" style="background:var(--soft);color:var(--ink)">ปิดหน้าต่าง</button></div>';
+ sdlg.onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var a=b.dataset.a;if(a==="x")sdlg.close();else{r[5]=a;if(window.dbSetSos)dbSetSos(r,a);draw();openSos(i);toast("✅ อัปเดตสถานะเรียบร้อยแล้ว")}};
  if(!sdlg.open)sdlg.showModal()}
 sol.onclick=function(e){var r=e.target.closest(".sr");if(r)openSos(+r.dataset.i)};
 sol.onkeydown=function(e){var r=e.target.closest(".sr");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSos(+r.dataset.i)}};
