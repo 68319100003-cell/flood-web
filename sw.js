@@ -1,5 +1,5 @@
 // Service worker: เก็บไฟล์หลักไว้ในเครื่อง เพื่อเปิดแอปได้แม้เน็ตหลุด
-const CACHE = "flood-alert-v8";
+const CACHE = "flood-alert-v10";
 const FILES = ["./", "index.html", "style.css", "app.js", "db.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
