@@ -1,309 +1,277 @@
 <!DOCTYPE html>
-<html lang="th" data-theme="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0f1d">
-  <title>BANGKOK FLOOD WATCH • LIVE EMERGENCY PORTAL</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="style.css">
-</head>
+<html lang="th" data-theme="dark"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1120"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Flood Alert & Shelter">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+<title>BANGKOK FLOOD WATCH • LIVE EMERGENCY PORTAL</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="style.css"></head>
 <body data-v="all" data-a="0" class="sdc">
 
-  <!-- TOP HEADER -->
-  <header>
-    <button class="sdb" onclick="tsd()" aria-label="เปิด/ปิดแถบเมนู" title="เมนูระบบ">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
-    <div class="brand">
-      <span class="logo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-      </span>
-      <div>
-        <b>BANGKOK FLOOD WATCH • LIVE EMERGENCY PORTAL</b>
-        <small><span class="pulse-dot"></span> LIVE UPDATES • <span id="extSrcSub">CURRENT FLOOD LEVEL: WATCH (10 AREAS)</span></small>
-      </div>
+<!-- Top Command Header (ตรงตามแบบเป๊ะ) -->
+<header>
+  <button class="sdb" onclick="tsd()" aria-label="เปิด/ปิดแถบเมนู" title="เมนูระบบ">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div class="brand">
+    <span class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+    </span>
+    <div>
+      <b>BANGKOK FLOOD WATCH • LIVE EMERGENCY PORTAL</b>
+      <small><span class="pulse-dot"></span> LIVE UPDATES • <span id="extSrcSub">CURRENT FLOOD LEVEL: WATCH</span></small>
     </div>
-
-    <div class="hdr-kpis">
-      <div class="hk"><small>Last updated:</small><b id="clk">20:29 (Just now)</b></div>
-      <div class="hk"><small>เสี่ยงภัย / High Risk:</small><b class="r" id="hkR">0</b></div>
-      <div class="hk"><small>เฝ้าระวัง / Watch:</small><b class="a" id="hkW">10</b></div>
-      <div class="hk"><small>ปลอดภัย / Safe:</small><b class="g" id="hkS">0</b></div>
-    </div>
-
-    <div class="hdr-actions">
-      <div class="loc-pill">📍 Bangkok &amp; Metropolitan Area</div>
-      <button id="themeBtn" class="thm-btn" onclick="toggleTheme()" aria-label="สลับโหมดสี" title="สลับโหมดมืด / สว่าง">
-        <svg id="icoSun" class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-        <svg id="icoMoon" class="ic" viewBox="0 0 24 24" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
-    </div>
-  </header>
-
-  <!-- SLIDE-OUT DRAWER -->
-  <aside id="side">
-    <div class="sdh">
-      <div>BKK Flood Watch<small>ศูนย์บัญชาการฉุกเฉิน</small></div>
-      <button class="sd-tog" onclick="tsd()" title="ปิดเมนู">✕</button>
-    </div>
-    <div class="sd-lbl">เมนูระบบหลัก</div>
-    <nav id="nav">
-      <button data-v="all" class="on"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> หน้าหลัก<small>Dashboard</small></button>
-      <button data-v="map"><svg class="ic" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg> แผนที่ภัยพิบัติ<small>Flood Map</small></button>
-      <button data-v="shelter"><svg class="ic" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> ศูนย์พักพิง<small>Emergency Shelter</small></button>
-      <button data-v="supply"><svg class="ic" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> ค้นหาเสบียง<small>Find Supplies</small></button>
-      <button data-v="sos"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> ขอความช่วยเหลือ<small>Emergency SOS</small></button>
-      <button data-v="news"><svg class="ic" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg> ข่าวสาร<small>News</small></button>
-      <button data-v="admin"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> แอดมิน<small>Admin</small></button>
-    </nav>
-    <div id="snav">
-      <div class="lbl">แนวทางปฏิบัติ</div>
-      <button data-v="i-guide">วิธีรับมือน้ำท่วม<small>ก่อน · ระหว่าง · หลังเกิดเหตุ</small></button>
-      <button data-v="i-kit">รายการสิ่งของฉุกเฉิน<small>Checklist เตรียมความพร้อม</small></button>
-      <button data-v="i-faq">คำถามที่พบบ่อย<small>การใช้งานระบบ</small></button>
-      <div class="lbl">ศูนย์ประสานงาน</div>
-      <button data-v="i-contact">สายด่วนฉุกเฉิน<small>1555 · 1784 · 1669</small></button>
-      <div class="lbl">ข้อมูลระบบ</div>
-      <button data-v="i-about">เกี่ยวกับระบบ<small>วัตถุประสงค์และแหล่งข้อมูล</small></button>
-    </div>
-    <button class="sos-mini-btn" onclick="tsd();sos.showModal()">🚨 แจ้งเหตุฉุกเฉิน (SOS)</button>
-  </aside>
-  <div id="sdbk" onclick="tsd()"></div>
-
-  <!-- Hidden hooks -->
-  <div style="display:none"><button id="kp"></button><div id="tk"></div><div id="tk2"></div><span id="nR">0</span><span id="nW">10</span><span id="nS">0</span><div id="extTelemetry"></div></div>
-
-  <div class="content">
-    <div id="login">
-      <div id="lgcard">
-        <div class="lgi">🔐</div>
-        <h1>เข้าสู่ระบบเจ้าหน้าที่</h1>
-        <p>Authorized Personnel Only · ระบบจัดการข้อมูลส่วนกลาง</p>
-        <form onsubmit="doLogin(event)" autocomplete="on">
-          <label>อีเมลผู้ดูแล<input id="lu" type="email" autocomplete="username" placeholder="name@example.com" required></label>
-          <label>รหัสผ่าน<span class="pw"><input id="lp" type="password" autocomplete="current-password" placeholder="••••••••" required><button type="button" onclick="lp.type=lp.type==='password'?'text':'password'">👁</button></span></label>
-          <button class="go" type="submit">เข้าสู่ระบบ</button>
-        </form>
-        <div id="lgmsg" role="alert"></div>
-        <div class="lgf"><a onclick="go('all')">← กลับหน้าหลัก</a></div>
-      </div>
-    </div>
-
-    <!-- MAIN BENTO GRID -->
-    <main>
-      <!-- TOP SOS ALERTS STRIP (โมดูลแถบแจ้งเหตุฉุกเฉินด้านบน) -->
-      <div class="top-sos-strip" onclick="sos.showModal()">
-        <div class="sos-badge">🚨 EMERGENCY ASSISTANCE REQUEST (SOS)</div>
-        <div class="sos-ticker">มีผู้ขอความช่วยเหลือเร่งด่วนในพื้นที่ เขตตลิ่งชัน และเขตวัฒนา • เจ้าหน้าที่กำลังเร่งเข้าสนับสนุน</div>
-        <button class="sos-action-btn">Quick-action Distress Button ⚡</button>
-      </div>
-
-      <div class="grid-container">
-        <!-- ฝั่งซ้าย: แผนที่ + ระดับน้ำ + ตารางพื้นที่เสี่ยง -->
-        <div class="col col-left">
-          <section class="card map-panel">
-            <div class="panel-header">
-              <div class="p-title"><svg class="ic" viewBox="0 0 24 24" stroke="#38bdf8"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg><span>MAP &amp; FLOOD LEVEL ANALYTICS</span></div>
-              <div class="p-sub">Live Geographic Surveillance</div>
-            </div>
-            <div class="map-container">
-              <div class="map-inner">
-                <div id="lmap"></div>
-                <div class="zc">
-                  <button onclick="lmapObj&&lmapObj.zoomIn()">＋</button>
-                  <button onclick="lmapObj&&lmapObj.zoomOut()">－</button>
-                  <button onclick="resetVB()" title="กลับศูนย์กลาง กทม.">📍</button>
-                </div>
-                <div class="map-legend">
-                  <div><span style="background:#ef4444"></span>น้ำท่วมสูง</div>
-                  <div><span style="background:#f59e0b"></span>เฝ้าระวัง</div>
-                  <div><span style="background:#10b981"></span>ปลอดภัย</div>
-                </div>
-              </div>
-
-              <!-- ตารางพื้นที่เสี่ยงด้านข้างแผนที่ -->
-              <div class="risk-areas-side">
-                <div class="side-title">พื้นที่ตามระดับความเสี่ยง (กทม.)</div>
-                <div class="side-tabs">
-                  <button class="on" onclick="filterRisk('all')">ทั้งหมด</button>
-                  <button class="r-tab" onclick="filterRisk('r')">เสี่ยงภัย 0</button>
-                  <button class="w-tab" onclick="filterRisk('w')">เฝ้าระวัง 10</button>
-                  <button class="g-tab" onclick="filterRisk('g')">ปลอดภัย 0</button>
-                </div>
-                <div class="risk-list-scroll" id="lvl">
-                  <div class="risk-item w"><span>เขตตลิ่งชัน</span> <small>เฝ้าระวัง • ดูบนแผนที่ ↗</small></div>
-                  <div class="risk-item w"><span>เขตวัฒนา</span> <small>เฝ้าระวัง • ดูบนแผนที่ ↗</small></div>
-                  <div class="risk-item w"><span>เขตบางแค</span> <small>เฝ้าระวัง • ดูบนแผนที่ ↗</small></div>
-                  <div class="risk-item w"><span>เขตพระนคร</span> <small>เฝ้าระวัง • ดูบนแผนที่ ↗</small></div>
-                  <div class="risk-item w"><span>เขตภาษีเจริญ</span> <small>เฝ้าระวัง • ดูบนแผนที่ ↗</small></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- กราฟระดับน้ำแม่น้ำเจ้าพระยา -->
-            <div class="chart-wrapper">
-              <div class="chart-header">
-                <b>Chao Phraya River Water Levels (m above MSL)</b>
-                <div class="chart-legend">
-                  <span><i style="background:#10b981"></i>Safe</span>
-                  <span><i style="background:#f59e0b"></i>Warning</span>
-                  <span><i style="background:#ef4444"></i>Critical</span>
-                </div>
-              </div>
-              <div class="chart-canvas"><canvas id="waterChart"></canvas></div>
-            </div>
-          </section>
-        </div>
-
-        <!-- ฝั่งขวา: ศูนย์พักพิง (บน) + จุดเสบียง 2x2 (ล่าง) -->
-        <div class="col col-right">
-          <!-- EMERGENCY SHELTERS -->
-          <section class="card sh-panel">
-            <div class="panel-header">
-              <div class="p-title"><svg class="ic" viewBox="0 0 24 24" stroke="#10b981"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>EMERGENCY SHELTERS (ศูนย์พักพิงฉุกเฉิน)</span></div>
-              <div class="chips" id="shc">
-                <button class="on" data-f="all">All</button>
-                <button data-f="sch">Schools</button>
-                <button data-f="tmp">Temples</button>
-                <button data-f="com">Community Centers</button>
-              </div>
-            </div>
-            <div class="search-bar-wrap">
-              <input class="srch" placeholder="🔍 ค้นหาชื่อศูนย์พักพิง หรือเขตใน กทม." oninput="shq=this.value.trim().toLowerCase();draw()">
-            </div>
-            <div id="shl" class="scroll-container list-v"></div>
-          </section>
-
-          <!-- SUPPLY & PROVISIONS CENTERS (2x2 Grid) -->
-          <section class="card su-panel">
-            <div class="panel-header">
-              <div class="p-title"><svg class="ic" viewBox="0 0 24 24" stroke="#38bdf8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>SUPPLY &amp; PROVISIONS CENTERS (จุดเสบียง)</span></div>
-              <div class="chips" id="spc">
-                <button class="on" data-f="all">All</button>
-                <button data-f="ok">มีสินค้า</button>
-                <button data-f="lim">จำกัด</button>
-              </div>
-            </div>
-            <div id="spl" class="scroll-container grid-2"></div>
-          </section>
-
-          <!-- LIVE SOS INCIDENTS (โมดูล SOS ไทม์ไลน์) -->
-          <section class="card sos-timeline-panel">
-            <div class="panel-header">
-              <div class="p-title"><svg class="ic" viewBox="0 0 24 24" stroke="#ef4444"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>LIVE SOS INCIDENTS &amp; EMERGENCY REQUESTS</span></div>
-            </div>
-            <div class="sos-cards-row" id="sol">
-              <!-- วางการ์ด SOS ล่าสุดแบบเรียลไทม์ -->
-            </div>
-          </section>
-        </div>
-      </div>
-
-      <!-- BOTTOM BAR: OFFICIAL AGENCIES & NEWS TICKER -->
-      <footer class="bottom-bento-row">
-        <div class="card agency-card">
-          <div class="b-title">หน่วยงานทางการที่เกี่ยวข้อง (Official Agencies)</div>
-          <div class="agency-grid">
-            <a href="https://www.disaster.go.th" target="_blank" class="ag-item">
-              <span class="ag-icon">🏢</span>
-              <div><b>Department of Disaster Prevention (ปภ.)</b><small>disaster.go.th</small></div>
-            </a>
-            <a href="https://www.thaiwater.net" target="_blank" class="ag-item">
-              <span class="ag-icon">💧</span>
-              <div><b>ThaiWater คลังข้อมูลน้ำแห่งชาติ</b><small>thaiwater.net</small></div>
-            </a>
-            <a href="https://dds.bangkok.go.th" target="_blank" class="ag-item">
-              <span class="ag-icon">🏛️</span>
-              <div><b>สำนักการระบายน้ำ กทม. (BMA)</b><small>dds.bangkok.go.th</small></div>
-            </a>
-          </div>
-        </div>
-
-        <div class="card news-card">
-          <div class="b-title">📣 Live Announcements &amp; Weather News</div>
-          <div class="news-list" id="nwl">
-            <!-- Feed ข่าวสารล่าสุด -->
-          </div>
-        </div>
-      </footer>
-    </main>
   </div>
 
-  <div id="toast"></div>
-  <dialog id="sos">
-    <h3>แจ้งขอความช่วยเหลือฉุกเฉิน (SOS)</h3>
-    <label>ชื่อ-นามสกุลผู้ติดต่อ<input id="fn" placeholder="ระบุชื่อ-นามสกุล"></label>
-    <label>หมายเลขโทรศัพท์<input id="fp" inputmode="tel" placeholder="08x-xxx-xxxx"></label>
-    <label>พิกัด / ที่อยู่ (เขตใน กทม.)<input id="fl" placeholder="เช่น ซอยลาดพร้าว 64 เขตวังทองหลาง กรุงเทพฯ"></label>
-    <label>รายละเอียดสถานการณ์<textarea id="fd" rows="3"></textarea></label>
-    <div class="btns">
-      <button style="background:rgba(255,255,255,0.08);color:#fff;border:0" onclick="sos.close()">ยกเลิก</button>
-      <button style="background:#ef4444;color:#fff;border:0" onclick="send()">ส่งคำขอความช่วยเหลือ</button>
+  <div class="hdr-kpis">
+    <div class="hk"><small>Last updated:</small><b id="clk">--:--</b></div>
+    <div class="hk"><small>เสี่ยงภัย / High Risk:</small><b class="r" id="hkR">0</b></div>
+    <div class="hk"><small>เฝ้าระวัง / Watch:</small><b class="a" id="hkW">0</b></div>
+    <div class="hk"><small>ปลอดภัย / Safe:</small><b class="g" id="hkS">0</b></div>
+  </div>
+
+  <div class="hdr-actions">
+    <div class="loc-pill">📍 Bangkok &amp; Metropolitan Area</div>
+    <button id="themeBtn" class="thm-btn" onclick="toggleTheme()" aria-label="สลับโหมดสี" title="สลับโหมดมืด / สว่าง">
+      <svg id="icoSun" class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg id="icoMoon" class="ic" viewBox="0 0 24 24" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- Slide-out Drawer (กดปุ่ม ☰ มุมซ้ายบนเพื่อยื่นออก) -->
+<aside id="side">
+  <div class="sdh">
+    <div>BKK Flood Watch<small>ศูนย์บัญชาการฉุกเฉิน</small></div>
+    <button class="sd-tog" onclick="tsd()" title="ปิดเมนู">✕</button>
+  </div>
+  <div class="sd-lbl">เมนูระบบหลัก</div>
+  <nav id="nav">
+    <button data-v="all" class="on"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> หน้าหลัก<small>Dashboard</small></button>
+    <button data-v="map"><svg class="ic" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg> แผนที่ภัยพิบัติ<small>Flood Map</small></button>
+    <button data-v="shelter"><svg class="ic" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> ศูนย์พักพิง<small>Emergency Shelter</small></button>
+    <button data-v="supply"><svg class="ic" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> ค้นหาเสบียง<small>Find Supplies</small></button>
+    <button data-v="sos"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> ขอความช่วยเหลือ<small>Emergency SOS</small></button>
+    <button data-v="news"><svg class="ic" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg> ข่าวสาร<small>News</small></button>
+    <button data-v="admin"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> แอดมิน<small>Admin</small></button>
+  </nav>
+  <div id="snav">
+    <div class="lbl">แนวทางปฏิบัติ</div>
+    <button data-v="i-guide">วิธีรับมือน้ำท่วม<small>ก่อน · ระหว่าง · หลังเกิดเหตุ</small></button>
+    <button data-v="i-kit">รายการสิ่งของฉุกเฉิน<small>Checklist เตรียมความพร้อม</small></button>
+    <button data-v="i-faq">คำถามที่พบบ่อย<small>การใช้งานระบบ</small></button>
+    <div class="lbl">ศูนย์ประสานงาน</div>
+    <button data-v="i-contact">สายด่วนฉุกเฉิน<small>1555 · 1784 · 1669</small></button>
+    <div class="lbl">ข้อมูลระบบ</div>
+    <button data-v="i-about">เกี่ยวกับระบบ<small>วัตถุประสงค์และแหล่งข้อมูล</small></button>
+  </div>
+  <button class="sos-mini-btn" onclick="tsd();sos.showModal()">🚨 แจ้งเหตุฉุกเฉิน (SOS)</button>
+</aside>
+<div id="sdbk" onclick="tsd()"></div>
+
+<!-- Hidden legacy ticker hooks so app.js never errors -->
+<div style="display:none"><button id="kp"></button><div id="tk"></div><div id="tk2"></div><span id="nR">0</span><span id="nW">0</span><span id="nS">0</span><div id="extTelemetry"></div></div>
+
+<div class="content">
+  <div id="login">
+    <div id="lgcard">
+      <div class="lgi">🔐</div>
+      <h1>เข้าสู่ระบบเจ้าหน้าที่</h1>
+      <p>Authorized Personnel Only · ระบบจัดการข้อมูลส่วนกลาง</p>
+      <form onsubmit="doLogin(event)" autocomplete="on">
+        <label>อีเมลผู้ดูแล<input id="lu" type="email" autocomplete="username" placeholder="name@example.com" required></label>
+        <label>รหัสผ่าน<span class="pw"><input id="lp" type="password" autocomplete="current-password" placeholder="••••••••" required><button type="button" onclick="lp.type=lp.type==='password'?'text':'password'">👁</button></span></label>
+        <button class="go" type="submit">เข้าสู่ระบบ</button>
+      </form>
+      <div id="lgmsg" role="alert"></div>
+      <div class="lgf"><a onclick="go('all')">← กลับหน้าหลัก</a></div>
     </div>
-  </dialog>
+  </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="app.js"></script>
-  <script src="db.js"></script>
-  <script>
-    function applyTheme(t) {
-      document.documentElement.setAttribute('data-theme', t);
-      localStorage.setItem('bkk_theme', t);
-      const isLight = t === 'light';
-      const sun = document.getElementById('icoSun'), moon = document.getElementById('icoMoon');
-      if (sun && moon) { sun.style.display = isLight ? 'none' : 'inline-block'; moon.style.display = isLight ? 'inline-block' : 'none'; }
+  <!-- Main Bento Grid (เป๊ะตามรูปต้นแบบ) -->
+  <main>
+    <!-- ฝั่งซ้าย: แผนที่มืดเต็มพื้นที่ + กราฟระดับน้ำ -->
+    <div class="col col-left">
+      <section class="card pn m map-panel">
+        <div class="map">
+          <div id="lmap"></div>
+          <div class="zc" style="top:14px;right:14px">
+            <button onclick="lmapObj&&lmapObj.zoomIn()" aria-label="ซูมเข้า">＋</button>
+            <button onclick="lmapObj&&lmapObj.zoomOut()" aria-label="ซูมออก">－</button>
+            <button onclick="resetVB()" title="กลับศูนย์กลาง กทม.">📍</button>
+          </div>
+          <details class="alist" id="alist"><summary>พื้นที่ติดตาม</summary><div id="alb"></div></details>
+          <div class="leg">
+            <div><span style="background:#ef4444"></span>น้ำท่วมสูง</div>
+            <div><span style="background:#f59e0b"></span>เฝ้าระวัง</div>
+            <div><span style="background:#10b981"></span>ปลอดภัย</div>
+          </div>
+          <div class="chart-overlay">
+            <div class="ch-hd">
+              <b>Chao Phraya River Water Levels (m above MSL)</b>
+              <div class="ch-leg">
+                <span><i style="background:#10b981"></i>Safe</span>
+                <span><i style="background:#f59e0b"></i>Warning</span>
+                <span><i style="background:#ef4444"></i>Critical</span>
+              </div>
+            </div>
+            <div class="ch-wrap"><canvas id="waterChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Left Cards -->
+      <section class="pn ad"><div class="adbar"><span class="av">👤</span><div><b>เจ้าหน้าที่ผู้ดูแลระบบ</b><small>ยืนยันตัวตนแล้ว · สิทธิ์จัดการข้อมูลทั้งหมด</small></div><button onclick="logout()">ออกจากระบบ</button></div></section>
+      <section class="card pn ad q"><div class="hd"><i><svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></i><h2>รายการรออนุมัติ<small>Pending Verification</small></h2></div><div id="adQ"></div></section>
+      <section class="card pn ad"><div class="hd"><i><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg></i><h2>ตั้งค่าชื่อระบบและเมนู<small>System Configuration</small></h2></div><div id="rnf"></div></section>
+      <section class="card pn ad"><div class="hd"><i><svg class="ic" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i><h2>จัดการศูนย์พักพิง<small>Manage Shelters</small></h2></div>
+        <div class="f"><label>ชื่อศูนย์<input id="an" placeholder="เช่น โรงเรียนวัดบวรมงคล"></label><label>พื้นที่<input id="aa" placeholder="เขตบางพลัด กรุงเทพมหานคร"></label><label>สถานะ<select id="as"><option value="ok">มีที่ว่าง</option><option value="full">เต็มแล้ว</option></select></label><button class="add" onclick="addS()">+ เพิ่ม</button></div>
+        <div id="adS"></div></section>
+      <section class="card pn ad"><div class="hd"><i><svg class="ic" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></i><h2>จัดการจุดแจกเสบียง<small>Manage Supply Points</small></h2></div>
+        <div class="sf"><label class="w2">ชื่อสถานที่<input id="xn" placeholder="เช่น วัดชนะสงคราม"></label><label>สิ่งของที่แจก<input id="xi" placeholder="น้ำดื่ม อาหารแห้ง"></label><label>พื้นที่<input id="xa" placeholder="เขตพระนคร กรุงเทพมหานคร"></label><label>สถานะ<select id="xs"><option value="ok">มีสินค้า</option><option value="lim">จำกัด</option><option value="out">หมด</option></select></label><label>ประเภท<select id="xc"><option>🏪</option><option>🛕</option><option>🏥</option><option>🏫</option><option>⛺</option><option>🚚</option></select></label><div class="btns"><button id="xcn" hidden style="background:var(--card);color:var(--ink)" onclick="resetSup()">ยกเลิก</button><button class="add" id="xsb" onclick="saveSup()">+ เพิ่ม</button></div></div>
+        <div id="adSp"></div></section>
+
+      <button class="sosbtn pn so" onclick="sos.showModal()"><svg class="ic" viewBox="0 0 24 24" style="width:28px;height:28px;stroke:#fff"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>แจ้งขอความช่วยเหลือฉุกเฉิน (SOS)<small>Emergency Assistance Request</small></span><span style="margin-left:auto;font-size:22px">›</span></button>
+      <section class="card pn nw os"><div class="hd"><i><svg class="ic" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/></svg></i><h2>หน่วยงานทางการที่เกี่ยวข้อง<small>Official Agencies</small></h2></div>
+        <div class="nws"><span class="src">ปภ.</span><b>กรมป้องกันและบรรเทาสาธารณภัย</b><a class="lk" href="https://www.disaster.go.th" target="_blank" rel="noopener">disaster.go.th ↗</a></div>
+        <div class="nws"><span class="src">ThaiWater</span><b>ระบบคลังข้อมูลน้ำแห่งชาติ</b><a class="lk" href="https://www.thaiwater.net" target="_blank" rel="noopener">thaiwater.net ↗</a></div>
+        <div class="nws"><span class="src">กทม.</span><b>สำนักการระบายน้ำ กรุงเทพมหานคร</b><a class="lk" href="https://dds.bangkok.go.th" target="_blank" rel="noopener">dds.bangkok.go.th ↗</a></div></section>
+    </div>
+
+    <!-- ฝั่งขวา: ศูนย์พักพิง (บน) + จุดเสบียง 2x2 (ล่าง) -->
+    <div class="col col-right">
+      <section class="card pn ad"><div class="hd"><i><svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></i><h2>แก้ไขตัวเลขภาพรวมสถานการณ์<small>Edit Situation Metrics</small></h2></div>
+        <div class="f" style="grid-template-columns:1fr 1fr 1fr"><label>เสี่ยงภัย<input id="eR" type="number" min="0"></label><label>เฝ้าระวัง<input id="eW" type="number" min="0"></label><label>ปลอดภัย<input id="eS" type="number" min="0"></label></div>
+        <div class="btns"><button style="background:var(--soft);color:var(--ink)" onclick="syncExternalData()">ดึงข้อมูลล่าสุด</button><button class="add" onclick="saveStats()">บันทึกตัวเลข</button></div></section>
+      <section class="card pn ad"><div class="hd"><i><svg class="ic" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg></i><h2>ระดับความเสี่ยงรายพื้นที่<small>Area Risk Levels</small></h2></div><div id="adA"></div>
+        <div class="hd" style="margin-top:12px"><i><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg></i><h2>รายการ SOS ทั้งหมด<small id="adC"></small></h2></div><button class="mini d" onclick="reqs=[];draw()">ล้างรายการ SOS</button></section>
+      <section class="card pn m ml"><div class="hd"><i><svg class="ic" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg></i><h2>พื้นที่ตามระดับความเสี่ยง (กทม.)</h2></div><div id="lvl"></div></section>
+
+      <!-- EMERGENCY SHELTERS PANEL -->
+      <section class="card pn sh bento-panel sh-panel">
+        <div class="bento-hd">
+          <div class="bento-title"><svg class="ic" viewBox="0 0 24 24" style="stroke:#10b981"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>EMERGENCY SHELTERS (ศูนย์พักพิงฉุกเฉิน)</span></div>
+          <div class="bento-tabs">
+            <div class="chips" id="shc"><button class="on" data-f="all">All</button><button data-f="ok">มีที่ว่าง</button><button data-f="full">เต็มแล้ว</button></div>
+            <div class="chips" id="shsort" style="display:none"><button class="on" data-f="def">def</button><button data-f="km">km</button></div>
+          </div>
+        </div>
+        <div class="ctl-full">
+          <div class="sum" id="shsum"></div>
+          <input class="srch" placeholder="ค้นหาชื่อศูนย์พักพิง หรือเขตใน กทม." oninput="shq=this.value.trim().toLowerCase();draw()">
+        </div>
+        <div id="shl" class="bento-scroll"></div>
+      </section>
+
+      <!-- SUPPLY & PROVISIONS PANEL (2x2 GRID) -->
+      <section class="card pn su bento-panel su-panel">
+        <div class="bento-hd">
+          <div class="bento-title"><svg class="ic" viewBox="0 0 24 24" style="stroke:#38bdf8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>SUPPLY &amp; PROVISIONS CENTERS (จุดเสบียง)</span></div>
+          <div class="bento-tabs">
+            <div class="chips" id="spc"><button class="on" data-f="all">All</button><button data-f="ok">มีสินค้า</button><button data-f="lim">จำกัด</button></div>
+            <div class="chips" id="sti" style="display:none"><button class="on" data-f="all">all</button></div>
+            <div class="chips" id="spsort" style="display:none"><button class="on" data-f="def">def</button></div>
+          </div>
+        </div>
+        <div class="ctl-full">
+          <div class="sum" id="spsum"></div>
+          <input class="srch" id="sq" placeholder="ค้นหาสถานที่ หรือรายการสิ่งของ" oninput="spq=this.value.trim().toLowerCase();draw()">
+        </div>
+        <div id="sfw" hidden><div class="sf"><label class="w2">ชื่อสถานที่<input id="sn"></label><label>สิ่งของ<input id="si"></label><label>พื้นที่<input id="sa"></label><label>สถานะ<select id="ss"><option value="ok">มีสินค้า</option><option value="lim">จำกัด</option><option value="out">หมด</option></select></label><label>ประเภท<select id="sc"><option>🏪</option><option>🛕</option><option>🏥</option><option>🏫</option><option>⛺</option><option>🚚</option></select></label><div class="btns"><button style="background:var(--card);color:var(--ink)" onclick="togSF()">ยกเลิก</button><button class="add" onclick="addSup()">บันทึก</button></div></div></div>
+        <div id="spl" class="bento-scroll grid-2"></div>
+      </section>
+
+      <section class="card pn so"><div class="hd"><i><svg class="ic" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg></i><h2>รายการแจ้งเหตุขอความช่วยเหลือล่าสุด</h2></div><div id="sol"></div></section>
+      <section class="card pn nw"><div class="hd"><i><svg class="ic" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16"/></svg></i><h2>ประกาศและข่าวสารสถานการณ์</h2><a onclick="go('news')" id="nwAll">ดูทั้งหมด →</a></div><div id="nwl"></div></section>
+    </div>
+  </main>
+
+  <!-- Info Pages -->
+  <section class="card ip" id="i-guide"><div class="hd"><i>📖</i><h2>แนวทางปฏิบัติเมื่อเกิดอุทกภัย</h2></div><details open><summary>1. การเตรียมการก่อนเกิดน้ำท่วม</summary><ul><li>ติดตามประกาศแจ้งเตือนจากกรมอุตุนิยมวิทยา ปภ. และสำนักการระบายน้ำ กทม.</li><li>ตรวจสอบเส้นทางอพยพและตำแหน่งศูนย์พักพิงใกล้บ้าน</li></ul></details><details><summary>2. การปฏิบัติตนระหว่างเกิดน้ำท่วม</summary><ul><li>ตัดกระแสไฟฟ้าที่เบรกเกอร์หลักทันทีเมื่อระดับน้ำเริ่มเข้าสู่ตัวอาคาร</li><li>กรณีฉุกเฉินติดต่อสายด่วน 1784, 1555, 1669 หรือ 191</li></ul></details></section>
+  <section class="card ip" id="i-kit"><div class="hd"><i>🎒</i><h2>รายการตรวจสอบสิ่งของฉุกเฉิน</h2></div><div class="bar"><i id="kpb" class="b-g" style="width:0"></i></div><div class="bm"><span id="kpt"></span><button class="mini" onclick="kitReset()">ล้างรายการ</button></div><div class="kit" id="kit"></div></section>
+  <section class="card ip" id="i-contact"><div class="hd"><i>📞</i><h2>หมายเลขโทรศัพท์สายด่วนฉุกเฉิน</h2></div><div class="cgrid"><a class="cc" href="tel:1555"><b>1555</b><span>ศูนย์รับแจ้งทุกข์ กทม.</span></a><a class="cc" href="tel:1784"><b>1784</b><span>กรมป้องกันและบรรเทาสาธารณภัย</span></a><a class="cc" href="tel:1669"><b>1669</b><span>แพทย์ฉุกเฉิน</span></a><a class="cc" href="tel:191"><b>191</b><span>ตำรวจ</span></a></div></section>
+  <section class="card ip" id="i-faq"><div class="hd"><i>❓</i><h2>คำถามที่พบบ่อย</h2></div><details open><summary>หากต้องการความช่วยเหลือเร่งด่วนควรทำอย่างไร</summary><p>ติดต่อสายด่วน 191, 1669, 1555 หรือ 1784 หรือกดปุ่มแจ้งเหตุฉุกเฉิน SOS</p></details></section>
+  <section class="card ip" id="i-about"><div class="hd"><i>ℹ️</i><h2>เกี่ยวกับระบบ</h2></div><p>Flood Alert &amp; Shelter — ระบบแจ้งเตือนภัยอุทกภัยและค้นหาจุดเสบียงและที่พักพิง (กทม.)</p></section>
+</div>
+
+<div id="toast"></div>
+<dialog id="sos"><h3>แจ้งขอความช่วยเหลือฉุกเฉิน (SOS)</h3>
+  <label>ชื่อ-นามสกุลผู้ติดต่อ<input id="fn" placeholder="ระบุชื่อ-นามสกุล"></label><label>หมายเลขโทรศัพท์<input id="fp" inputmode="tel" placeholder="08x-xxx-xxxx"></label>
+  <label>พิกัด / ที่อยู่ (เขตใน กทม.)<input id="fl" placeholder="เช่น ซอยลาดพร้าว 64 เขตวังทองหลาง กรุงเทพฯ"></label><label>รายละเอียดสถานการณ์<textarea id="fd" rows="3"></textarea></label>
+  <div class="btns"><button style="background:var(--soft);color:var(--ink)" onclick="sos.close()">ยกเลิก</button><button style="background:#dc2626;color:#fff" onclick="send()">ส่งคำขอความช่วยเหลือ</button></div>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
+<script src="db.js"></script>
+<script>
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('bkk_theme', t);
+  const isLight = t === 'light';
+  const sun = document.getElementById('icoSun'), moon = document.getElementById('icoMoon');
+  if (sun && moon) { sun.style.display = isLight ? 'none' : 'inline-block'; moon.style.display = isLight ? 'inline-block' : 'none'; }
+}
+function toggleTheme() { applyTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark'); }
+applyTheme(localStorage.getItem('bkk_theme') || 'dark');
+  /* แก้ให้ปุ่ม ☰ เปิด/ปิดแถบเมนูซ้ายได้ทั้งจอคอมและมือถือ */
+window.tsd = function() {
+  document.body.classList.toggle('sd');
+  document.body.classList.toggle('sdc');
+};
+
+/* เปลี่ยนแผนที่ Leaflet เป็น OpenStreetMap + Dark Filter (ไม่ติด API KEY) */
+(function switchDarkMap() {
+  const tryApply = () => {
+    if (typeof lmapObj !== 'undefined' && lmapObj && !lmapObj._bkkDarkApplied) {
+      lmapObj._bkkDarkApplied = true;
+      lmapObj.eachLayer(l => { if (l instanceof L.TileLayer) lmapObj.removeLayer(l); });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        className: 'bkk-dark-tiles'
+      }).addTo(lmapObj);
+      setTimeout(() => lmapObj.invalidateSize(), 200);
+    } else {
+      setTimeout(tryApply, 250);
     }
-    function toggleTheme() { applyTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark'); }
-    applyTheme(localStorage.getItem('bkk_theme') || 'dark');
+  };
+  tryApply();
+})();
+/* ซิงก์ตัวเลข Top Bar */
+(function() {
+  const sync = () => [['nR','hkR'],['nW','hkW'],['nS','hkS']].forEach(([f,t]) => {
+    const a = document.getElementById(f), b = document.getElementById(t);
+    if (a && b) b.textContent = a.textContent;
+  });
+  const mo = new MutationObserver(sync);
+  ['nR','nW','nS'].forEach(id => { const el = document.getElementById(id); if (el) mo.observe(el, { childList: true, characterData: true, subtree: true }); });
+})();
 
-    window.tsd = function() {
-      document.body.classList.toggle('sd');
-      document.body.classList.toggle('sdc');
-    };
-
-    (function switchDarkMap() {
-      const tryApply = () => {
-        if (typeof lmapObj !== 'undefined' && lmapObj && !lmapObj._bkkDarkApplied) {
-          lmapObj._bkkDarkApplied = true;
-          lmapObj.eachLayer(l => { if (l instanceof L.TileLayer) lmapObj.removeLayer(l); });
-          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            className: 'bkk-dark-tiles'
-          }).addTo(lmapObj);
-          setTimeout(() => lmapObj.invalidateSize(), 200);
-        } else {
-          setTimeout(tryApply, 250);
-        }
-      };
-      tryApply();
-    })();
-
-    (function initChart() {
-      const ctx = document.getElementById('waterChart');
-      if (!ctx || typeof Chart === 'undefined') return;
-      new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: ['15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00'],
-          datasets: [
-            { label: 'Water Level (m)', data: [1.85, 1.52, 1.35, 1.95, 2.75, 2.95, 2.55, 2.30, 2.15], borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.16)', borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0 },
-            { label: 'Warning', data: Array(9).fill(2.2), borderColor: 'rgba(245,158,11,0.55)', borderDash: [4,4], borderWidth: 1, pointRadius: 0 },
-            { label: 'Critical', data: Array(9).fill(3.0), borderColor: 'rgba(239,68,68,0.55)', borderDash: [4,4], borderWidth: 1, pointRadius: 0 }
-          ]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
-            y: { min: 0, max: 4, grid: { color: 'rgba(148,163,184,0.1)' }, ticks: { color: '#94a3b8', font: { size: 10 }, stepSize: 2 } }
-          }
-        }
-      });
-    })();
-  </script>
-</body>
-</html>
+/* วาดกราฟระดับน้ำแม่น้ำเจ้าพระยาใต้แผนที่ */
+(function initChart() {
+  const ctx = document.getElementById('waterChart');
+  if (!ctx || typeof Chart === 'undefined') return;
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00'],
+      datasets: [
+        { label: 'Water Level (m)', data: [1.85, 1.52, 1.35, 1.95, 2.75, 2.95, 2.55, 2.30, 2.15], borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.16)', borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0 },
+        { label: 'Warning', data: Array(9).fill(2.2), borderColor: 'rgba(245,158,11,0.55)', borderDash: [4,4], borderWidth: 1, pointRadius: 0 },
+        { label: 'Critical', data: Array(9).fill(3.0), borderColor: 'rgba(239,68,68,0.55)', borderDash: [4,4], borderWidth: 1, pointRadius: 0 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+        y: { min: 0, max: 4, grid: { color: 'rgba(148,163,184,0.1)' }, ticks: { color: '#94a3b8', font: { size: 10 }, stepSize: 2 } }
+      }
+    }
+  });
+})();
+</script>
+</body></html>
