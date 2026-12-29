@@ -445,3 +445,121 @@ html[data-theme="dark"] #side {
   backdrop-filter: blur(18px) !important;
   border-right: 1px solid rgba(56, 189, 248, 0.15) !important;
 }
+/* =========================================================
+   FIX 1: แถบเมนูซ้ายเปิด/ปิดได้ทุกขนาดจอ
+   ========================================================= */
+#side {
+  transform: translateX(-100%) !important;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+body.sd #side {
+  transform: translateX(0) !important;
+}
+#sdbk {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease !important;
+}
+body.sd #sdbk {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* =========================================================
+   FIX 2: ธีมสว่าง (Light Mode) ให้ตัวหนังสือและการ์ดคมชัด 100%
+   ========================================================= */
+html[data-theme="light"] body {
+  background: #f1f5f9 !important;
+  background-image: none !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] header {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06) !important;
+}
+html[data-theme="light"] .brand b,
+html[data-theme="light"] .hk b,
+html[data-theme="light"] .bento-title,
+html[data-theme="light"] .t b,
+html[data-theme="light"] .ch-hd,
+html[data-theme="light"] .sdh {
+  color: #0f172a !important;
+}
+html[data-theme="light"] .brand small {
+  color: #dc2626 !important;
+}
+html[data-theme="light"] .hk small,
+html[data-theme="light"] .t small,
+html[data-theme="light"] .bm,
+html[data-theme="light"] .sdh small {
+  color: #475569 !important;
+}
+html[data-theme="light"] .card {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+html[data-theme="light"] .it {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+}
+html[data-theme="light"] .it:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+}
+html[data-theme="light"] .chips button {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
+}
+html[data-theme="light"] .chips button.on {
+  background: #d1fae5 !important;
+  border-color: #10b981 !important;
+  color: #047857 !important;
+}
+html[data-theme="light"] .fac span {
+  background: #e2e8f0 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #1e293b !important;
+}
+html[data-theme="light"] .mini {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] .mini:hover {
+  background: #0284c7 !important;
+  border-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+html[data-theme="light"] .bar {
+  background: #e2e8f0 !important;
+}
+html[data-theme="light"] .loc-pill,
+html[data-theme="light"] .sdb,
+html[data-theme="light"] .thm-btn {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] #side {
+  background: #ffffff !important;
+  border-right: 1px solid #cbd5e1 !important;
+}
+html[data-theme="light"] #nav button,
+html[data-theme="light"] #snav button {
+  color: #334155 !important;
+}
+html[data-theme="light"] #nav button:hover,
+html[data-theme="light"] #snav button:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] .chart-overlay {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid #cbd5e1 !important;
+}
+html[data-theme="light"] .ch-leg {
+  color: #334155 !important;
+}
