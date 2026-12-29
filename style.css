@@ -1308,3 +1308,344 @@ dialog,
   header .hk small { font-size: 9.8px !important; }
   header .loc-pill { font-size: 11px !important; padding: 0 11px !important; }
 }
+/* =========================================================
+   FIX MAP VIEW (data-v="map"): RISK PANEL + SOS + ATTRIBUTION
+   วางต่อท้ายบรรทัดล่างสุดของไฟล์ style.css
+   ========================================================= */
+
+/* 1. ปรับความสูง 2 คอลัมน์ให้เสมอกันบนจอใหญ่ */
+@media (min-width: 1081px) {
+  body[data-v="map"] main {
+    height: calc(100vh - 80px) !important;
+    min-height: 580px !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+  }
+  body[data-v="map"] .col {
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  body[data-v="map"] .pn.m.map-panel {
+    flex: 1 1 auto !important;
+    min-height: 420px !important;
+    display: flex !important;
+  }
+  body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+}
+
+/* 2. การ์ดขวา "พื้นที่ตามระดับความเสี่ยง (กทม.)" + จัดไอคอนให้อยู่บรรทัดเดียวกับหัวข้อ */
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) {
+  padding: 16px 18px !important;
+  box-sizing: border-box !important;
+}
+
+/* กรณี <svg> วางแยกอยู่ข้างหน้าหัวข้อโดยตรง */
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn):has(> svg) {
+  display: grid !important;
+  grid-template-columns: 24px minmax(0, 1fr) !important;
+  grid-template-rows: auto auto minmax(0, 1fr) !important;
+  column-gap: 10px !important;
+  row-gap: 12px !important;
+  align-content: start !important;
+}
+
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > svg {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 20px !important;
+  height: 20px !important;
+  stroke: #7dd3fc !important;
+  align-self: center !important;
+  flex-shrink: 0 !important;
+}
+
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > svg + * {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  margin: 0 !important;
+  align-self: center !important;
+  font-family: var(--font-head) !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: var(--ty-ink-head, #f8fafc) !important;
+}
+
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn):has(> svg) > :not(svg):not(svg + *) {
+  grid-column: 1 / -1 !important;
+}
+
+/* กรณี <svg> อยู่ในกล่องหัวข้อหรือแท็ก <h2>/<h3>/<div> */
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn):not(:has(> svg)) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > :is(div, h1, h2, h3, h4, p):has(> svg):not(.chips):not(:has(button)) {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  font-family: var(--font-head) !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: var(--ty-ink-head, #f8fafc) !important;
+}
+
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > :is(div, h1, h2, h3, h4, p):has(> svg):not(.chips):not(:has(button)) > svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke: #7dd3fc !important;
+  flex-shrink: 0 !important;
+}
+
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > :is(div, h1, h2, h3, h4, p):has(> svg):not(.chips):not(:has(button)) :is(h1, h2, h3, h4, b, strong) {
+  margin: 0 !important;
+  font-family: var(--font-head) !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  color: var(--ty-ink-head, #f8fafc) !important;
+}
+
+/* ปรับระยะแท็บกรอง All / เสี่ยงภัย / เฝ้าระวัง / ปลอดภัย */
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) .chips {
+  gap: 6px !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+/* 3. กล่องรายชื่อเขต: เรียงแถวตั้งเต็มความกว้าง + เลื่อน Scroll ได้ */
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > div:not(.chips):has(> button) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding-right: 6px !important;
+  margin: 0 !important;
+}
+
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > div:not(.chips):has(> button)::-webkit-scrollbar {
+  width: 6px !important;
+}
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > div:not(.chips):has(> button)::-webkit-scrollbar-thumb {
+  background: rgba(96, 165, 250, 0.35) !important;
+  border-radius: 999px !important;
+}
+
+/* เปลี่ยนปุ่มขาวดิบ ๆ เป็นแถว Glassmorphism สีเข้ม */
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > div:not(.chips) > button,
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > button {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 11px 16px !important;
+  margin: 0 !important;
+  text-align: left !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, rgba(30, 44, 70, 0.62) 0%, rgba(20, 31, 52, 0.72) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  color: var(--ty-ink-body, #e6edf5) !important;
+  font-family: var(--font-body) !important;
+  font-size: 13.5px !important;
+  line-height: 1.4 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease !important;
+}
+
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > div:not(.chips) > button:hover,
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > button:hover {
+  background: linear-gradient(180deg, rgba(38, 58, 92, 0.84) 0%, rgba(26, 42, 68, 0.88) 100%) !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* ชื่อเขตด้านซ้าย */
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > div:not(.chips) > button > :first-child,
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > button > :first-child {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  font-family: var(--font-head) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--ty-ink-head, #f8fafc) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* ป้ายสถานะตรงกลาง */
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > div:not(.chips) > button > :nth-child(2):not(:last-child),
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > button > :nth-child(2):not(:last-child) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 3px 11px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  background: rgba(148, 163, 184, 0.16) !important;
+  border: 1px solid rgba(148, 163, 184, 0.34) !important;
+  color: #e2e8f0 !important;
+}
+
+/* สีป้ายอัตโนมัติหากใช้คลาสสถานะเดียวกับส่วนอื่น */
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) button:is(.r, .p-full, .high, .crit) > :nth-child(2):not(:last-child),
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) button :is(.r, .p-full, .high, .crit) {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border-color: rgba(248, 113, 113, 0.48) !important;
+  color: #fca5a5 !important;
+}
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) button:is(.a, .p-lim, .watch, .warn) > :nth-child(2):not(:last-child),
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) button :is(.a, .p-lim, .watch, .warn) {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.48) !important;
+  color: #fcd34d !important;
+}
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) button:is(.g, .p-ok, .safe, .ok) > :nth-child(2):not(:last-child),
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) button :is(.g, .p-ok, .safe, .ok) {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(52, 211, 153, 0.48) !important;
+  color: #6ee7b7 !important;
+}
+
+/* ลิงก์ "ดูบนแผนที่ ›" ด้านขวาสุด */
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > div:not(.chips) > button > :last-child:not(:first-child),
+body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > button > :last-child:not(:first-child) {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: #7dd3fc !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+/* 4. ปุ่มแดง SOS: แยกข้อความไทยกับอังกฤษคนละบรรทัดให้ชัดเจน */
+.sosbtn {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  text-align: left !important;
+  padding: 13px 18px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 55%, #b91c1c 100%) !important;
+  border: 1px solid rgba(252, 165, 165, 0.35) !important;
+  box-shadow: 0 8px 22px rgba(220, 38, 38, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  flex-shrink: 0 !important;
+  transition: transform 0.15s ease, box-shadow 0.2s ease !important;
+}
+
+.sosbtn:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 10px 26px rgba(220, 38, 38, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+.sosbtn > :is(span, div):has(b, strong, small) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+}
+
+.sosbtn b,
+.sosbtn strong {
+  display: block !important;
+  font-family: var(--font-head) !important;
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  color: #ffffff !important;
+}
+
+.sosbtn small {
+  display: block !important;
+  font-family: var(--font-body) !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.3 !important;
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+
+.sosbtn > :last-child:not(svg):not(:has(b, strong, small)) {
+  margin-left: auto !important;
+  flex-shrink: 0 !important;
+}
+
+/* 5. ซ่อนมุมกล่องขาวหลังกราฟน้ำ (Leaflet attribution) โดยปรับให้เป็นป้ายสีเข้มมุมเนียนเหนือกราฟ */
+.leaflet-bottom.leaflet-right {
+  bottom: 136px !important;
+  right: 12px !important;
+}
+.leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.78) !important;
+  color: #94a3b8 !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-radius: 6px !important;
+  padding: 2px 7px !important;
+  font-size: 9.5px !important;
+  box-shadow: none !important;
+}
+.leaflet-control-attribution a {
+  color: #7dd3fc !important;
+}
+
+/* =========================================================
+   โหมดสว่าง (LIGHT THEME SUPPORT)
+   ========================================================= */
+html[data-theme="light"] body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > div:not(.chips) > button,
+html[data-theme="light"] body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > button {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #1e293b !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > div:not(.chips) > button:hover,
+html[data-theme="light"] body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > button:hover {
+  background: #f1f5f9 !important;
+  border-color: #0ea5e9 !important;
+}
+html[data-theme="light"] body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > div:not(.chips) > button > :first-child,
+html[data-theme="light"] body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > button > :first-child {
+  color: #0f172a !important;
+}
+html[data-theme="light"] body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > div:not(.chips) > button > :last-child:not(:first-child),
+html[data-theme="light"] body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) > button > :last-child:not(:first-child) {
+  color: #0284c7 !important;
+}
+html[data-theme="light"] .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #475569 !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .leaflet-control-attribution a {
+  color: #0284c7 !important;
+}
+
+/* =========================================================
+   RESPONSIVE: จอเล็ก / มือถือ
+   ========================================================= */
+@media (max-width: 1080px) {
+  body[data-v="map"] main {
+    height: auto !important;
+    overflow: visible !important;
+    grid-template-columns: 1fr !important;
+  }
+  body[data-v="map"] .card.pn.m:not(.map-panel):not(.sosbtn) {
+    height: auto !important;
+  }
+}
