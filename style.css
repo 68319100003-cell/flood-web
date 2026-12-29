@@ -223,3 +223,165 @@ dialog::backdrop { background: rgba(0,0,0,.7); }
   .hdr-kpis, .loc-pill { display: none; }
   .grid-2 { grid-template-columns: 1fr; }
 }
+/* =========================================================
+   SOFT SLATE-BLUE THEME OVERRIDE (MATCH REFERENCE 1:1)
+   ========================================================= */
+:root, html[data-theme="dark"] {
+  --layer-0: #131b26; /* พื้นหลังหลัก นุ่มตา ไม่ดำทึบ */
+  --layer-1: #182230; /* แถบบน & แถบเมนูซ้าย */
+  --layer-2: #1e293b; /* กรอบใหญ่ (แผนที่ / ศูนย์พักพิง / เสบียง) */
+  --layer-3: #273449; /* การ์ดย่อยด้านใน */
+  --layer-4: #31415a; /* สถานะ Hover */
+
+  --ink-1: #f1f5f9;   /* ขาวนวล ละมุนตา */
+  --ink-2: #cbd5e1;   /* เทาอ่อนอ่านง่าย */
+  --ink-3: #94a3b8;   /* เทาหม่นสำหรับรายละเอียดรอง */
+
+  --border-1: rgba(255, 255, 255, 0.07);
+  --border-2: rgba(255, 255, 255, 0.13);
+  --emerald: #34d399;
+  --blue: #60a5fa;
+}
+
+body {
+  background: var(--layer-0) !important;
+  color: var(--ink-1) !important;
+  font-family: 'IBM Plex Sans Thai', 'Anuphan', sans-serif !important;
+  font-weight: 400;
+  letter-spacing: 0.012em;
+}
+
+/* Header นุ่มและกลมกลืน */
+header {
+  background: rgba(24, 34, 48, 0.92) !important;
+  border-bottom: 1px solid var(--border-1) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18) !important;
+}
+.brand b {
+  font-family: 'Anuphan', 'IBM Plex Sans Thai', sans-serif !important;
+  font-weight: 600 !important;
+  color: var(--ink-1) !important;
+  letter-spacing: 0.02em;
+}
+
+/* กรอบใหญ่ (Panel) ขอบบาง ละมุน ไม่มีเงาแข็ง */
+.card {
+  background: linear-gradient(180deg, rgba(32, 43, 60, 0.95) 0%, rgba(27, 37, 52, 0.95) 100%) !important;
+  border: 1px solid var(--border-1) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+/* หัวข้อ Panel */
+.bento-title {
+  font-family: 'Anuphan', 'IBM Plex Sans Thai', sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  letter-spacing: 0.03em;
+  color: #e2e8f0 !important;
+}
+
+/* ปุ่มแท็บกรอง All / มีที่ว่าง / เต็มแล้ว */
+.chips button {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--border-1) !important;
+  color: var(--ink-2) !important;
+  font-weight: 500 !important;
+  border-radius: 8px !important;
+  padding: 4px 10px !important;
+  transition: all 0.2s ease;
+}
+.chips button.on {
+  background: rgba(52, 211, 153, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+  color: #6ee7b7 !important;
+}
+
+/* การ์ดย่อย (ศูนย์พักพิง & ร้านเสบียง) โทนละมุน */
+.it {
+  background: rgba(39, 52, 73, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  box-shadow: none !important;
+  transition: all 0.2s ease !important;
+}
+.it:hover {
+  background: rgba(49, 65, 90, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* ฟอนต์ในตัวการ์ด ละมุน อ่านง่าย */
+.t b {
+  font-family: 'Anuphan', 'IBM Plex Sans Thai', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 13.5px !important;
+  color: #f1f5f9 !important;
+}
+.t small {
+  color: #94a3b8 !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+}
+
+/* ป้ายสถานะ (Pill) สีพาสเทลนุ่ม */
+.p-ok {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border: 1px solid rgba(52, 211, 153, 0.32) !important;
+  color: #6ee7b7 !important;
+  font-weight: 500 !important;
+}
+.p-lim {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border: 1px solid rgba(251, 191, 36, 0.32) !important;
+  color: #fcd34d !important;
+  font-weight: 500 !important;
+}
+.p-full {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border: 1px solid rgba(248, 113, 113, 0.32) !important;
+  color: #fca5a5 !important;
+  font-weight: 500 !important;
+}
+
+/* แท็กสิ่งอำนวยความสะดวก */
+.fac span {
+  background: rgba(19, 27, 38, 0.45) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #cbd5e1 !important;
+  font-weight: 400 !important;
+  border-radius: 6px !important;
+}
+
+/* ปุ่ม นำทาง / คัดลอกที่อยู่ */
+.mini {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #e2e8f0 !important;
+  font-weight: 500 !important;
+  border-radius: 8px !important;
+  padding: 5px 11px !important;
+}
+.mini:hover {
+  background: rgba(96, 165, 250, 0.22) !important;
+  border-color: rgba(96, 165, 250, 0.45) !important;
+  color: #ffffff !important;
+}
+
+/* หลอดความจุ/สต็อก */
+.bar {
+  background: rgba(15, 23, 42, 0.55) !important;
+  height: 5px !important;
+}
+.b-g { background: #34d399 !important; }
+.b-a { background: #fbbf24 !important; }
+
+/* แผนที่ Dark Filter โทนเทาอมฟ้า ละมุนกลืนกับเว็บ */
+html[data-theme="dark"] .bkk-dark-tiles {
+  filter: invert(95%) hue-rotate(180deg) brightness(86%) contrast(88%) saturate(35%) !important;
+}
+.chart-overlay {
+  background: rgba(24, 34, 48, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+}
