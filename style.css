@@ -1,6 +1,8 @@
 /* =========================================================
    BANGKOK FLOOD WATCH — CLEAN DARK COMMAND CENTER (BENTO)
    ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap');
+
 :root, html[data-theme="dark"] {
   --font-head: 'Anuphan', 'IBM Plex Sans Thai', sans-serif;
   --font-body: 'IBM Plex Sans Thai', sans-serif;
@@ -1045,4 +1047,264 @@ html[data-theme="light"] header .thm-btn {
   header .hk {
     flex: 1 1 auto !important;
   }
+}
+/* =========================================================
+   TYPOGRAPHY: OPTION 2 — NOTO SANS THAI LOOPED / SARABUN
+   คมชัด อ่านง่าย ไม่ตัดวรรณยุกต์ (วางต่อท้ายล่างสุด style.css)
+   ========================================================= */
+
+:root,
+html[data-theme="dark"] {
+  --font-head: 'Noto Sans Thai Looped', 'Sarabun', sans-serif;
+  --font-body: 'Noto Sans Thai Looped', 'Sarabun', sans-serif;
+
+  /* ปรับขนาดกลางทั้งระบบตรงนี้ได้ทันที
+     หากอยากลองขยายใหญ่แบบ 25 / 18 ให้เปลี่ยนเป็น --fz-head: 25px; --fz-body: 18px; */
+  --fz-head: 16.5px;
+  --fz-card-title: 15px;
+  --fz-body: 13px;
+  --fz-sub: 12px;
+  --fz-chip: 11.5px;
+
+  /* สีตัวอักษรโหมดมืด: เพิ่มคอนทราสต์ให้คมชัดไม่จมพื้นหลัง */
+  --ty-ink-head: #f8fafc;
+  --ty-ink-body: #e6edf5;
+  --ty-ink-muted: #c0cfe0;
+}
+
+html[data-theme="light"] {
+  --ty-ink-head: #0f172a;
+  --ty-ink-body: #1e293b;
+  --ty-ink-muted: #475569;
+}
+
+/* ฐานฟอนต์หลัก + ปรับการเรนเดอร์ให้คมชัดทั้งหน้า */
+html,
+body,
+button,
+input,
+select,
+textarea,
+.leaflet-container {
+  font-family: var(--font-body) !important;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  text-rendering: optimizeLegibility !important;
+  font-synthesis: none !important;
+}
+
+body {
+  font-size: var(--fz-body) !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0.014em !important;
+  color: var(--ty-ink-body) !important;
+}
+
+/* --- แถบบน (Header) --- */
+header .brand b {
+  font-family: var(--font-head) !important;
+  font-size: var(--fz-head) !important;
+  font-weight: 600 !important;
+  line-height: 1.32 !important;
+  letter-spacing: 0.01em !important;
+  color: var(--ty-ink-head) !important;
+  padding: 1px 0 !important;
+}
+
+header .brand small {
+  font-family: var(--font-body) !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.42 !important;
+  letter-spacing: 0.012em !important;
+  color: var(--ty-ink-muted) !important;
+  padding-bottom: 1px !important;
+}
+
+header .hk b {
+  font-family: var(--font-head) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--ty-ink-head) !important;
+}
+
+header .hk small {
+  font-family: var(--font-body) !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.01em !important;
+  padding-bottom: 1px !important;
+}
+
+header .loc-pill {
+  font-family: var(--font-body) !important;
+  font-size: var(--fz-sub) !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+}
+
+/* --- หัวข้อ Panel & ตัวกรอง (ฝั่งขวา) --- */
+.bento-title {
+  font-family: var(--font-head) !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.018em !important;
+  color: var(--ty-ink-head) !important;
+}
+
+.chips button {
+  font-family: var(--font-body) !important;
+  font-size: var(--fz-sub) !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  padding: 4px 10px !important;
+}
+
+/* --- การ์ดศูนย์พักพิง & จุดเสบียง --- */
+.t b {
+  font-family: var(--font-head) !important;
+  font-size: var(--fz-card-title) !important;
+  font-weight: 600 !important;
+  line-height: 1.45 !important;
+  letter-spacing: 0.012em !important;
+  color: var(--ty-ink-head) !important;
+  padding: 1px 0 !important; /* กันสระบน/ล่างถูกตัด */
+}
+
+.t small {
+  font-family: var(--font-body) !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
+  color: var(--ty-ink-muted) !important;
+  padding: 1px 0 !important;
+}
+
+/* ป้ายสถานะ, สิ่งอำนวยความสะดวก, ระยะทาง/เวลา, ปุ่มกด */
+.pill {
+  font-family: var(--font-body) !important;
+  font-size: var(--fz-chip) !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  padding: 3px 9px !important;
+  letter-spacing: 0.01em !important;
+}
+
+.fac span {
+  font-family: var(--font-body) !important;
+  font-size: var(--fz-sub) !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  padding: 3px 9px !important;
+  color: var(--ty-ink-body) !important;
+}
+
+.bm {
+  font-family: var(--font-body) !important;
+  font-size: var(--fz-sub) !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--ty-ink-muted) !important;
+}
+
+.mini {
+  font-family: var(--font-body) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  padding: 5px 11px !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* --- แผนที่ & กราฟระดับน้ำ --- */
+.alist {
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+}
+.alist summary {
+  font-family: var(--font-head) !important;
+  font-weight: 600 !important;
+}
+.leg {
+  font-size: var(--fz-sub) !important;
+  line-height: 1.35 !important;
+}
+.ch-hd {
+  font-family: var(--font-head) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+.ch-leg {
+  font-size: var(--fz-chip) !important;
+  line-height: 1.35 !important;
+}
+
+/* --- เมนูด้านซ้าย (#side), ฟอร์ม, หน้าต่างแจ้งเตือน --- */
+.sdh {
+  font-family: var(--font-head) !important;
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  color: var(--ty-ink-head) !important;
+}
+.sdh small {
+  font-size: var(--fz-sub) !important;
+  color: var(--ty-ink-muted) !important;
+}
+.sd-lbl,
+#snav .lbl {
+  font-size: var(--fz-chip) !important;
+  font-weight: 600 !important;
+}
+#nav button,
+#snav button {
+  font-family: var(--font-body) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+}
+#nav button small,
+#snav button small {
+  font-size: var(--fz-chip) !important;
+  font-weight: 400 !important;
+}
+.sos-mini-btn,
+.sosbtn {
+  font-family: var(--font-head) !important;
+  font-weight: 600 !important;
+}
+.srch,
+input,
+select,
+textarea {
+  font-family: var(--font-body) !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+.sum > div b {
+  font-family: var(--font-head) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+dialog,
+#toast {
+  font-family: var(--font-body) !important;
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+}
+
+/* --- ปรับพอดีสำหรับจอโน้ตบุ๊ก 1280px–1440px กันแถบบนเบียด --- */
+@media (max-width: 1460px) {
+  header .brand b { font-size: 15px !important; }
+  header .brand small { font-size: 10.5px !important; }
+  header .hk b { font-size: 13.5px !important; }
+  header .hk small { font-size: 9.8px !important; }
+  header .loc-pill { font-size: 11px !important; padding: 0 11px !important; }
 }
