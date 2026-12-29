@@ -564,111 +564,123 @@ html[data-theme="light"] .ch-leg {
   color: #334155 !important;
 }
 /* =========================================================
-   HEADER: FULL-WIDTH FLOATING SEGMENTED ISLAND (CSS ONLY)
-   วางต่อท้ายไฟล์ style.css เท่านั้น ไม่ต้องแก้ไข index.html
+   HEADER: OPTION 3 - MODERN HYBRID DOCK (CSS ONLY)
+   วางแทนที่ชุด Header เดิมท้ายไฟล์ style.css เท่านั้น
    ========================================================= */
 
 header {
-  width: 100% !important;
-  min-height: 68px !important;
-  height: 68px !important;
-  padding: 8px 14px !important;
-  gap: 10px !important;
+  width: calc(100% - 20px) !important;
+  max-width: none !important;
+  min-height: 64px !important;
+  height: auto !important;
+  margin: 8px 10px 6px !important;
+  padding: 8px 16px 8px 12px !important;
+  gap: 12px !important;
   display: flex !important;
   align-items: center !important;
   position: sticky !important;
-  top: 0 !important;
+  top: 8px !important;
   z-index: 600 !important;
-  background: linear-gradient(180deg, rgba(13, 21, 36, 0.92) 0%, rgba(9, 15, 28, 0.95) 100%) !important;
-  backdrop-filter: blur(18px) !important;
-  -webkit-backdrop-filter: blur(18px) !important;
-  border-bottom: 1px solid rgba(125, 165, 210, 0.22) !important;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.38), inset 0 -1px 0 rgba(56, 189, 248, 0.1) !important;
   box-sizing: border-box !important;
+  overflow: visible !important;
+  border-radius: 999px !important;
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(180deg, rgba(14, 24, 42, 0.86) 0%, rgba(10, 17, 32, 0.92) 100%) padding-box,
+    linear-gradient(90deg, #2dd4bf 0%, #38bdf8 20%, rgba(96, 165, 250, 0.38) 50%, #3b82f6 80%, #6366f1 100%) border-box !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  box-shadow:
+    -8px 0 24px rgba(45, 212, 191, 0.22),
+    8px 0 24px rgba(99, 102, 241, 0.24),
+    0 10px 28px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
 }
 
-/* ปรับความสูงพื้นที่หลักบนจอใหญ่ให้พอดีกับ Header 68px */
-@media (min-width: 1025px) {
+/* ปรับความสูงพื้นที่หลักบนจอใหญ่ให้พอดีกับ Dock */
+@media (min-width: 1081px) {
   body[data-v="all"] main {
-    height: calc(100vh - 68px) !important;
+    height: calc(100vh - 80px) !important;
   }
 }
 
-/* --- ก้อนที่ 1 (ฝั่งซ้าย): ปุ่มเมนู + โลโก้ + ชื่อระบบ รวมเป็นการ์ดเดียว --- */
+/* --- ฝั่งซ้าย: ปุ่มเมนู + โลโก้ + ชื่อระบบ (รวมบนผืน Dock เดียว) --- */
 header .sdb {
-  width: 52px !important;
-  height: 52px !important;
-  padding: 9px !important;
-  margin-right: -10px !important; /* ดึงชิดกับ .brand ให้กลืนเป็นเกาะเดียวกัน */
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
   display: grid !important;
   place-items: center !important;
-  background: linear-gradient(180deg, rgba(28, 41, 64, 0.74) 0%, rgba(17, 26, 44, 0.80) 100%) !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
-  border-right: 0 !important;
-  border-radius: 14px 0 0 14px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px rgba(0, 0, 0, 0.2) !important;
+  border-radius: 12px !important;
+  background: rgba(40, 56, 84, 0.56) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   cursor: pointer !important;
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+header .sdb:hover {
+  background: rgba(56, 189, 248, 0.18) !important;
+  border-color: rgba(56, 189, 248, 0.52) !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.24) !important;
 }
 
 header .sdb svg.ic {
-  width: 34px !important;
-  height: 34px !important;
-  padding: 8px !important;
-  box-sizing: border-box !important;
-  border-radius: 10px !important;
-  background: rgba(45, 62, 92, 0.65) !important;
-  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  width: 18px !important;
+  height: 18px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
   stroke: #cbd5e1 !important;
-  transition: background 0.2s ease, border-color 0.2s ease, stroke 0.2s ease !important;
+  transition: stroke 0.2s ease !important;
 }
 
 header .sdb:hover svg.ic {
-  background: rgba(56, 189, 248, 0.18) !important;
-  border-color: rgba(56, 189, 248, 0.5) !important;
   stroke: #f8fafc !important;
 }
 
 header .brand {
-  height: 52px !important;
-  margin-left: 0 !important;
-  margin-right: auto !important; /* ดันกลุ่มตัวเลข 4 อัน + มุมขวาไปชิดขวาสุด */
-  padding: 0 20px 0 6px !important;
+  height: auto !important;
+  min-height: 44px !important;
+  margin: 0 auto 0 0 !important; /* ดันกลุ่ม KPI 4 อันและปุ่มมุมขวาไปชิดขวาสุด */
+  padding: 0 12px 0 0 !important;
   display: flex !important;
   align-items: center !important;
   gap: 12px !important;
   min-width: 0 !important;
-  background: linear-gradient(180deg, rgba(28, 41, 64, 0.74) 0%, rgba(17, 26, 44, 0.80) 100%) !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
-  border-left: 0 !important;
-  border-radius: 0 14px 14px 0 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px rgba(0, 0, 0, 0.2) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   box-sizing: border-box !important;
 }
 
-/* โลโก้หยดน้ำทรงกลมเรืองแสง */
+/* โลโก้หยดน้ำทรงวงแหวนคู่เรืองแสง */
 header .brand .logo {
-  width: 36px !important;
-  height: 36px !important;
+  width: 42px !important;
+  height: 42px !important;
   border-radius: 50% !important;
-  background: radial-gradient(circle at 30% 25%, #67e8f9 0%, #0ea5e9 52%, #1d4ed8 100%) !important;
-  border: 1.5px solid rgba(186, 230, 253, 0.55) !important;
+  background: radial-gradient(circle at 35% 30%, rgba(34, 211, 238, 0.34) 0%, rgba(14, 116, 144, 0.22) 55%, rgba(15, 23, 42, 0.85) 100%) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.8) !important;
   box-shadow:
-    0 0 14px rgba(56, 189, 248, 0.5),
-    0 0 26px rgba(14, 165, 233, 0.22),
-    inset 0 1px 2px rgba(255, 255, 255, 0.45) !important;
+    0 0 0 3px rgba(34, 211, 238, 0.14),
+    0 0 16px rgba(34, 211, 238, 0.45),
+    inset 0 0 12px rgba(56, 189, 248, 0.3) !important;
   display: grid !important;
   place-items: center !important;
   flex-shrink: 0 !important;
 }
 
 header .brand .logo svg {
-  width: 19px !important;
-  height: 19px !important;
-  stroke: #ffffff !important;
-  fill: rgba(255, 255, 255, 0.16) !important;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25)) !important;
+  width: 21px !important;
+  height: 21px !important;
+  stroke: #7dd3fc !important;
+  fill: rgba(56, 189, 248, 0.32) !important;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.65)) !important;
 }
 
 header .brand > div {
@@ -679,7 +691,7 @@ header .brand > div {
 }
 
 header .brand b {
-  font-size: 15.5px !important;
+  font-size: 16px !important;
   font-weight: 700 !important;
   color: #f8fafc !important;
   line-height: 1.2 !important;
@@ -692,145 +704,164 @@ header .brand b {
 header .brand small {
   font-size: 11px !important;
   font-weight: 400 !important;
-  color: #9fb3c8 !important; /* ปรับจากสีแดงแรง ๆ เป็นเทาอมฟ้าอ่านสบายตา */
-  line-height: 1.25 !important;
+  color: #9fb3c8 !important;
+  line-height: 1.3 !important;
   margin-top: 2px !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
 }
 
-/* --- ก้อนที่ 2 (ย้ายมาฝั่งขวา): การ์ดสถานะ 4 ช่อง --- */
+/* --- ฝั่งขวา (ติดก่อนปุ่มพื้นที่): การ์ดสถานะ 4 ช่องพร้อมไอคอน --- */
 header .hdr-kpis {
-  height: 52px !important;
-  padding: 5px 6px !important;
-  gap: 6px !important;
+  height: auto !important;
+  padding: 0 !important;
   margin: 0 !important;
+  gap: 8px !important;
   display: flex !important;
-  align-items: stretch !important;
-  background: linear-gradient(180deg, rgba(24, 36, 58, 0.74) 0%, rgba(16, 25, 42, 0.80) 100%) !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
-  border-radius: 14px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px rgba(0, 0, 0, 0.2) !important;
+  align-items: center !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   flex-shrink: 0 !important;
-  box-sizing: border-box !important;
 }
 
 header .hk {
-  display: flex !important;
-  flex-direction: column-reverse !important; /* ให้ตัวเลขอยู่บน ป้ายสถานะอยู่ล่าง */
-  justify-content: center !important;
-  align-items: flex-start !important;
-  padding: 4px 10px !important;
-  min-width: 72px !important;
-  border-radius: 9px !important;
+  display: grid !important;
+  grid-template-columns: 28px auto !important;
+  grid-template-rows: auto auto !important;
+  grid-template-areas:
+    "ico val"
+    "ico lbl" !important;
+  column-gap: 8px !important;
+  row-gap: 1px !important;
+  align-items: center !important;
+  padding: 6px 11px 6px 8px !important;
+  min-width: 0 !important;
+  border-radius: 12px !important;
   box-sizing: border-box !important;
-  gap: 1px !important;
+  flex-shrink: 0 !important;
+  background: linear-gradient(180deg, rgba(28, 41, 64, 0.72) 0%, rgba(16, 25, 42, 0.78) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 3px 10px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* วงกลมไอคอนด้านซ้ายของแต่ละการ์ด KPI */
+header .hk::before {
+  grid-area: ico !important;
+  content: "" !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 14px 14px !important;
+  box-sizing: border-box !important;
+  display: block !important;
 }
 
 header .hk b {
-  font-size: 14px !important;
+  grid-area: val !important;
+  align-self: end !important;
+  font-size: 14.5px !important;
   font-weight: 700 !important;
   line-height: 1.1 !important;
   color: #f8fafc !important;
   font-variant-numeric: tabular-nums !important;
-  margin: 0 !important;
-}
-
-header .hk small {
-  display: flex !important;
-  align-items: center !important;
-  gap: 5px !important;
-  font-size: 9.5px !important;
-  font-weight: 500 !important;
-  line-height: 1.15 !important;
   white-space: nowrap !important;
   margin: 0 !important;
 }
 
+header .hk small {
+  grid-area: lbl !important;
+  align-self: start !important;
+  display: block !important;
+  font-size: 9.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.15 !important;
+  color: #9fb3c8 !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+}
+
+/* ปิดจุดสีเล็ก ๆ จากดีไซน์ก่อนหน้า */
 header .hk small::before {
-  content: "" !important;
-  width: 5.5px !important;
-  height: 5.5px !important;
-  border-radius: 50% !important;
-  flex-shrink: 0 !important;
-  display: inline-block !important;
+  content: none !important;
+  display: none !important;
 }
 
-/* 1. Last updated */
+/* 1. Last updated (นาฬิกา) */
 header .hk:nth-child(1) {
-  min-width: 88px !important;
-  background: rgba(51, 70, 98, 0.44) !important;
-  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  border-color: rgba(96, 165, 250, 0.34) !important;
 }
-header .hk:nth-child(1) small { color: #94a3b8 !important; }
-header .hk:nth-child(1) small::before {
-  background: #60a5fa !important;
-  box-shadow: 0 0 6px rgba(96, 165, 250, 0.65) !important;
+header .hk:nth-child(1)::before {
+  background-color: rgba(59, 130, 246, 0.16) !important;
+  border: 1px solid rgba(96, 165, 250, 0.36) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360a5fa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") !important;
 }
 
-/* 2. เสี่ยงภัย / High Risk */
+/* 2. เสี่ยงภัย / High Risk (สามเหลี่ยมเตือน) */
 header .hk:nth-child(2) {
-  background: linear-gradient(180deg, rgba(127, 29, 29, 0.36) 0%, rgba(153, 27, 27, 0.22) 100%) !important;
-  border: 1px solid rgba(248, 113, 113, 0.55) !important;
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.16), inset 0 1px 0 rgba(254, 202, 202, 0.12) !important;
+  border-color: rgba(248, 113, 113, 0.38) !important;
+  background: linear-gradient(180deg, rgba(69, 26, 35, 0.56) 0%, rgba(28, 22, 34, 0.72) 100%) !important;
 }
 header .hk:nth-child(2) small { color: #fca5a5 !important; }
-header .hk:nth-child(2) small::before {
-  background: #ef4444 !important;
-  box-shadow: 0 0 7px #ef4444 !important;
+header .hk:nth-child(2)::before {
+  background-color: rgba(239, 68, 68, 0.16) !important;
+  border: 1px solid rgba(248, 113, 113, 0.4) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f87171' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E") !important;
 }
 
-/* 3. เฝ้าระวัง / Watch */
+/* 3. เฝ้าระวัง / Watch (รูปตา) */
 header .hk:nth-child(3) {
-  background: linear-gradient(180deg, rgba(146, 64, 14, 0.38) 0%, rgba(120, 53, 15, 0.24) 100%) !important;
-  border: 1px solid rgba(251, 191, 36, 0.58) !important;
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.16), inset 0 1px 0 rgba(254, 243, 199, 0.12) !important;
+  border-color: rgba(251, 191, 36, 0.42) !important;
+  background: linear-gradient(180deg, rgba(72, 48, 18, 0.54) 0%, rgba(30, 26, 26, 0.72) 100%) !important;
 }
 header .hk:nth-child(3) small { color: #fcd34d !important; }
-header .hk:nth-child(3) small::before {
-  background: #f59e0b !important;
-  box-shadow: 0 0 7px #f59e0b !important;
+header .hk:nth-child(3)::before {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+  border: 1px solid rgba(251, 191, 36, 0.42) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbbf24' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") !important;
 }
 
-/* 4. ปลอดภัย / Safe */
+/* 4. ปลอดภัย / Safe (โล่) */
 header .hk:nth-child(4) {
-  background: linear-gradient(180deg, rgba(6, 95, 70, 0.36) 0%, rgba(6, 78, 59, 0.22) 100%) !important;
-  border: 1px solid rgba(52, 211, 153, 0.52) !important;
-  box-shadow: 0 0 12px rgba(16, 185, 129, 0.15), inset 0 1px 0 rgba(209, 250, 229, 0.12) !important;
+  border-color: rgba(52, 211, 153, 0.38) !important;
+  background: linear-gradient(180deg, rgba(16, 62, 50, 0.52) 0%, rgba(16, 30, 36, 0.72) 100%) !important;
 }
 header .hk:nth-child(4) small { color: #6ee7b7 !important; }
-header .hk:nth-child(4) small::before {
-  background: #10b981 !important;
-  box-shadow: 0 0 7px #10b981 !important;
+header .hk:nth-child(4)::before {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+  border: 1px solid rgba(52, 211, 153, 0.4) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z'/%3E%3C/svg%3E") !important;
 }
 
-/* --- ก้อนที่ 3 (ขวาสุด): พิกัดพื้นที่ + ปุ่มสลับธีมแบบแคปซูลคู่ --- */
+/* --- ขวาสุด: พิกัดพื้นที่ + ปุ่มสลับธีมแคปซูลคู่ --- */
 header .hdr-actions {
-  height: 52px !important;
-  padding: 6px 8px !important;
-  gap: 8px !important;
+  height: auto !important;
+  padding: 0 0 0 4px !important;
+  gap: 10px !important;
   display: flex !important;
   align-items: center !important;
-  background: linear-gradient(180deg, rgba(24, 36, 58, 0.74) 0%, rgba(16, 25, 42, 0.80) 100%) !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
-  border-radius: 14px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px rgba(0, 0, 0, 0.2) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   flex-shrink: 0 !important;
-  box-sizing: border-box !important;
 }
 
 header .loc-pill {
   height: 36px !important;
-  padding: 0 13px !important;
+  padding: 0 14px !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
-  background: rgba(38, 52, 76, 0.62) !important;
-  border: 1px solid rgba(148, 163, 184, 0.24) !important;
-  border-radius: 10px !important;
+  background: rgba(34, 48, 72, 0.58) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  border-radius: 999px !important;
   color: #e2e8f0 !important;
-  font-size: 12px !important;
+  font-size: 11.5px !important;
   font-weight: 500 !important;
   white-space: nowrap !important;
   box-sizing: border-box !important;
@@ -842,33 +873,33 @@ header .loc-pill svg {
   flex-shrink: 0 !important;
 }
 
-/* ปุ่มสลับโหมดสว่าง / มืด แสดงทั้งคู่ในแคปซูลเดียว */
 header #themeBtn,
 header .thm-btn {
-  width: 66px !important;
+  width: 68px !important;
   height: 36px !important;
   padding: 3px !important;
   border-radius: 999px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  background: rgba(12, 19, 34, 0.78) !important;
-  border: 1px solid rgba(148, 163, 184, 0.26) !important;
+  background: rgba(12, 20, 36, 0.72) !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35) !important;
   cursor: pointer !important;
-  transition: border-color 0.2s ease !important;
+  flex-shrink: 0 !important;
   box-sizing: border-box !important;
+  transition: border-color 0.2s ease !important;
 }
 
 header #themeBtn:hover,
 header .thm-btn:hover {
-  border-color: rgba(56, 189, 248, 0.5) !important;
+  border-color: rgba(56, 189, 248, 0.55) !important;
 }
 
 header #themeBtn svg.ic,
 header #icoSun,
 header #icoMoon {
-  display: block !important; /* บังคับให้เห็นทั้งพระอาทิตย์และพระจันทร์พร้อมกัน */
+  display: block !important;
   width: 28px !important;
   height: 28px !important;
   padding: 6px !important;
@@ -881,56 +912,88 @@ header #icoMoon {
 
 html[data-theme="dark"] header #icoMoon,
 html:not([data-theme="light"]) header #icoMoon {
-  background: rgba(56, 189, 248, 0.22) !important;
-  stroke: #7dd3fc !important;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.32), inset 0 0 0 1px rgba(125, 211, 252, 0.42) !important;
+  background: rgba(99, 102, 241, 0.28) !important;
+  stroke: #a5b4fc !important;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.38), inset 0 0 0 1px rgba(165, 180, 252, 0.45) !important;
 }
 
 html[data-theme="light"] header #icoSun {
-  background: rgba(251, 191, 36, 0.26) !important;
+  background: rgba(251, 191, 36, 0.28) !important;
   stroke: #d97706 !important;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.26), inset 0 0 0 1px rgba(251, 191, 36, 0.5) !important;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.28), inset 0 0 0 1px rgba(251, 191, 36, 0.55) !important;
 }
 
 /* =========================================================
    โหมดสว่าง (LIGHT THEME SUPPORT)
    ========================================================= */
 html[data-theme="light"] header {
-  background: rgba(248, 250, 252, 0.92) !important;
-  border-bottom: 1px solid #cbd5e1 !important;
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08) !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.95) 100%) padding-box,
+    linear-gradient(90deg, #14b8a6 0%, #0ea5e9 25%, #60a5fa 55%, #3b82f6 80%, #6366f1 100%) border-box !important;
+  box-shadow:
+    -6px 0 18px rgba(20, 184, 166, 0.14),
+    6px 0 18px rgba(99, 102, 241, 0.14),
+    0 6px 20px rgba(15, 23, 42, 0.08) !important;
 }
 
-html[data-theme="light"] header .sdb,
-html[data-theme="light"] header .brand,
-html[data-theme="light"] header .hdr-kpis,
-html[data-theme="light"] header .hdr-actions {
-  background: rgba(255, 255, 255, 0.92) !important;
-  border-color: #cbd5e1 !important;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
-}
-
-html[data-theme="light"] header .sdb svg.ic {
+html[data-theme="light"] header .sdb {
   background: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
-  stroke: #334155 !important;
+  box-shadow: none !important;
+}
+html[data-theme="light"] header .sdb svg.ic { stroke: #334155 !important; }
+
+html[data-theme="light"] header .brand .logo {
+  background: radial-gradient(circle at 35% 30%, #e0f2fe 0%, #bae6fd 100%) !important;
+  border-color: #0ea5e9 !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16) !important;
+}
+html[data-theme="light"] header .brand .logo svg {
+  stroke: #0284c7 !important;
+  fill: rgba(14, 165, 233, 0.25) !important;
+  filter: none !important;
 }
 
 html[data-theme="light"] header .brand b { color: #0f172a !important; }
-html[data-theme="light"] header .brand small { color: #64748b !important; }
+html[data-theme="light"] header .brand small { color: #475569 !important; }
+
+html[data-theme="light"] header .hk {
+  background: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+}
 html[data-theme="light"] header .hk b { color: #0f172a !important; }
 
-html[data-theme="light"] header .hk:nth-child(1) { background: #f1f5f9 !important; border-color: #cbd5e1 !important; }
+html[data-theme="light"] header .hk:nth-child(1) { border-color: #93c5fd !important; }
 html[data-theme="light"] header .hk:nth-child(1) small { color: #475569 !important; }
+html[data-theme="light"] header .hk:nth-child(1)::before {
+  background-color: #eff6ff !important;
+  border-color: #93c5fd !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") !important;
+}
 
-html[data-theme="light"] header .hk:nth-child(2) { background: #fef2f2 !important; border-color: #fca5a5 !important; box-shadow: none !important; }
+html[data-theme="light"] header .hk:nth-child(2) { background: #fef2f2 !important; border-color: #fca5a5 !important; }
 html[data-theme="light"] header .hk:nth-child(2) small { color: #b91c1c !important; }
+html[data-theme="light"] header .hk:nth-child(2)::before {
+  background-color: #fee2e2 !important;
+  border-color: #f87171 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E") !important;
+}
 
-html[data-theme="light"] header .hk:nth-child(3) { background: #fffbeb !important; border-color: #fcd34d !important; box-shadow: none !important; }
+html[data-theme="light"] header .hk:nth-child(3) { background: #fffbeb !important; border-color: #fcd34d !important; }
 html[data-theme="light"] header .hk:nth-child(3) small { color: #b45309 !important; }
+html[data-theme="light"] header .hk:nth-child(3)::before {
+  background-color: #fef3c7 !important;
+  border-color: #fbbf24 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d97706' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") !important;
+}
 
-html[data-theme="light"] header .hk:nth-child(4) { background: #ecfdf5 !important; border-color: #6ee7b7 !important; box-shadow: none !important; }
+html[data-theme="light"] header .hk:nth-child(4) { background: #ecfdf5 !important; border-color: #6ee7b7 !important; }
 html[data-theme="light"] header .hk:nth-child(4) small { color: #047857 !important; }
+html[data-theme="light"] header .hk:nth-child(4)::before {
+  background-color: #d1fae5 !important;
+  border-color: #34d399 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z'/%3E%3C/svg%3E") !important;
+}
 
 html[data-theme="light"] header .loc-pill {
   background: #f1f5f9 !important;
@@ -946,25 +1009,32 @@ html[data-theme="light"] header .thm-btn {
 }
 
 /* =========================================================
-   RESPONSIVE: จอเล็ก / มือถือ
+   RESPONSIVE: จอเล็ก / แท็บเล็ต / มือถือ
    ========================================================= */
-@media (max-width: 1280px) {
-  header { padding: 8px 10px !important; gap: 8px !important; }
-  header .sdb { margin-right: -8px !important; }
-  header .brand b { font-size: 14px !important; }
-  header .hk { padding: 4px 8px !important; min-width: 62px !important; }
+@media (max-width: 1380px) {
+  header { padding: 8px 12px !important; gap: 8px !important; }
+  header .brand b { font-size: 14.5px !important; }
+  header .hdr-kpis { gap: 6px !important; }
+  header .hk { padding: 5px 8px 5px 6px !important; column-gap: 6px !important; grid-template-columns: 24px auto !important; }
+  header .hk::before { width: 24px !important; height: 24px !important; background-size: 12px 12px !important; }
+  header .hk b { font-size: 13px !important; }
   header .hk small { font-size: 8.8px !important; }
   header .loc-pill { padding: 0 10px !important; font-size: 11px !important; }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
   header {
-    height: auto !important;
+    border-radius: 22px !important;
     flex-wrap: wrap !important;
   }
   header .brand {
     flex: 1 1 auto !important;
-    max-width: calc(100% - 52px) !important;
+    max-width: calc(100% - 54px) !important;
+  }
+  header .hdr-actions {
+    order: 2 !important;
+    margin-left: auto !important;
+    padding-left: 0 !important;
   }
   header .hdr-kpis {
     order: 3 !important;
@@ -974,9 +1044,5 @@ html[data-theme="light"] header .thm-btn {
   }
   header .hk {
     flex: 1 1 auto !important;
-  }
-  header .hdr-actions {
-    order: 2 !important;
-    margin-left: auto !important;
   }
 }
