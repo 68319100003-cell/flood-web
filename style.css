@@ -385,3 +385,63 @@ html[data-theme="dark"] .bkk-dark-tiles {
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
 }
+/* =========================================================
+   LAYERED DARK-GRAY / DEEP-NAVY + SUBTLE NEON AMBIENT GLOW
+   ========================================================= */
+html[data-theme="dark"] body {
+  background-color: #0b0f17 !important; /* ฐานดำเทาเข้ม */
+  background-image:
+    radial-gradient(ellipse 65% 50% at 15% 15%, rgba(15, 38, 76, 0.72) 0%, transparent 65%),   /* เลเยอร์น้ำเงินเข้ม มุมซ้ายบน */
+    radial-gradient(ellipse 55% 45% at 88% 12%, rgba(16, 185, 129, 0.08) 0%, transparent 60%), /* แสงนีออนเขียวมินต์จาง ๆ มุมขวาบน */
+    radial-gradient(ellipse 60% 55% at 75% 88%, rgba(30, 58, 138, 0.32) 0%, transparent 65%),  /* เลเยอร์น้ำเงินเข้ม มุมขวาล่าง */
+    radial-gradient(ellipse 50% 40% at 25% 85%, rgba(56, 189, 248, 0.09) 0%, transparent 60%), /* แสงนีออนฟ้าจาง ๆ มุมซ้ายล่าง */
+    linear-gradient(145deg, #0d121c 0%, #101726 48%, #0a1120 100%) !important;                 /* ไล่เฉดดำเทา -> น้ำเงินเข้ม */
+  background-attachment: fixed !important;
+}
+
+/* Header โปร่งแสงนิด ๆ ให้เห็นเลเยอร์สีด้านหลังทะลุขึ้นมา */
+html[data-theme="dark"] header {
+  background: rgba(13, 20, 34, 0.72) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.32) !important;
+}
+
+/* กรอบใหญ่ (Panel) โปร่งแบบ Glassmorphism + เส้นขอบเรืองแสงบาง ๆ */
+html[data-theme="dark"] .card {
+  background: linear-gradient(180deg, rgba(21, 31, 50, 0.78) 0%, rgba(14, 21, 36, 0.82) 100%) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(96, 165, 250, 0.14) !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+/* การ์ดย่อยด้านในให้ลอยมีเลเยอร์อีกชั้น */
+html[data-theme="dark"] .it {
+  background: linear-gradient(180deg, rgba(30, 44, 70, 0.58) 0%, rgba(22, 33, 54, 0.65) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.12) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+html[data-theme="dark"] .it:hover {
+  background: linear-gradient(180deg, rgba(38, 56, 88, 0.72) 0%, rgba(28, 42, 68, 0.78) 100%) !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+/* เพิ่มออร่านีออนบาง ๆ ให้หลอดสถานะสีเขียว/ส้ม */
+html[data-theme="dark"] .b-g {
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.45) !important;
+}
+html[data-theme="dark"] .b-a {
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.4) !important;
+}
+
+/* แถบเมนูซ้ายให้กลืนกับเลเยอร์สี */
+html[data-theme="dark"] #side {
+  background: rgba(12, 18, 30, 0.9) !important;
+  backdrop-filter: blur(18px) !important;
+  border-right: 1px solid rgba(56, 189, 248, 0.15) !important;
+}
