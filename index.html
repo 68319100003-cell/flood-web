@@ -216,6 +216,11 @@ function applyTheme(t) {
 }
 function toggleTheme() { applyTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark'); }
 applyTheme(localStorage.getItem('bkk_theme') || 'dark');
+  /* แก้ให้ปุ่ม ☰ เปิด/ปิดแถบเมนูซ้ายได้ทั้งจอคอมและมือถือ */
+window.tsd = function() {
+  document.body.classList.toggle('sd');
+  document.body.classList.toggle('sdc');
+};
 
 /* เปลี่ยนแผนที่ Leaflet เป็น OpenStreetMap + Dark Filter (ไม่ติด API KEY) */
 (function switchDarkMap() {
