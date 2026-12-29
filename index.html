@@ -217,21 +217,23 @@ function applyTheme(t) {
 function toggleTheme() { applyTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark'); }
 applyTheme(localStorage.getItem('bkk_theme') || 'dark');
 
-/* เปลี่ยนแผนที่ Leaflet เป็น Dark Matter แบบในรูปต้นแบบเป๊ะ */
+/* เปลี่ยนแผนที่ Leaflet เป็น OpenStreetMap + Dark Filter (ไม่ติด API KEY) */
 (function switchDarkMap() {
   const tryApply = () => {
     if (typeof lmapObj !== 'undefined' && lmapObj && !lmapObj._bkkDarkApplied) {
       lmapObj._bkkDarkApplied = true;
       lmapObj.eachLayer(l => { if (l instanceof L.TileLayer) lmapObj.removeLayer(l); });
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd' }).addTo(lmapObj);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        className: 'bkk-dark-tiles'
+      }).addTo(lmapObj);
       setTimeout(() => lmapObj.invalidateSize(), 200);
     } else {
-      setTimeout(tryApply, 300);
+      setTimeout(tryApply, 250);
     }
   };
   tryApply();
 })();
-
 /* ซิงก์ตัวเลข Top Bar */
 (function() {
   const sync = () => [['nR','hkR'],['nW','hkW'],['nS','hkS']].forEach(([f,t]) => {
