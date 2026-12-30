@@ -1584,3 +1584,104 @@ html[data-theme="light"] .leaflet-popup-tip {
     text-overflow: ellipsis;
   }
 }
+/* =========================================================
+   FIX RISK LIST ROWS INSIDE #lvl (data-v="map")
+   วางต่อท้ายบรรทัดล่างสุดของไฟล์ style.css
+   ========================================================= */
+
+/* เว้นระยะด้านล่างของแถวปุ่มกรอง (.chips) */
+body[data-v="map"] #lvl > .chips {
+  margin-bottom: 4px !important;
+  flex-shrink: 0 !important;
+}
+
+/* แถวรายชื่อเขต (เลือกเฉพาะปุ่มรายการ ไม่กระทบ .chips button) */
+body[data-v="map"] #lvl > button,
+body[data-v="map"] #lvl > div:not(.chips) > button {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 12px 14px !important;
+  margin: 0 !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(148, 163, 184, 0.14) !important;
+  background: linear-gradient(180deg, rgba(30, 44, 70, 0.58) 0%, rgba(22, 33, 54, 0.65) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+  color: var(--ty-ink-body) !important;
+  font-family: var(--font-body) !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+body[data-v="map"] #lvl > button:hover,
+body[data-v="map"] #lvl > div:not(.chips) > button:hover {
+  background: linear-gradient(180deg, rgba(38, 56, 88, 0.74) 0%, rgba(28, 42, 68, 0.8) 100%) !important;
+  border-color: rgba(56, 189, 248, 0.38) !important;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ชื่อเขตด้านซ้าย ขยายเต็มพื้นที่ตรงกลางเพื่อดันป้ายสถานะกับลิงก์ไปฝั่งขวา */
+body[data-v="map"] #lvl > button b:first-of-type,
+body[data-v="map"] #lvl > div:not(.chips) > button b:first-of-type {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-head);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ty-ink-head);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* กันป้ายสถานะและข้อความด้านขวาถูกบีบ (ไม่ใส่ !important ที่สี เพื่อไม่ทับสีสถานะจาก app.js) */
+body[data-v="map"] #lvl > button span,
+body[data-v="map"] #lvl > button small,
+body[data-v="map"] #lvl > button em,
+body[data-v="map"] #lvl > button i,
+body[data-v="map"] #lvl > div:not(.chips) > button span,
+body[data-v="map"] #lvl > div:not(.chips) > button small,
+body[data-v="map"] #lvl > div:not(.chips) > button em,
+body[data-v="map"] #lvl > div:not(.chips) > button i {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ข้อความท้ายสุด ("ดูบนแผนที่ ›") */
+body[data-v="map"] #lvl > button > :last-child,
+body[data-v="map"] #lvl > div:not(.chips) > button > :last-child {
+  font-size: 12px;
+  font-weight: 500;
+  color: #7dd3fc;
+}
+
+/* --- โหมดสว่าง (Light Mode) --- */
+html[data-theme="light"] body[data-v="map"] #lvl > button,
+html[data-theme="light"] body[data-v="map"] #lvl > div:not(.chips) > button {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: none !important;
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] body[data-v="map"] #lvl > button:hover,
+html[data-theme="light"] body[data-v="map"] #lvl > div:not(.chips) > button:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+}
+
+html[data-theme="light"] body[data-v="map"] #lvl > button b:first-of-type,
+html[data-theme="light"] body[data-v="map"] #lvl > div:not(.chips) > button b:first-of-type {
+  color: #0f172a;
+}
+
+html[data-theme="light"] body[data-v="map"] #lvl > button > :last-child,
+html[data-theme="light"] body[data-v="map"] #lvl > div:not(.chips) > button > :last-child {
+  color: #0284c7;
+}
