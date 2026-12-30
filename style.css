@@ -1,1084 +1,89 @@
 /* =========================================================
-   BANGKOK FLOOD WATCH — CLEAN DARK COMMAND CENTER (BENTO)
+   BANGKOK FLOOD WATCH — OFFICIAL EMERGENCY COMMAND CENTER
+   Complete Drop-in style.css (Safe to replace entire file)
    ========================================================= */
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap');
-
-:root, html[data-theme="dark"] {
-  --font-head: 'Anuphan', 'IBM Plex Sans Thai', sans-serif;
-  --font-body: 'IBM Plex Sans Thai', sans-serif;
-  --layer-0: #090f1d;
-  --layer-1: #0e1628;
-  --layer-2: #141e33;
-  --layer-3: #1b2842;
-  --layer-4: #243554;
-  --ink-1: #f8fafc;
-  --ink-2: #cbd5e1;
-  --ink-3: #94a3b8;
-  --border-1: rgba(148, 163, 184, 0.16);
-  --border-2: rgba(56, 189, 248, 0.25);
-  --blue: #38bdf8;
-  --emerald: #10b981;
-  --bg: var(--layer-0);
-  --card: var(--layer-2);
-  --soft: var(--layer-3);
-  --ink: var(--ink-1);
-}
-html[data-theme="light"] {
-  --layer-0: #f1f5f9;
-  --layer-1: #ffffff;
-  --layer-2: #ffffff;
-  --layer-3: #f8fafc;
-  --layer-4: #e2e8f0;
-  --ink-1: #0f172a;
-  --ink-2: #334155;
-  --ink-3: #64748b;
-  --border-1: #cbd5e1;
-  --border-2: #94a3b8;
-  --blue: #0284c7;
-  --emerald: #059669;
-  --bg: var(--layer-0);
-  --card: var(--layer-2);
-  --soft: var(--layer-3);
-  --ink: var(--ink-1);
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-body {
-  margin: 0; background: var(--layer-0); color: var(--ink-1);
-  font-family: var(--font-body); font-size: 14px; line-height: 1.45;
-  letter-spacing: 0.01em; -webkit-font-smoothing: antialiased;
-}
-svg.ic { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-
-/* TOP HEADER */
-header {
-  height: 58px; position: sticky; top: 0; z-index: 600;
-  background: rgba(14, 22, 40, 0.94); backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-1);
-  display: flex; align-items: center; gap: 12px; padding: 0 18px;
-}
-html[data-theme="light"] header { background: rgba(255,255,255,0.96); }
-.sdb { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-2); background: var(--layer-3); color: var(--ink-1); display: grid; place-items: center; cursor: pointer; }
-.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; min-width: 0; }
-.logo { width: 34px; height: 34px; border-radius: 10px; background: #0b1120; border: 1px solid rgba(56,189,248,.35); display: grid; place-items: center; flex-shrink: 0; }
-.brand b { display: block; font-family: var(--font-head); font-size: 15.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html[data-theme="light"] .brand b { color: #0f172a; }
-.brand small { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #f87171; font-weight: 600; letter-spacing: 0.03em; }
-.pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
-.hdr-kpis { display: flex; align-items: center; gap: 18px; padding-right: 12px; }
-.hk small { display: block; font-size: 10.5px; color: var(--ink-3); }
-.hk b { font-family: var(--font-head); font-size: 14px; }
-.r { color: #f87171; } .a { color: #fbbf24; } .g { color: #34d399; }
-.hdr-actions { display: flex; align-items: center; gap: 8px; }
-.loc-pill { background: var(--layer-3); border: 1px solid var(--border-2); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
-.thm-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-2); background: var(--layer-3); color: var(--ink-1); display: grid; place-items: center; cursor: pointer; }
-
-/* SLIDE-OUT DRAWER (ปิดซ่อนเป็นค่าเริ่มต้น กดปุ่ม ☰ ถึงจะยื่นออก) */
-#side {
-  position: fixed; top: 0; left: 0; bottom: 0; width: 270px; z-index: 1000;
-  background: var(--layer-1); border-right: 1px solid var(--border-2);
-  padding: 14px; display: flex; flex-direction: column; gap: 6px;
-  transform: translateX(-100%); transition: transform .25s cubic-bezier(.22,1,.36,1);
-  overflow-y: auto;
-}
-body.sd #side { transform: translateX(0); box-shadow: 12px 0 40px rgba(0, 0, 0, 0.55); }
-#sdbk { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 999; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
-body.sd #sdbk { opacity: 1; pointer-events: auto; }
-.sdh { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-head); font-weight: 700; padding-bottom: 10px; border-bottom: 1px solid var(--border-1); }
-.sdh small { display: block; font-weight: 400; font-size: 11.5px; color: var(--ink-3); }
-.sd-tog { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border-2); background: var(--layer-3); color: var(--ink-1); cursor: pointer; }
-.sd-lbl, #snav .lbl { font-size: 10.5px; font-weight: 700; color: var(--blue); margin: 10px 6px 3px; text-transform: uppercase; }
-#nav button, #snav button {
-  width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 9px;
-  padding: 8px 10px; color: var(--ink-2); font: 600 13px/1.25 var(--font-body); cursor: pointer;
-  display: grid; grid-template-columns: 18px 1fr; column-gap: 9px; align-items: center;
-}
-#nav button svg.ic { grid-row: 1 / 3; }
-#nav button small, #snav button small { grid-column: 2; display: block; font-weight: 400; font-size: 11px; color: var(--ink-3); }
-#snav button { display: block; }
-#nav button:hover, #snav button:hover { background: var(--layer-3); color: var(--ink-1); }
-#nav button.on { background: rgba(16,185,129,.18); border-color: rgba(16,185,129,.45); color: var(--ink-1); }
-.sos-mini-btn { margin-top: auto; background: #dc2626; color: #fff; border: 0; border-radius: 10px; padding: 11px; font: 700 13.5px var(--font-head); cursor: pointer; }
-
-/* MAIN BENTO GRID */
-main { padding: 14px; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 14px; }
-body[data-v="all"] main { height: calc(100vh - 58px); overflow: hidden; }
-.col { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; }
-.card {
-  background: linear-gradient(180deg, rgba(22, 32, 54, 0.96) 0%, rgba(16, 24, 41, 0.96) 100%);
-  border: 1px solid var(--border-1); border-radius: 16px; padding: 14px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-html[data-theme="light"] .card { background: #fff; box-shadow: 0 6px 20px rgba(15,23,42,.06); }
-
-/* LEFT: DARK OPENSTREETMAP + WATER CHART */
-.map-panel { padding: 0; overflow: hidden; flex: 1; display: flex; }
-.map { position: relative; width: 100%; height: 100%; min-height: 460px; background: #0b1120; }
-#lmap { width: 100%; height: 100%; z-index: 1; }
-.leaflet-container { background: #0b1120 !important; font-family: var(--font-body) !important; }
-html[data-theme="dark"] .bkk-dark-tiles { filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(94%) saturate(75%); }
-
-.zc { position: absolute; z-index: 500; display: flex; flex-direction: column; gap: 5px; }
-.zc button { width: 32px; height: 32px; border-radius: 8px; background: rgba(15,23,42,.88); border: 1px solid var(--border-2); color: #fff; font-weight: 700; cursor: pointer; }
-.alist { position: absolute; top: 14px; left: 14px; z-index: 500; width: 195px; max-height: 200px; overflow: auto; background: rgba(15,23,42,.86); border: 1px solid var(--border-2); border-radius: 9px; padding: 6px 9px; font-size: 11.5px; color: #fff; }
-.alist summary { cursor: pointer; font-weight: 700; }
-.alist button { width: 100%; display: flex; align-items: center; gap: 6px; background: transparent; border: 0; border-top: 1px solid var(--border-1); padding: 5px 2px; color: #e2e8f0; cursor: pointer; text-align: left; }
-.alist button i { width: 7px; height: 7px; border-radius: 50%; }
-.alist button span { flex: 1; }
-.leg { position: absolute; left: 14px; bottom: 138px; z-index: 500; background: rgba(15,23,42,.82); border: 1px solid var(--border-1); border-radius: 8px; padding: 5px 9px; font-size: 10.5px; display: flex; gap: 10px; color: #e2e8f0; }
-.leg div { display: flex; align-items: center; gap: 5px; cursor: pointer; }
-.leg span { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-
-.chart-overlay { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 500; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(10px); border: 1px solid var(--border-2); border-radius: 11px; padding: 8px 12px; }
-.ch-hd { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; margin-bottom: 4px; color: #f8fafc; }
-.ch-leg { display: flex; gap: 10px; font-size: 10.5px; color: #cbd5e1; }
-.ch-leg i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 4px; }
-.ch-wrap { height: 82px; position: relative; }
-
-.mk { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--c) 30%, transparent); }
-.mk i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 10px var(--c); }
-.pm { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #fff; border: 2px solid #fff; font-size: 12px; }
-
-/* RIGHT: SHELTERS + 2x2 SUPPLIES */
-.bento-panel { display: flex; flex-direction: column; min-height: 0; padding: 12px 14px; }
-.sh-panel { flex: 1.45; }
-.su-panel { flex: 1; }
-.bento-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-.bento-title { display: flex; align-items: center; gap: 7px; font-family: var(--font-head); font-size: 13.5px; font-weight: 700; letter-spacing: .02em; color: #f8fafc; }
-html[data-theme="light"] .bento-title { color: #0f172a; }
-.bento-tabs .chips { margin: 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.chips button { background: var(--layer-3); border: 1px solid var(--border-1); border-radius: 6px; padding: 3px 9px; color: var(--ink-2); font: 600 11px var(--font-body); cursor: pointer; }
-.chips button.on { background: var(--layer-4); border-color: var(--emerald); color: #34d399; }
-
-body[data-v="all"] .ctl-full { display: none; }
-.bento-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
-.bento-scroll::-webkit-scrollbar { width: 5px; }
-.bento-scroll::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 999px; }
-.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-
-.it { background: rgba(27, 40, 66, 0.65); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 12px; padding: 11px 13px; margin-bottom: 7px; transition: border-color .18s ease, background .18s ease; }
-.it:hover { background: rgba(36, 53, 84, 0.85); border-color: rgba(56, 189, 248, 0.35); }
-html[data-theme="light"] .it { background: #f8fafc; }
-.grid-2 .it { margin-bottom: 0; }
-.it .top { display: flex; align-items: center; gap: 9px; }
-.th { width: 32px; height: 32px; border-radius: 8px; background: var(--layer-1); border: 1px solid var(--border-1); display: grid; place-items: center; flex-shrink: 0; }
-.t { flex: 1; min-width: 0; }
-.t b { display: block; font-family: var(--font-head); font-size: 13.5px; font-weight: 600; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.t small { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pill { border-radius: 999px; padding: 2px 8px; font-weight: 700; font-size: 10px; color: #fff; white-space: nowrap; border: 0; }
-.p-ok { background: rgba(16,185,129,.22); color: #34d399; border: 1px solid rgba(16,185,129,.45); }
-.p-lim { background: rgba(245,158,11,.22); color: #fbbf24; border: 1px solid rgba(245,158,11,.45); }
-.p-full { background: rgba(239,68,68,.22); color: #f87171; border: 1px solid rgba(239,68,68,.45); }
-.more { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--border-1); }
-.fac { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
-.fac span { background: rgba(11,17,32,.65); border: 1px solid rgba(148,163,184,.18); color: #cbd5e1; border-radius: 6px; padding: 2px 8px; font-size: 11px; }
-.bar { height: 6px; background: #0b1120; border-radius: 999px; overflow: hidden; margin: 6px 0; }
-.bar i { display: block; height: 100%; border-radius: 999px; }
-.b-g { background: #10b981; } .b-a { background: #f59e0b; } .b-r { background: #ef4444; }
-.bm { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-3); }
-.act { display: flex; gap: 6px; margin-top: 6px; }
-.mini { background: rgba(14,22,40,.85); border: 1px solid rgba(148,163,184,.25); color: #e2e8f0; border-radius: 7px; padding: 4px 10px; font: 600 11.5px var(--font-body); text-decoration: none; cursor: pointer; transition: all .15s ease; }
-.mini:hover { background: #0284c7; border-color: #38bdf8; color: #fff; }
-.mini.d { color: #f87171; border-color: rgba(239,68,68,.4); }
-
-/* ROUTING & SUBPAGES */
-.pn, .ip { display: none; }
-body[data-v="all"] .pn.m.map-panel, body[data-v="all"] .pn.sh, body[data-v="all"] .pn.su { display: flex; }
-body[data-v="all"] .sosbtn.pn { display: none !important; }
-body[data-v="map"] .pn.m { display: block; }
-body[data-v="supply"] .pn.su { display: flex; }
-body[data-v="shelter"] .pn.sh { display: flex; }
-body[data-v="sos"] .pn.so { display: block; }
-body[data-v="sos"] .sosbtn.pn { display: flex; }
-body[data-v="news"] .pn.nw { display: block; }
-body[data-v="admin"][data-a="1"] .pn.ad { display: block; }
-body[data-v^="i-"] main { display: none; }
-body[data-v="i-guide"] #i-guide, body[data-v="i-kit"] #i-kit, body[data-v="i-contact"] #i-contact, body[data-v="i-faq"] #i-faq, body[data-v="i-about"] #i-about { display: block; max-width: 900px; margin: 18px auto; }
-body:not([data-v="all"]):not([data-v="map"]):not([data-v="admin"]) main { grid-template-columns: 1fr; max-width: 1120px; margin: 0 auto; }
-
-/* FORMS, LOGIN, DIALOG, TOAST */
-.srch, input, select, textarea { width: 100%; background: var(--layer-0); border: 1px solid var(--border-2); border-radius: 8px; padding: 8px 11px; color: var(--ink-1); font: 400 13px var(--font-body); margin-bottom: 8px; }
-.sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin-bottom: 8px; }
-.sum > div { background: var(--layer-3); border-radius: 8px; padding: 7px 10px; }
-.sum > div b { display: block; font-size: 16px; }
-.sosbtn { width: 100%; background: #dc2626; border: 0; border-radius: 12px; padding: 14px 18px; color: #fff; font: 700 15px var(--font-head); display: flex; align-items: center; gap: 12px; cursor: pointer; }
-#login { display: none; max-width: 400px; margin: 40px auto; }
-body[data-v="admin"][data-a="0"] #login { display: block; }
-body[data-v="admin"][data-a="0"] main { display: none; }
-#lgcard { background: var(--layer-2); border: 1px solid var(--border-2); border-radius: 16px; padding: 24px; text-align: center; }
-#lgcard .go, .add { width: 100%; background: #2563eb; border: 0; border-radius: 8px; padding: 10px; color: #fff; font-weight: 700; cursor: pointer; }
-.adbar { background: var(--layer-2); border: 1px solid var(--border-2); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 10px; }
-.adbar div { flex: 1; }
-.adbar button { background: rgba(239,68,68,.2); color: #f87171; border: 0; border-radius: 7px; padding: 6px 12px; cursor: pointer; }
-.f, .sf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.sf .w2, .btns { grid-column: 1 / -1; }
-.btns { display: flex; gap: 8px; justify-content: flex-end; }
-dialog { background: var(--layer-2); color: var(--ink-1); border: 1px solid var(--border-2); border-radius: 14px; padding: 20px; max-width: 460px; width: calc(100% - 28px); }
-dialog::backdrop { background: rgba(0,0,0,.7); }
-#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--layer-3); border: 1px solid var(--blue); color: var(--ink-1); padding: 8px 18px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 2000; }
-#toast.on { opacity: 1; }
-
-@media (max-width: 1024px) {
-  body[data-v="all"] main { height: auto; overflow: visible; grid-template-columns: 1fr; }
-  .map { min-height: 360px; }
-  .hdr-kpis, .loc-pill { display: none; }
-  .grid-2 { grid-template-columns: 1fr; }
-}
-/* =========================================================
-   SOFT SLATE-BLUE THEME OVERRIDE (MATCH REFERENCE 1:1)
-   ========================================================= */
-:root, html[data-theme="dark"] {
-  --layer-0: #131b26; /* พื้นหลังหลัก นุ่มตา ไม่ดำทึบ */
-  --layer-1: #182230; /* แถบบน & แถบเมนูซ้าย */
-  --layer-2: #1e293b; /* กรอบใหญ่ (แผนที่ / ศูนย์พักพิง / เสบียง) */
-  --layer-3: #273449; /* การ์ดย่อยด้านใน */
-  --layer-4: #31415a; /* สถานะ Hover */
-
-  --ink-1: #f1f5f9;   /* ขาวนวล ละมุนตา */
-  --ink-2: #cbd5e1;   /* เทาอ่อนอ่านง่าย */
-  --ink-3: #94a3b8;   /* เทาหม่นสำหรับรายละเอียดรอง */
-
-  --border-1: rgba(255, 255, 255, 0.07);
-  --border-2: rgba(255, 255, 255, 0.13);
-  --emerald: #34d399;
-  --blue: #60a5fa;
-}
-
-body {
-  background: var(--layer-0) !important;
-  color: var(--ink-1) !important;
-  font-family: 'IBM Plex Sans Thai', 'Anuphan', sans-serif !important;
-  font-weight: 400;
-  letter-spacing: 0.012em;
-}
-
-/* Header นุ่มและกลมกลืน */
-header {
-  background: rgba(24, 34, 48, 0.92) !important;
-  border-bottom: 1px solid var(--border-1) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18) !important;
-}
-.brand b {
-  font-family: 'Anuphan', 'IBM Plex Sans Thai', sans-serif !important;
-  font-weight: 600 !important;
-  color: var(--ink-1) !important;
-  letter-spacing: 0.02em;
-}
-
-/* กรอบใหญ่ (Panel) ขอบบาง ละมุน ไม่มีเงาแข็ง */
-.card {
-  background: linear-gradient(180deg, rgba(32, 43, 60, 0.95) 0%, rgba(27, 37, 52, 0.95) 100%) !important;
-  border: 1px solid var(--border-1) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
-}
-
-/* หัวข้อ Panel */
-.bento-title {
-  font-family: 'Anuphan', 'IBM Plex Sans Thai', sans-serif !important;
-  font-weight: 600 !important;
-  font-size: 13px !important;
-  letter-spacing: 0.03em;
-  color: #e2e8f0 !important;
-}
-
-/* ปุ่มแท็บกรอง All / มีที่ว่าง / เต็มแล้ว */
-.chips button {
-  background: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid var(--border-1) !important;
-  color: var(--ink-2) !important;
-  font-weight: 500 !important;
-  border-radius: 8px !important;
-  padding: 4px 10px !important;
-  transition: all 0.2s ease;
-}
-.chips button.on {
-  background: rgba(52, 211, 153, 0.14) !important;
-  border-color: rgba(52, 211, 153, 0.35) !important;
-  color: #6ee7b7 !important;
-}
-
-/* การ์ดย่อย (ศูนย์พักพิง & ร้านเสบียง) โทนละมุน */
-.it {
-  background: rgba(39, 52, 73, 0.62) !important;
-  border: 1px solid rgba(255, 255, 255, 0.07) !important;
-  border-radius: 12px !important;
-  padding: 12px 14px !important;
-  box-shadow: none !important;
-  transition: all 0.2s ease !important;
-}
-.it:hover {
-  background: rgba(49, 65, 90, 0.78) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
-}
-
-/* ฟอนต์ในตัวการ์ด ละมุน อ่านง่าย */
-.t b {
-  font-family: 'Anuphan', 'IBM Plex Sans Thai', sans-serif !important;
-  font-weight: 500 !important;
-  font-size: 13.5px !important;
-  color: #f1f5f9 !important;
-}
-.t small {
-  color: #94a3b8 !important;
-  font-size: 11.5px !important;
-  font-weight: 400 !important;
-}
-
-/* ป้ายสถานะ (Pill) สีพาสเทลนุ่ม */
-.p-ok {
-  background: rgba(16, 185, 129, 0.16) !important;
-  border: 1px solid rgba(52, 211, 153, 0.32) !important;
-  color: #6ee7b7 !important;
-  font-weight: 500 !important;
-}
-.p-lim {
-  background: rgba(245, 158, 11, 0.16) !important;
-  border: 1px solid rgba(251, 191, 36, 0.32) !important;
-  color: #fcd34d !important;
-  font-weight: 500 !important;
-}
-.p-full {
-  background: rgba(239, 68, 68, 0.16) !important;
-  border: 1px solid rgba(248, 113, 113, 0.32) !important;
-  color: #fca5a5 !important;
-  font-weight: 500 !important;
-}
-
-/* แท็กสิ่งอำนวยความสะดวก */
-.fac span {
-  background: rgba(19, 27, 38, 0.45) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  color: #cbd5e1 !important;
-  font-weight: 400 !important;
-  border-radius: 6px !important;
-}
-
-/* ปุ่ม นำทาง / คัดลอกที่อยู่ */
-.mini {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.11) !important;
-  color: #e2e8f0 !important;
-  font-weight: 500 !important;
-  border-radius: 8px !important;
-  padding: 5px 11px !important;
-}
-.mini:hover {
-  background: rgba(96, 165, 250, 0.22) !important;
-  border-color: rgba(96, 165, 250, 0.45) !important;
-  color: #ffffff !important;
-}
-
-/* หลอดความจุ/สต็อก */
-.bar {
-  background: rgba(15, 23, 42, 0.55) !important;
-  height: 5px !important;
-}
-.b-g { background: #34d399 !important; }
-.b-a { background: #fbbf24 !important; }
-
-/* แผนที่ Dark Filter โทนเทาอมฟ้า ละมุนกลืนกับเว็บ */
-html[data-theme="dark"] .bkk-dark-tiles {
-  filter: invert(95%) hue-rotate(180deg) brightness(86%) contrast(88%) saturate(35%) !important;
-}
-.chart-overlay {
-  background: rgba(24, 34, 48, 0.86) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
-}
-/* =========================================================
-   LAYERED DARK-GRAY / DEEP-NAVY + SUBTLE NEON AMBIENT GLOW
-   ========================================================= */
-html[data-theme="dark"] body {
-  background-color: #0b0f17 !important; /* ฐานดำเทาเข้ม */
-  background-image:
-    radial-gradient(ellipse 65% 50% at 15% 15%, rgba(15, 38, 76, 0.72) 0%, transparent 65%),   /* เลเยอร์น้ำเงินเข้ม มุมซ้ายบน */
-    radial-gradient(ellipse 55% 45% at 88% 12%, rgba(16, 185, 129, 0.08) 0%, transparent 60%), /* แสงนีออนเขียวมินต์จาง ๆ มุมขวาบน */
-    radial-gradient(ellipse 60% 55% at 75% 88%, rgba(30, 58, 138, 0.32) 0%, transparent 65%),  /* เลเยอร์น้ำเงินเข้ม มุมขวาล่าง */
-    radial-gradient(ellipse 50% 40% at 25% 85%, rgba(56, 189, 248, 0.09) 0%, transparent 60%), /* แสงนีออนฟ้าจาง ๆ มุมซ้ายล่าง */
-    linear-gradient(145deg, #0d121c 0%, #101726 48%, #0a1120 100%) !important;                 /* ไล่เฉดดำเทา -> น้ำเงินเข้ม */
-  background-attachment: fixed !important;
-}
-
-/* Header โปร่งแสงนิด ๆ ให้เห็นเลเยอร์สีด้านหลังทะลุขึ้นมา */
-html[data-theme="dark"] header {
-  background: rgba(13, 20, 34, 0.72) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.14) !important;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.32) !important;
-}
-
-/* กรอบใหญ่ (Panel) โปร่งแบบ Glassmorphism + เส้นขอบเรืองแสงบาง ๆ */
-html[data-theme="dark"] .card {
-  background: linear-gradient(180deg, rgba(21, 31, 50, 0.78) 0%, rgba(14, 21, 36, 0.82) 100%) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(96, 165, 250, 0.14) !important;
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-}
-
-/* การ์ดย่อยด้านในให้ลอยมีเลเยอร์อีกชั้น */
-html[data-theme="dark"] .it {
-  background: linear-gradient(180deg, rgba(30, 44, 70, 0.58) 0%, rgba(22, 33, 54, 0.65) 100%) !important;
-  border: 1px solid rgba(148, 163, 184, 0.12) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
-}
-html[data-theme="dark"] .it:hover {
-  background: linear-gradient(180deg, rgba(38, 56, 88, 0.72) 0%, rgba(28, 42, 68, 0.78) 100%) !important;
-  border-color: rgba(56, 189, 248, 0.35) !important;
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-}
-
-/* เพิ่มออร่านีออนบาง ๆ ให้หลอดสถานะสีเขียว/ส้ม */
-html[data-theme="dark"] .b-g {
-  box-shadow: 0 0 10px rgba(52, 211, 153, 0.45) !important;
-}
-html[data-theme="dark"] .b-a {
-  box-shadow: 0 0 10px rgba(251, 191, 36, 0.4) !important;
-}
-
-/* แถบเมนูซ้ายให้กลืนกับเลเยอร์สี */
-html[data-theme="dark"] #side {
-  background: rgba(12, 18, 30, 0.9) !important;
-  backdrop-filter: blur(18px) !important;
-  border-right: 1px solid rgba(56, 189, 248, 0.15) !important;
-}
-/* =========================================================
-   FIX 1: แถบเมนูซ้ายเปิด/ปิดได้ทุกขนาดจอ
-   ========================================================= */
-#side {
-  transform: translateX(-100%) !important;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-body.sd #side {
-  transform: translateX(0) !important;
-}
-#sdbk {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  transition: opacity 0.2s ease !important;
-}
-body.sd #sdbk {
-  opacity: 1 !important;
-  pointer-events: auto !important;
-}
-
-/* =========================================================
-   FIX 2: ธีมสว่าง (Light Mode) ให้ตัวหนังสือและการ์ดคมชัด 100%
-   ========================================================= */
-html[data-theme="light"] body {
-  background: #f1f5f9 !important;
-  background-image: none !important;
-  color: #0f172a !important;
-}
-html[data-theme="light"] header {
-  background: rgba(255, 255, 255, 0.96) !important;
-  border-bottom: 1px solid #cbd5e1 !important;
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06) !important;
-}
-html[data-theme="light"] .brand b,
-html[data-theme="light"] .hk b,
-html[data-theme="light"] .bento-title,
-html[data-theme="light"] .t b,
-html[data-theme="light"] .ch-hd,
-html[data-theme="light"] .sdh {
-  color: #0f172a !important;
-}
-html[data-theme="light"] .brand small {
-  color: #dc2626 !important;
-}
-html[data-theme="light"] .hk small,
-html[data-theme="light"] .t small,
-html[data-theme="light"] .bm,
-html[data-theme="light"] .sdh small {
-  color: #475569 !important;
-}
-html[data-theme="light"] .card {
-  background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
-}
-html[data-theme="light"] .it {
-  background: #f8fafc !important;
-  border: 1px solid #e2e8f0 !important;
-}
-html[data-theme="light"] .it:hover {
-  background: #f1f5f9 !important;
-  border-color: #94a3b8 !important;
-}
-html[data-theme="light"] .chips button {
-  background: #f1f5f9 !important;
-  border: 1px solid #cbd5e1 !important;
-  color: #334155 !important;
-}
-html[data-theme="light"] .chips button.on {
-  background: #d1fae5 !important;
-  border-color: #10b981 !important;
-  color: #047857 !important;
-}
-html[data-theme="light"] .fac span {
-  background: #e2e8f0 !important;
-  border: 1px solid #cbd5e1 !important;
-  color: #1e293b !important;
-}
-html[data-theme="light"] .mini {
-  background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  color: #0f172a !important;
-}
-html[data-theme="light"] .mini:hover {
-  background: #0284c7 !important;
-  border-color: #0284c7 !important;
-  color: #ffffff !important;
-}
-html[data-theme="light"] .bar {
-  background: #e2e8f0 !important;
-}
-html[data-theme="light"] .loc-pill,
-html[data-theme="light"] .sdb,
-html[data-theme="light"] .thm-btn {
-  background: #f8fafc !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
-}
-html[data-theme="light"] #side {
-  background: #ffffff !important;
-  border-right: 1px solid #cbd5e1 !important;
-}
-html[data-theme="light"] #nav button,
-html[data-theme="light"] #snav button {
-  color: #334155 !important;
-}
-html[data-theme="light"] #nav button:hover,
-html[data-theme="light"] #snav button:hover {
-  background: #f1f5f9 !important;
-  color: #0f172a !important;
-}
-html[data-theme="light"] .chart-overlay {
-  background: rgba(255, 255, 255, 0.92) !important;
-  border: 1px solid #cbd5e1 !important;
-}
-html[data-theme="light"] .ch-leg {
-  color: #334155 !important;
-}
-/* =========================================================
-   HEADER: OPTION 3 - MODERN HYBRID DOCK (CSS ONLY)
-   วางแทนที่ชุด Header เดิมท้ายไฟล์ style.css เท่านั้น
-   ========================================================= */
-
-header {
-  width: calc(100% - 20px) !important;
-  max-width: none !important;
-  min-height: 64px !important;
-  height: auto !important;
-  margin: 8px 10px 6px !important;
-  padding: 8px 16px 8px 12px !important;
-  gap: 12px !important;
-  display: flex !important;
-  align-items: center !important;
-  position: sticky !important;
-  top: 8px !important;
-  z-index: 600 !important;
-  box-sizing: border-box !important;
-  overflow: visible !important;
-  border-radius: 999px !important;
-  border: 1.5px solid transparent !important;
-  background:
-    linear-gradient(180deg, rgba(14, 24, 42, 0.86) 0%, rgba(10, 17, 32, 0.92) 100%) padding-box,
-    linear-gradient(90deg, #2dd4bf 0%, #38bdf8 20%, rgba(96, 165, 250, 0.38) 50%, #3b82f6 80%, #6366f1 100%) border-box !important;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
-  box-shadow:
-    -8px 0 24px rgba(45, 212, 191, 0.22),
-    8px 0 24px rgba(99, 102, 241, 0.24),
-    0 10px 28px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-}
-
-/* ปรับความสูงพื้นที่หลักบนจอใหญ่ให้พอดีกับ Dock */
-@media (min-width: 1081px) {
-  body[data-v="all"] main {
-    height: calc(100vh - 80px) !important;
-  }
-}
-
-/* --- ฝั่งซ้าย: ปุ่มเมนู + โลโก้ + ชื่อระบบ (รวมบนผืน Dock เดียว) --- */
-header .sdb {
-  width: 38px !important;
-  height: 38px !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  display: grid !important;
-  place-items: center !important;
-  border-radius: 12px !important;
-  background: rgba(40, 56, 84, 0.56) !important;
-  border: 1px solid rgba(148, 163, 184, 0.24) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-  cursor: pointer !important;
-  flex-shrink: 0 !important;
-  box-sizing: border-box !important;
-  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
-}
-
-header .sdb:hover {
-  background: rgba(56, 189, 248, 0.18) !important;
-  border-color: rgba(56, 189, 248, 0.52) !important;
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.24) !important;
-}
-
-header .sdb svg.ic {
-  width: 18px !important;
-  height: 18px !important;
-  padding: 0 !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  stroke: #cbd5e1 !important;
-  transition: stroke 0.2s ease !important;
-}
-
-header .sdb:hover svg.ic {
-  stroke: #f8fafc !important;
-}
-
-header .brand {
-  height: auto !important;
-  min-height: 44px !important;
-  margin: 0 auto 0 0 !important; /* ดันกลุ่ม KPI 4 อันและปุ่มมุมขวาไปชิดขวาสุด */
-  padding: 0 12px 0 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  min-width: 0 !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  box-sizing: border-box !important;
-}
-
-/* โลโก้หยดน้ำทรงวงแหวนคู่เรืองแสง */
-header .brand .logo {
-  width: 42px !important;
-  height: 42px !important;
-  border-radius: 50% !important;
-  background: radial-gradient(circle at 35% 30%, rgba(34, 211, 238, 0.34) 0%, rgba(14, 116, 144, 0.22) 55%, rgba(15, 23, 42, 0.85) 100%) !important;
-  border: 1.5px solid rgba(56, 189, 248, 0.8) !important;
-  box-shadow:
-    0 0 0 3px rgba(34, 211, 238, 0.14),
-    0 0 16px rgba(34, 211, 238, 0.45),
-    inset 0 0 12px rgba(56, 189, 248, 0.3) !important;
-  display: grid !important;
-  place-items: center !important;
-  flex-shrink: 0 !important;
-}
-
-header .brand .logo svg {
-  width: 21px !important;
-  height: 21px !important;
-  stroke: #7dd3fc !important;
-  fill: rgba(56, 189, 248, 0.32) !important;
-  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.65)) !important;
-}
-
-header .brand > div {
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  min-width: 0 !important;
-}
-
-header .brand b {
-  font-size: 16px !important;
-  font-weight: 700 !important;
-  color: #f8fafc !important;
-  line-height: 1.2 !important;
-  letter-spacing: 0.01em !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-}
-
-header .brand small {
-  font-size: 11px !important;
-  font-weight: 400 !important;
-  color: #9fb3c8 !important;
-  line-height: 1.3 !important;
-  margin-top: 2px !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-}
-
-/* --- ฝั่งขวา (ติดก่อนปุ่มพื้นที่): การ์ดสถานะ 4 ช่องพร้อมไอคอน --- */
-header .hdr-kpis {
-  height: auto !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  gap: 8px !important;
-  display: flex !important;
-  align-items: center !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  flex-shrink: 0 !important;
-}
-
-header .hk {
-  display: grid !important;
-  grid-template-columns: 28px auto !important;
-  grid-template-rows: auto auto !important;
-  grid-template-areas:
-    "ico val"
-    "ico lbl" !important;
-  column-gap: 8px !important;
-  row-gap: 1px !important;
-  align-items: center !important;
-  padding: 6px 11px 6px 8px !important;
-  min-width: 0 !important;
-  border-radius: 12px !important;
-  box-sizing: border-box !important;
-  flex-shrink: 0 !important;
-  background: linear-gradient(180deg, rgba(28, 41, 64, 0.72) 0%, rgba(16, 25, 42, 0.78) 100%) !important;
-  border: 1px solid rgba(148, 163, 184, 0.22) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 3px 10px rgba(0, 0, 0, 0.2) !important;
-}
-
-/* วงกลมไอคอนด้านซ้ายของแต่ละการ์ด KPI */
-header .hk::before {
-  grid-area: ico !important;
-  content: "" !important;
-  width: 28px !important;
-  height: 28px !important;
-  border-radius: 50% !important;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: 14px 14px !important;
-  box-sizing: border-box !important;
-  display: block !important;
-}
-
-header .hk b {
-  grid-area: val !important;
-  align-self: end !important;
-  font-size: 14.5px !important;
-  font-weight: 700 !important;
-  line-height: 1.1 !important;
-  color: #f8fafc !important;
-  font-variant-numeric: tabular-nums !important;
-  white-space: nowrap !important;
-  margin: 0 !important;
-}
-
-header .hk small {
-  grid-area: lbl !important;
-  align-self: start !important;
-  display: block !important;
-  font-size: 9.5px !important;
-  font-weight: 500 !important;
-  line-height: 1.15 !important;
-  color: #9fb3c8 !important;
-  white-space: nowrap !important;
-  margin: 0 !important;
-}
-
-/* ปิดจุดสีเล็ก ๆ จากดีไซน์ก่อนหน้า */
-header .hk small::before {
-  content: none !important;
-  display: none !important;
-}
-
-/* 1. Last updated (นาฬิกา) */
-header .hk:nth-child(1) {
-  border-color: rgba(96, 165, 250, 0.34) !important;
-}
-header .hk:nth-child(1)::before {
-  background-color: rgba(59, 130, 246, 0.16) !important;
-  border: 1px solid rgba(96, 165, 250, 0.36) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360a5fa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") !important;
-}
-
-/* 2. เสี่ยงภัย / High Risk (สามเหลี่ยมเตือน) */
-header .hk:nth-child(2) {
-  border-color: rgba(248, 113, 113, 0.38) !important;
-  background: linear-gradient(180deg, rgba(69, 26, 35, 0.56) 0%, rgba(28, 22, 34, 0.72) 100%) !important;
-}
-header .hk:nth-child(2) small { color: #fca5a5 !important; }
-header .hk:nth-child(2)::before {
-  background-color: rgba(239, 68, 68, 0.16) !important;
-  border: 1px solid rgba(248, 113, 113, 0.4) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f87171' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E") !important;
-}
-
-/* 3. เฝ้าระวัง / Watch (รูปตา) */
-header .hk:nth-child(3) {
-  border-color: rgba(251, 191, 36, 0.42) !important;
-  background: linear-gradient(180deg, rgba(72, 48, 18, 0.54) 0%, rgba(30, 26, 26, 0.72) 100%) !important;
-}
-header .hk:nth-child(3) small { color: #fcd34d !important; }
-header .hk:nth-child(3)::before {
-  background-color: rgba(245, 158, 11, 0.18) !important;
-  border: 1px solid rgba(251, 191, 36, 0.42) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbbf24' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") !important;
-}
-
-/* 4. ปลอดภัย / Safe (โล่) */
-header .hk:nth-child(4) {
-  border-color: rgba(52, 211, 153, 0.38) !important;
-  background: linear-gradient(180deg, rgba(16, 62, 50, 0.52) 0%, rgba(16, 30, 36, 0.72) 100%) !important;
-}
-header .hk:nth-child(4) small { color: #6ee7b7 !important; }
-header .hk:nth-child(4)::before {
-  background-color: rgba(16, 185, 129, 0.18) !important;
-  border: 1px solid rgba(52, 211, 153, 0.4) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z'/%3E%3C/svg%3E") !important;
-}
-
-/* --- ขวาสุด: พิกัดพื้นที่ + ปุ่มสลับธีมแคปซูลคู่ --- */
-header .hdr-actions {
-  height: auto !important;
-  padding: 0 0 0 4px !important;
-  gap: 10px !important;
-  display: flex !important;
-  align-items: center !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  flex-shrink: 0 !important;
-}
-
-header .loc-pill {
-  height: 36px !important;
-  padding: 0 14px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  background: rgba(34, 48, 72, 0.58) !important;
-  border: 1px solid rgba(148, 163, 184, 0.25) !important;
-  border-radius: 999px !important;
-  color: #e2e8f0 !important;
-  font-size: 11.5px !important;
-  font-weight: 500 !important;
-  white-space: nowrap !important;
-  box-sizing: border-box !important;
-}
-
-header .loc-pill svg {
-  width: 14px !important;
-  height: 14px !important;
-  flex-shrink: 0 !important;
-}
-
-header #themeBtn,
-header .thm-btn {
-  width: 68px !important;
-  height: 36px !important;
-  padding: 3px !important;
-  border-radius: 999px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  background: rgba(12, 20, 36, 0.72) !important;
-  border: 1px solid rgba(148, 163, 184, 0.28) !important;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35) !important;
-  cursor: pointer !important;
-  flex-shrink: 0 !important;
-  box-sizing: border-box !important;
-  transition: border-color 0.2s ease !important;
-}
-
-header #themeBtn:hover,
-header .thm-btn:hover {
-  border-color: rgba(56, 189, 248, 0.55) !important;
-}
-
-header #themeBtn svg.ic,
-header #icoSun,
-header #icoMoon {
-  display: block !important;
-  width: 28px !important;
-  height: 28px !important;
-  padding: 6px !important;
-  border-radius: 50% !important;
-  box-sizing: border-box !important;
-  stroke: #64748b !important;
-  background: transparent !important;
-  transition: all 0.22s ease !important;
-}
-
-html[data-theme="dark"] header #icoMoon,
-html:not([data-theme="light"]) header #icoMoon {
-  background: rgba(99, 102, 241, 0.28) !important;
-  stroke: #a5b4fc !important;
-  box-shadow: 0 0 10px rgba(99, 102, 241, 0.38), inset 0 0 0 1px rgba(165, 180, 252, 0.45) !important;
-}
-
-html[data-theme="light"] header #icoSun {
-  background: rgba(251, 191, 36, 0.28) !important;
-  stroke: #d97706 !important;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.28), inset 0 0 0 1px rgba(251, 191, 36, 0.55) !important;
-}
-
-/* =========================================================
-   โหมดสว่าง (LIGHT THEME SUPPORT)
-   ========================================================= */
-html[data-theme="light"] header {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.95) 100%) padding-box,
-    linear-gradient(90deg, #14b8a6 0%, #0ea5e9 25%, #60a5fa 55%, #3b82f6 80%, #6366f1 100%) border-box !important;
-  box-shadow:
-    -6px 0 18px rgba(20, 184, 166, 0.14),
-    6px 0 18px rgba(99, 102, 241, 0.14),
-    0 6px 20px rgba(15, 23, 42, 0.08) !important;
-}
-
-html[data-theme="light"] header .sdb {
-  background: #f1f5f9 !important;
-  border-color: #cbd5e1 !important;
-  box-shadow: none !important;
-}
-html[data-theme="light"] header .sdb svg.ic { stroke: #334155 !important; }
-
-html[data-theme="light"] header .brand .logo {
-  background: radial-gradient(circle at 35% 30%, #e0f2fe 0%, #bae6fd 100%) !important;
-  border-color: #0ea5e9 !important;
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16) !important;
-}
-html[data-theme="light"] header .brand .logo svg {
-  stroke: #0284c7 !important;
-  fill: rgba(14, 165, 233, 0.25) !important;
-  filter: none !important;
-}
-
-html[data-theme="light"] header .brand b { color: #0f172a !important; }
-html[data-theme="light"] header .brand small { color: #475569 !important; }
-
-html[data-theme="light"] header .hk {
-  background: rgba(255, 255, 255, 0.92) !important;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
-}
-html[data-theme="light"] header .hk b { color: #0f172a !important; }
-
-html[data-theme="light"] header .hk:nth-child(1) { border-color: #93c5fd !important; }
-html[data-theme="light"] header .hk:nth-child(1) small { color: #475569 !important; }
-html[data-theme="light"] header .hk:nth-child(1)::before {
-  background-color: #eff6ff !important;
-  border-color: #93c5fd !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") !important;
-}
-
-html[data-theme="light"] header .hk:nth-child(2) { background: #fef2f2 !important; border-color: #fca5a5 !important; }
-html[data-theme="light"] header .hk:nth-child(2) small { color: #b91c1c !important; }
-html[data-theme="light"] header .hk:nth-child(2)::before {
-  background-color: #fee2e2 !important;
-  border-color: #f87171 !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E") !important;
-}
-
-html[data-theme="light"] header .hk:nth-child(3) { background: #fffbeb !important; border-color: #fcd34d !important; }
-html[data-theme="light"] header .hk:nth-child(3) small { color: #b45309 !important; }
-html[data-theme="light"] header .hk:nth-child(3)::before {
-  background-color: #fef3c7 !important;
-  border-color: #fbbf24 !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d97706' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") !important;
-}
-
-html[data-theme="light"] header .hk:nth-child(4) { background: #ecfdf5 !important; border-color: #6ee7b7 !important; }
-html[data-theme="light"] header .hk:nth-child(4) small { color: #047857 !important; }
-html[data-theme="light"] header .hk:nth-child(4)::before {
-  background-color: #d1fae5 !important;
-  border-color: #34d399 !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z'/%3E%3C/svg%3E") !important;
-}
-
-html[data-theme="light"] header .loc-pill {
-  background: #f1f5f9 !important;
-  border-color: #cbd5e1 !important;
-  color: #1e293b !important;
-}
-
-html[data-theme="light"] header #themeBtn,
-html[data-theme="light"] header .thm-btn {
-  background: #e2e8f0 !important;
-  border-color: #cbd5e1 !important;
-  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.1) !important;
-}
-
-/* =========================================================
-   RESPONSIVE: จอเล็ก / แท็บเล็ต / มือถือ
-   ========================================================= */
-@media (max-width: 1380px) {
-  header { padding: 8px 12px !important; gap: 8px !important; }
-  header .brand b { font-size: 14.5px !important; }
-  header .hdr-kpis { gap: 6px !important; }
-  header .hk { padding: 5px 8px 5px 6px !important; column-gap: 6px !important; grid-template-columns: 24px auto !important; }
-  header .hk::before { width: 24px !important; height: 24px !important; background-size: 12px 12px !important; }
-  header .hk b { font-size: 13px !important; }
-  header .hk small { font-size: 8.8px !important; }
-  header .loc-pill { padding: 0 10px !important; font-size: 11px !important; }
-}
-
-@media (max-width: 1080px) {
-  header {
-    border-radius: 22px !important;
-    flex-wrap: wrap !important;
-  }
-  header .brand {
-    flex: 1 1 auto !important;
-    max-width: calc(100% - 54px) !important;
-  }
-  header .hdr-actions {
-    order: 2 !important;
-    margin-left: auto !important;
-    padding-left: 0 !important;
-  }
-  header .hdr-kpis {
-    order: 3 !important;
-    width: 100% !important;
-    overflow-x: auto !important;
-    justify-content: space-between !important;
-  }
-  header .hk {
-    flex: 1 1 auto !important;
-  }
-}
-/* =========================================================
-   TYPOGRAPHY: OPTION 2 — NOTO SANS THAI LOOPED / SARABUN
-   คมชัด อ่านง่าย ไม่ตัดวรรณยุกต์ (วางต่อท้ายล่างสุด style.css)
-   ========================================================= */
 
 :root,
 html[data-theme="dark"] {
   --font-head: 'Noto Sans Thai Looped', 'Sarabun', sans-serif;
   --font-body: 'Noto Sans Thai Looped', 'Sarabun', sans-serif;
 
-  /* ปรับขนาดกลางทั้งระบบตรงนี้ได้ทันที
-     หากอยากลองขยายใหญ่แบบ 25 / 18 ให้เปลี่ยนเป็น --fz-head: 25px; --fz-body: 18px; */
-  --fz-head: 16.5px;
-  --fz-card-title: 15px;
-  --fz-body: 13px;
-  --fz-sub: 12px;
-  --fz-chip: 11.5px;
+  /* โทนสีทางการ: Matte Deep Slate & Command Navy */
+  --layer-0: #0b1325;
+  --layer-1: #0f192e;
+  --layer-2: #14213d;
+  --layer-3: #1a2a4c;
+  --layer-4: #223864;
 
-  /* สีตัวอักษรโหมดมืด: เพิ่มคอนทราสต์ให้คมชัดไม่จมพื้นหลัง */
+  --ink-1: #f8fafc;
+  --ink-2: #cbd5e1;
+  --ink-3: #94a3b8;
+
   --ty-ink-head: #f8fafc;
-  --ty-ink-body: #e6edf5;
-  --ty-ink-muted: #c0cfe0;
+  --ty-ink-body: #e2e8f0;
+  --ty-ink-muted: #94a3b8;
+
+  --border-1: rgba(148, 163, 184, 0.14);
+  --border-2: rgba(148, 163, 184, 0.26);
+
+  --blue: #38bdf8;
+  --blue-gov: #2563eb;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --red-dark: #b91c1c;
+
+  /* Legacy aliases used inline in index.html / app.js */
+  --bg: var(--layer-0);
+  --card: var(--layer-2);
+  --soft: var(--layer-3);
+  --ink: var(--ink-1);
+
+  --fz-head: 15.5px;
+  --fz-card-title: 14.5px;
+  --fz-body: 13px;
+  --fz-sub: 11.5px;
+  --fz-chip: 11px;
 }
 
 html[data-theme="light"] {
+  --layer-0: #f1f5f9;
+  --layer-1: #ffffff;
+  --layer-2: #ffffff;
+  --layer-3: #f8fafc;
+  --layer-4: #e2e8f0;
+
+  --ink-1: #0f172a;
+  --ink-2: #334155;
+  --ink-3: #475569;
+
   --ty-ink-head: #0f172a;
   --ty-ink-body: #1e293b;
   --ty-ink-muted: #475569;
+
+  --border-1: #cbd5e1;
+  --border-2: #94a3b8;
+
+  --blue: #0284c7;
+  --blue-gov: #1d4ed8;
+  --emerald: #059669;
+  --amber: #d97706;
+  --red: #dc2626;
+  --red-dark: #991b1b;
+
+  --bg: var(--layer-0);
+  --card: var(--layer-2);
+  --soft: var(--layer-3);
+  --ink: var(--ink-1);
 }
 
-/* ฐานฟอนต์หลัก + ปรับการเรนเดอร์ให้คมชัดทั้งหน้า */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body,
 button,
@@ -1086,231 +91,451 @@ input,
 select,
 textarea,
 .leaflet-container {
-  font-family: var(--font-body) !important;
-  -webkit-font-smoothing: antialiased !important;
-  -moz-osx-font-smoothing: grayscale !important;
-  text-rendering: optimizeLegibility !important;
-  font-synthesis: none !important;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  font-size: var(--fz-body) !important;
-  font-weight: 400 !important;
-  line-height: 1.5 !important;
-  letter-spacing: 0.014em !important;
-  color: var(--ty-ink-body) !important;
+  margin: 0;
+  background: var(--layer-0);
+  color: var(--ty-ink-body);
+  font-size: var(--fz-body);
+  line-height: 1.5;
+  letter-spacing: 0.012em;
 }
 
-/* --- แถบบน (Header) --- */
+svg.ic {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   TOP HEADER — OFFICIAL FULL-WIDTH COMMAND BANNER
+   ========================================================= */
+header {
+  width: 100%;
+  min-height: 66px;
+  position: sticky;
+  top: 0;
+  z-index: 600;
+  background: var(--layer-1);
+  border-bottom: 1px solid var(--border-2);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 18px;
+}
+
+html[data-theme="light"] header {
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+header .sdb {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--border-2);
+  background: var(--layer-3);
+  color: var(--ink-1);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+header .sdb:hover {
+  background: var(--layer-4);
+  border-color: var(--blue);
+}
+
+/* คงโลโก้หยดน้ำและชื่อเดิมจาก HTML (ตัดแสงนีออนฟุ้ง) */
+header .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: auto;
+  min-width: 0;
+}
+
+header .brand .logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+html[data-theme="light"] header .brand .logo {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+}
+
+header .brand .logo svg {
+  width: 20px;
+  height: 20px;
+}
+
+html[data-theme="light"] header .brand .logo svg {
+  stroke: #0284c7 !important;
+}
+
+header .brand > div {
+  min-width: 0;
+}
+
 header .brand b {
-  font-family: var(--font-head) !important;
-  font-size: var(--fz-head) !important;
-  font-weight: 600 !important;
-  line-height: 1.32 !important;
-  letter-spacing: 0.01em !important;
-  color: var(--ty-ink-head) !important;
-  padding: 1px 0 !important;
+  display: block;
+  font-family: var(--font-head);
+  font-size: var(--fz-head);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.015em;
+  color: var(--ty-ink-head);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 1px 0;
 }
 
 header .brand small {
-  font-family: var(--font-body) !important;
-  font-size: 11.5px !important;
-  font-weight: 400 !important;
-  line-height: 1.42 !important;
-  letter-spacing: 0.012em !important;
-  color: var(--ty-ink-muted) !important;
-  padding-bottom: 1px !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ty-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-header .hk b {
-  font-family: var(--font-head) !important;
-  font-size: 15px !important;
-  font-weight: 600 !important;
-  line-height: 1.25 !important;
-  font-variant-numeric: tabular-nums !important;
-  color: var(--ty-ink-head) !important;
+header .pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+/* Header KPIs — Matte Flat Cards */
+header .hdr-kpis {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+header .hk {
+  background: var(--layer-3);
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  padding: 5px 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 82px;
+}
+
+header .hk:nth-child(2) {
+  border-left: 3px solid var(--red);
+}
+header .hk:nth-child(3) {
+  border-left: 3px solid var(--amber);
+}
+header .hk:nth-child(4) {
+  border-left: 3px solid var(--emerald);
 }
 
 header .hk small {
-  font-family: var(--font-body) !important;
-  font-size: 10.5px !important;
-  font-weight: 500 !important;
-  line-height: 1.35 !important;
-  letter-spacing: 0.01em !important;
-  padding-bottom: 1px !important;
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ty-ink-muted);
+  white-space: nowrap;
+}
+
+header .hk b {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  color: var(--ty-ink-head);
+  margin-top: 1px;
+}
+
+header .hk b.r,
+.r {
+  color: var(--red);
+}
+header .hk b.a,
+.a {
+  color: var(--amber);
+}
+header .hk b.g,
+.g {
+  color: var(--emerald);
+}
+
+/* Header Actions */
+header .hdr-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+header .hotlines {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  background: rgba(148, 163, 184, 0.1);
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-1);
 }
 
 header .loc-pill {
-  font-family: var(--font-body) !important;
-  font-size: var(--fz-sub) !important;
-  font-weight: 500 !important;
-  line-height: 1.3 !important;
+  background: var(--layer-3);
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
-/* --- หัวข้อ Panel & ตัวกรอง (ฝั่งขวา) --- */
-.bento-title {
-  font-family: var(--font-head) !important;
-  font-size: 14.5px !important;
-  font-weight: 600 !important;
-  line-height: 1.4 !important;
-  letter-spacing: 0.018em !important;
-  color: var(--ty-ink-head) !important;
+header .thm-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--border-2);
+  background: var(--layer-3);
+  color: var(--ink-1);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.chips button {
-  font-family: var(--font-body) !important;
-  font-size: var(--fz-sub) !important;
-  font-weight: 500 !important;
-  line-height: 1.35 !important;
-  padding: 4px 10px !important;
+header .thm-btn:hover {
+  background: var(--layer-4);
+  border-color: var(--blue);
 }
 
-/* --- การ์ดศูนย์พักพิง & จุดเสบียง --- */
-.t b {
-  font-family: var(--font-head) !important;
-  font-size: var(--fz-card-title) !important;
-  font-weight: 600 !important;
-  line-height: 1.45 !important;
-  letter-spacing: 0.012em !important;
-  color: var(--ty-ink-head) !important;
-  padding: 1px 0 !important; /* กันสระบน/ล่างถูกตัด */
+/* =========================================================
+   SLIDE-OUT DRAWER
+   ========================================================= */
+#side {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 270px;
+  z-index: 1000;
+  background: var(--layer-1);
+  border-right: 1px solid var(--border-2);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transform: translateX(-100%) !important;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  overflow-y: auto;
 }
 
-.t small {
-  font-family: var(--font-body) !important;
-  font-size: 12.5px !important;
-  font-weight: 400 !important;
-  line-height: 1.45 !important;
-  color: var(--ty-ink-muted) !important;
-  padding: 1px 0 !important;
+body.sd #side {
+  transform: translateX(0) !important;
+  box-shadow: 10px 0 32px rgba(0, 0, 0, 0.45);
 }
 
-/* ป้ายสถานะ, สิ่งอำนวยความสะดวก, ระยะทาง/เวลา, ปุ่มกด */
-.pill {
-  font-family: var(--font-body) !important;
-  font-size: var(--fz-chip) !important;
-  font-weight: 600 !important;
-  line-height: 1.35 !important;
-  padding: 3px 9px !important;
-  letter-spacing: 0.01em !important;
+#sdbk {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 999;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease !important;
 }
 
-.fac span {
-  font-family: var(--font-body) !important;
-  font-size: var(--fz-sub) !important;
-  font-weight: 400 !important;
-  line-height: 1.4 !important;
-  padding: 3px 9px !important;
-  color: var(--ty-ink-body) !important;
+body.sd #sdbk {
+  opacity: 1 !important;
+  pointer-events: auto !important;
 }
 
-.bm {
-  font-family: var(--font-body) !important;
-  font-size: var(--fz-sub) !important;
-  font-weight: 400 !important;
-  line-height: 1.4 !important;
-  font-variant-numeric: tabular-nums !important;
-  color: var(--ty-ink-muted) !important;
-}
-
-.mini {
-  font-family: var(--font-body) !important;
-  font-size: 12.5px !important;
-  font-weight: 500 !important;
-  line-height: 1.35 !important;
-  padding: 5px 11px !important;
-  letter-spacing: 0.01em !important;
-}
-
-/* --- แผนที่ & กราฟระดับน้ำ --- */
-.alist {
-  font-size: 12.5px !important;
-  line-height: 1.45 !important;
-}
-.alist summary {
-  font-family: var(--font-head) !important;
-  font-weight: 600 !important;
-}
-.leg {
-  font-size: var(--fz-sub) !important;
-  line-height: 1.35 !important;
-}
-.ch-hd {
-  font-family: var(--font-head) !important;
-  font-size: 12.5px !important;
-  font-weight: 600 !important;
-  line-height: 1.4 !important;
-}
-.ch-leg {
-  font-size: var(--fz-chip) !important;
-  line-height: 1.35 !important;
-}
-
-/* --- เมนูด้านซ้าย (#side), ฟอร์ม, หน้าต่างแจ้งเตือน --- */
 .sdh {
-  font-family: var(--font-head) !important;
-  font-size: 15.5px !important;
-  font-weight: 600 !important;
-  line-height: 1.4 !important;
-  color: var(--ty-ink-head) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ty-ink-head);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-1);
 }
+
 .sdh small {
-  font-size: var(--fz-sub) !important;
-  color: var(--ty-ink-muted) !important;
+  display: block;
+  font-weight: 400;
+  font-size: 11.5px;
+  color: var(--ty-ink-muted);
 }
+
+.sd-tog {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border-2);
+  background: var(--layer-3);
+  color: var(--ink-1);
+  cursor: pointer;
+}
+
 .sd-lbl,
 #snav .lbl {
-  font-size: var(--fz-chip) !important;
-  font-weight: 600 !important;
-}
-#nav button,
-#snav button {
-  font-family: var(--font-body) !important;
-  font-size: 13.5px !important;
-  font-weight: 500 !important;
-  line-height: 1.4 !important;
-}
-#nav button small,
-#snav button small {
-  font-size: var(--fz-chip) !important;
-  font-weight: 400 !important;
-}
-.sos-mini-btn,
-.sosbtn {
-  font-family: var(--font-head) !important;
-  font-weight: 600 !important;
-}
-.srch,
-input,
-select,
-textarea {
-  font-family: var(--font-body) !important;
-  font-size: 14px !important;
-  line-height: 1.5 !important;
-}
-.sum > div b {
-  font-family: var(--font-head) !important;
-  font-weight: 600 !important;
-  font-variant-numeric: tabular-nums !important;
-}
-dialog,
-#toast {
-  font-family: var(--font-body) !important;
-  font-size: 13.5px !important;
-  line-height: 1.5 !important;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--blue);
+  margin: 10px 6px 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
-/* --- ปรับพอดีสำหรับจอโน้ตบุ๊ก 1280px–1440px กันแถบบนเบียด --- */
-@media (max-width: 1460px) {
-  header .brand b { font-size: 15px !important; }
-  header .brand small { font-size: 10.5px !important; }
-  header .hk b { font-size: 13.5px !important; }
-  header .hk small { font-size: 9.8px !important; }
-  header .loc-pill { font-size: 11px !important; padding: 0 11px !important; }
+#nav button,
+#snav button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--ink-2);
+  font: 500 13px/1.35 var(--font-body);
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  column-gap: 9px;
+  align-items: center;
 }
+
+#nav button svg.ic {
+  grid-row: 1 / 3;
+}
+
+#nav button small,
+#snav button small {
+  grid-column: 2;
+  display: block;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--ty-ink-muted);
+}
+
+#snav button {
+  display: block;
+}
+
+#nav button:hover,
+#snav button:hover {
+  background: var(--layer-3);
+  color: var(--ink-1);
+}
+
+#nav button.on {
+  background: rgba(37, 99, 235, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--ink-1);
+}
+
+.sos-mini-btn {
+  margin-top: auto;
+  background: var(--red-dark);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 11px;
+  font: 600 13.5px var(--font-head);
+  cursor: pointer;
+}
+
+.sos-mini-btn:hover {
+  background: #991b1b;
+}
+
 /* =========================================================
-   SHARED CARD HEADER (.hd) — ใช้กับ Risk Panel และหน้าย่อยทั้งหมด
+   MAIN LAYOUT & SHARED CARD
    ========================================================= */
+main {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+body[data-v="all"] main,
+body[data-v="map"] main {
+  height: calc(100vh - 66px);
+  overflow: hidden;
+}
+
+body[data-v="map"] main {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  min-width: 0;
+}
+
+body[data-v="all"] .col-left,
+body[data-v="all"] .col-right,
+body[data-v="map"] .col-left,
+body[data-v="map"] .col-right {
+  height: 100%;
+  min-height: 0;
+}
+
+.card {
+  background: var(--layer-2);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  padding: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme="light"] .card {
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+/* Shared Card Header (.hd) */
 .hd {
   display: flex;
   align-items: center;
@@ -1319,40 +544,49 @@ dialog,
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border-1);
 }
+
 .hd i {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: rgba(56, 189, 248, 0.14);
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.12);
   border: 1px solid rgba(56, 189, 248, 0.32);
-  color: #38bdf8;
+  color: var(--blue);
   display: grid;
   place-items: center;
   font-style: normal;
-  font-size: 16px;
+  font-size: 15px;
   flex-shrink: 0;
 }
-.hd i svg.ic {
-  width: 17px;
-  height: 17px;
-  stroke: currentColor;
+
+html[data-theme="light"] .hd i {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
 }
+
+.hd i svg.ic {
+  width: 16px;
+  height: 16px;
+}
+
 .hd h2 {
   margin: 0;
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: var(--fz-card-title);
   font-weight: 600;
   line-height: 1.35;
   color: var(--ty-ink-head);
 }
+
 .hd h2 small {
   display: block;
   margin-top: 2px;
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: var(--fz-sub);
   font-weight: 400;
   color: var(--ty-ink-muted);
 }
+
 .hd > a,
 .hd > .lk {
   margin-left: auto;
@@ -1363,293 +597,514 @@ dialog,
   white-space: nowrap;
 }
 
-html[data-theme="light"] .hd {
-  border-bottom-color: #e2e8f0;
-}
-html[data-theme="light"] .hd i {
-  background: #e0f2fe;
-  border-color: #7dd3fc;
-  color: #0284c7;
-}
-html[data-theme="light"] .hd h2 {
-  color: #0f172a;
-}
-html[data-theme="light"] .hd h2 small {
-  color: #475569;
-}
-
 /* =========================================================
-   FIX MAP VIEW (data-v="map"): RISK PANEL + POPUP + LAYERS + ATTRIBUTION
-   วางต่อท้ายบรรทัดล่างสุดของไฟล์ style.css
+   ROUTING & SUBPAGES
    ========================================================= */
-@media (min-width: 1081px) {
-  body[data-v="map"] main {
-    height: calc(100vh - 80px) !important;
-    overflow: hidden !important;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
-  }
-  body[data-v="map"] .col-left,
-  body[data-v="map"] .col-right {
-    height: 100% !important;
-    min-height: 0 !important;
-  }
+.pn,
+.ip {
+  display: none;
 }
 
-/* ฝั่งซ้าย: แผนที่เต็มความสูงคอลัมน์ */
-body[data-v="map"] .card.pn.m.map-panel {
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 auto !important;
-  min-height: 460px !important;
-  height: 100% !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-}
-body[data-v="map"] .card.pn.m.map-panel .map {
-  flex: 1 1 auto !important;
-  min-height: 460px !important;
-  height: 100% !important;
+body[data-v="all"] .pn.m.map-panel,
+body[data-v="all"] .pn.sh,
+body[data-v="all"] .pn.su {
+  display: flex;
 }
 
-/* ป้องกันปุ่ม SOS หลุดมาแสดงในหน้าแผนที่ (ให้แสดงเฉพาะแท็บ SOS) */
+body[data-v="all"] .sosbtn.pn,
 body[data-v="map"] .sosbtn.pn {
   display: none !important;
 }
 
-/* ฝั่งขวา: การ์ดพื้นที่ตามระดับความเสี่ยง (กทม.) */
-body[data-v="map"] .card.pn.m.ml {
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  height: 100% !important;
-  padding: 14px !important;
-  overflow: hidden !important;
-}
-body[data-v="map"] .card.pn.m.ml .hd {
-  flex-shrink: 0;
-}
-body[data-v="map"] #lvl {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  overflow-y: auto !important;
-  padding-right: 4px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 8px !important;
-  overflow-wrap: anywhere;
-}
-body[data-v="map"] #lvl::-webkit-scrollbar {
-  width: 5px;
-}
-body[data-v="map"] #lvl::-webkit-scrollbar-thumb {
-  background: var(--border-2);
-  border-radius: 999px;
+body[data-v="map"] .pn.m.map-panel,
+body[data-v="map"] .pn.m.ml {
+  display: flex;
+  flex-direction: column;
 }
 
-/* --- จัดตำแหน่งและการแสดงผล Leaflet Controls / Popups / Layers --- */
-/* หลบปุ่มซูม (.zc) มุมขวาบน กรณี app.js เพิ่ม Layer Control */
+body[data-v="supply"] .pn.su {
+  display: flex;
+}
+body[data-v="shelter"] .pn.sh {
+  display: flex;
+}
+body[data-v="shelter"] .col-left,
+body[data-v="supply"] .col-left {
+  display: none;
+}
+
+body[data-v="sos"] .pn.so {
+  display: block;
+}
+body[data-v="sos"] .sosbtn.pn {
+  display: flex;
+}
+body[data-v="news"] .pn.nw {
+  display: block;
+}
+body[data-v="admin"][data-a="1"] .pn.ad {
+  display: block;
+}
+
+body[data-v^="i-"] main {
+  display: none;
+}
+body[data-v="i-guide"] #i-guide,
+body[data-v="i-kit"] #i-kit,
+body[data-v="i-contact"] #i-contact,
+body[data-v="i-faq"] #i-faq,
+body[data-v="i-about"] #i-about {
+  display: block;
+  max-width: 920px;
+  margin: 18px auto;
+}
+
+body:not([data-v="all"]):not([data-v="map"]):not([data-v="admin"]) main {
+  grid-template-columns: 1fr;
+  max-width: 1120px;
+  margin: 0 auto;
+  height: auto;
+  overflow: visible;
+}
+
+body[data-v="all"] .ctl-full {
+  display: none;
+}
+
+/* =========================================================
+   LEFT PANEL — MAP & WATER CHART (NON-OVERLAPPING)
+   ========================================================= */
+.map-panel {
+  padding: 0;
+  overflow: hidden;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.map-panel .map {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  background: #0b1120;
+}
+
+html[data-theme="light"] .map-panel .map {
+  background: #e2e8f0;
+}
+
+#lmap {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 260px;
+  z-index: 1;
+}
+
+.leaflet-container {
+  background: #0b1120 !important;
+  font-family: var(--font-body) !important;
+}
+
+html[data-theme="light"] .leaflet-container {
+  background: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .bkk-dark-tiles {
+  filter: invert(95%) hue-rotate(180deg) brightness(86%) contrast(88%) saturate(35%);
+}
+
+/* Zoom controls (.zc) */
+.zc {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zc button {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: rgba(15, 25, 46, 0.92);
+  border: 1px solid var(--border-2);
+  color: #f8fafc;
+  font-weight: 600;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.zc button:hover {
+  background: var(--blue-gov);
+  border-color: var(--blue);
+}
+
+/* Area Quick List (.alist) */
+.alist {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 500;
+  width: 195px;
+  max-height: 200px;
+  overflow: auto;
+  background: rgba(15, 25, 46, 0.92);
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 12px;
+  color: #f8fafc;
+}
+
+.alist summary {
+  cursor: pointer;
+  font-family: var(--font-head);
+  font-weight: 600;
+}
+
+.alist button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border-1);
+  padding: 5px 2px;
+  color: #e2e8f0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.alist button i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.alist button span {
+  flex: 1;
+}
+
+/* Legend (.leg): อยู่เหนือ .chart-overlay (สูงคงที่ 126px) */
+.leg {
+  position: absolute;
+  left: 12px;
+  bottom: 138px;
+  z-index: 500;
+  background: rgba(15, 25, 46, 0.92);
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 11px;
+  display: flex;
+  gap: 10px;
+  color: #e2e8f0;
+}
+
+.leg div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.leg span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Water Chart Panel (แยกอยู่ล่างสุดใต้ #lmap) */
+.chart-overlay {
+  flex: 0 0 126px;
+  height: 126px;
+  background: var(--layer-1);
+  border-top: 1px solid var(--border-2);
+  padding: 10px 14px;
+  overflow: hidden;
+  z-index: 500;
+}
+
+.ch-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 6px;
+  color: var(--ty-ink-head);
+}
+
+.ch-leg {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ty-ink-muted);
+  white-space: nowrap;
+}
+
+.ch-leg span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ch-leg i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.ch-wrap {
+  height: 76px;
+  position: relative;
+}
+
+/* Leaflet Controls, Layers, Attribution, Popups */
 .leaflet-top.leaflet-right {
   top: 128px !important;
   right: 14px !important;
 }
+
 .leaflet-top.leaflet-right .leaflet-control {
   margin: 0 0 8px 0 !important;
 }
 
-/* ยก Attribution ขึ้นเหนือ .chart-overlay และให้อยู่ระดับเดียวกับ .leg */
+/* อยู่ภายใน #lmap จึงใช้ bottom: 12px เพื่อวางเหนือ .chart-overlay พอดี */
 .leaflet-bottom.leaflet-right {
-  bottom: 138px !important;
+  bottom: 12px !important;
   right: 14px !important;
   left: auto !important;
   z-index: 500 !important;
 }
+
 .leaflet-container .leaflet-control-attribution {
   margin: 0 !important;
   padding: 3px 8px !important;
-  border-radius: 6px !important;
+  border-radius: 4px !important;
   font-size: 10px !important;
   line-height: 1.3 !important;
-  background: rgba(15, 23, 42, 0.78) !important;
+  background: rgba(15, 25, 46, 0.85) !important;
   color: #cbd5e1 !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
-  backdrop-filter: blur(6px);
+  border: 1px solid var(--border-2) !important;
 }
+
 .leaflet-container .leaflet-control-attribution a {
   color: #7dd3fc !important;
   text-decoration: none;
 }
 
-/* Popup & Layer Control (โหมดมืด) */
 html[data-theme="dark"] .leaflet-popup-content-wrapper,
 html[data-theme="dark"] .leaflet-popup-tip {
-  background: rgba(16, 25, 42, 0.96) !important;
+  background: var(--layer-1) !important;
   color: #f1f5f9 !important;
-  border: 1px solid rgba(56, 189, 248, 0.32) !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
+  border: 1px solid var(--border-2) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42) !important;
 }
+
 html[data-theme="dark"] .leaflet-popup-tip {
   border-top: none !important;
   border-left: none !important;
 }
+
 .leaflet-popup-content {
   margin: 12px 14px !important;
   font-family: var(--font-body) !important;
   font-size: 13px !important;
   line-height: 1.5 !important;
 }
+
 html[data-theme="dark"] .leaflet-popup-content a {
   color: #38bdf8 !important;
 }
+
 html[data-theme="dark"] .leaflet-container a.leaflet-popup-close-button {
   color: #94a3b8 !important;
 }
-html[data-theme="dark"] .leaflet-container a.leaflet-popup-close-button:hover {
-  color: #f8fafc !important;
-}
 
 html[data-theme="dark"] .leaflet-control-layers {
-  background: rgba(15, 23, 42, 0.9) !important;
+  background: rgba(15, 25, 46, 0.92) !important;
   color: #e2e8f0 !important;
-  border: 1px solid rgba(148, 163, 184, 0.28) !important;
-  border-radius: 9px !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
-}
-html[data-theme="dark"] .leaflet-control-layers-expanded {
-  padding: 8px 11px !important;
-  font-family: var(--font-body) !important;
-  font-size: 12px !important;
-}
-html[data-theme="dark"] .leaflet-control-layers-toggle {
-  filter: invert(1) brightness(1.2);
+  border: 1px solid var(--border-2) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32) !important;
 }
 
-/* โหมดสว่างสำหรับกล่องควบคุมแผนที่ */
+html[data-theme="dark"] .leaflet-control-layers-expanded {
+  padding: 8px 11px !important;
+  font-size: 12px !important;
+}
+
+html[data-theme="dark"] .leaflet-control-layers-toggle {
+  filter: invert(1) brightness(1.15);
+}
+
+/* Light mode map widgets */
 html[data-theme="light"] .zc button,
 html[data-theme="light"] .alist,
 html[data-theme="light"] .leg,
 html[data-theme="light"] .leaflet-container .leaflet-control-attribution,
 html[data-theme="light"] .leaflet-control-layers {
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1) !important;
 }
+
 html[data-theme="light"] .alist button {
   color: #1e293b !important;
   border-top-color: #e2e8f0 !important;
 }
+
 html[data-theme="light"] .leaflet-container .leaflet-control-attribution a {
   color: #0284c7 !important;
 }
+
 html[data-theme="light"] .leaflet-popup-content-wrapper,
 html[data-theme="light"] .leaflet-popup-tip {
   background: #ffffff !important;
   color: #0f172a !important;
   border: 1px solid #cbd5e1 !important;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14) !important;
 }
 
-/* --- จอแท็บเล็ตและมือถือ (สอดคล้องกับ Header Option 3 ที่ตัดบรรทัดตั้งแต่ 1080px ลงมา) --- */
-@media (max-width: 1080px) {
-  body[data-v="map"] main {
-    grid-template-columns: 1fr !important;
-    height: auto !important;
-    overflow: visible !important;
-  }
-  body[data-v="map"] .card.pn.m.map-panel,
-  body[data-v="map"] .card.pn.m.map-panel .map {
-    height: 440px !important;
-    min-height: 400px !important;
-  }
-  body[data-v="map"] .card.pn.m.ml {
-    height: auto !important;
-  }
-  body[data-v="map"] #lvl {
-    max-height: 420px !important;
-  }
+/* Map markers */
+.mk {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 30%, transparent);
 }
 
-@media (max-width: 640px) {
-  .leg {
-    font-size: 10.5px !important;
-    gap: 7px !important;
-    padding: 4px 8px !important;
-  }
-  .leaflet-container .leaflet-control-attribution {
-    font-size: 9px !important;
-    max-width: 48vw;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+.mk i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 2px solid #fff;
+  box-shadow: 0 0 6px var(--c);
 }
+
+.pm {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+  border: 2px solid #fff;
+  font-size: 12px;
+}
+
 /* =========================================================
-   FIX RISK LIST ROWS INSIDE #lvl (data-v="map") — UPDATED
-   ลบชุด FIX RISK LIST ROWS เดิมท้ายไฟล์ style.css แล้ววางแทนที่
+   RIGHT PANELS — RISK LIST (#lvl), SHELTERS, SUPPLIES
    ========================================================= */
-
-/* เว้นระยะด้านล่างของแถวปุ่มกรอง (.chips) */
-body[data-v="map"] #lvl > .chips {
-  margin-bottom: 4px !important;
-  flex-shrink: 0 !important;
+.card.pn.m.ml {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  padding: 14px;
+  overflow: hidden;
 }
 
-/* แถวรายชื่อเขต (เลือกเฉพาะปุ่มรายการ ไม่กระทบ .chips button) */
-body[data-v="map"] #lvl > button,
-body[data-v="map"] #lvl > div:not(.chips) > button {
-  width: 100% !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 12px !important;
-  padding: 12px 16px !important;
-  margin: 0 !important;
-  border-radius: 12px !important;
-  border: 1px solid rgba(148, 163, 184, 0.14) !important;
-  background: linear-gradient(180deg, rgba(30, 44, 70, 0.58) 0%, rgba(22, 33, 54, 0.65) 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
-  color: var(--ty-ink-body) !important;
-  font-family: var(--font-body) !important;
-  font-size: 13px !important;
-  line-height: 1.45 !important;
-  text-align: left !important;
-  cursor: pointer !important;
-  flex-shrink: 0 !important;
-  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+.card.pn.m.ml .hd {
+  flex-shrink: 0;
 }
 
-body[data-v="map"] #lvl > button:hover,
-body[data-v="map"] #lvl > div:not(.chips) > button:hover {
-  background: linear-gradient(180deg, rgba(38, 56, 88, 0.74) 0%, rgba(28, 42, 68, 0.8) 100%) !important;
-  border-color: rgba(56, 189, 248, 0.38) !important;
-  box-shadow: 0 0 16px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+#lvl {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
 }
 
-/* กันจุดสี/ไอคอนนำหน้าไม่ให้ถูกยืด */
-body[data-v="map"] #lvl > button > :first-child:not(:last-child),
-body[data-v="map"] #lvl > div:not(.chips) > button > :first-child:not(:last-child) {
-  flex: 0 0 auto !important;
+#lvl::-webkit-scrollbar,
+.bento-scroll::-webkit-scrollbar {
+  width: 5px;
 }
 
-/* ก้อนกลาง (ชื่อเขต + สถานะ): ขยายเต็มพื้นที่และดันแยกชื่อเขตกับ "เฝ้าระวัง" ออกจากกัน */
-body[data-v="map"] #lvl > button > :nth-child(2):not(:last-child),
-body[data-v="map"] #lvl > div:not(.chips) > button > :nth-child(2):not(:last-child) {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 12px !important;
-  background: transparent !important;
-  border: 0 !important;
-  padding: 0 !important;
-  box-shadow: none !important;
+#lvl::-webkit-scrollbar-thumb,
+.bento-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-2);
+  border-radius: 4px;
 }
 
-/* ชื่อเขตด้านซ้ายของก้อนกลาง (ตัด ... อัตโนมัติบนจอเล็ก) */
-body[data-v="map"] #lvl > button > :nth-child(2):not(:last-child) > :first-child:not(:last-child),
-body[data-v="map"] #lvl > div:not(.chips) > button > :nth-child(2):not(:last-child) > :first-child:not(:last-child) {
+#lvl > .chips {
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+
+/* แถวรายชื่อเขตใน #lvl (ไม่กระทบ .chips button) */
+#lvl > button,
+#lvl > div:not(.chips) > button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  margin: 0;
+  border-radius: 6px;
+  border: 1px solid var(--border-1);
+  background: var(--layer-3);
+  color: var(--ty-ink-body);
+  font-family: var(--font-body);
+  font-size: var(--fz-body);
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#lvl > button:hover,
+#lvl > div:not(.chips) > button:hover {
+  background: var(--layer-4);
+  border-color: var(--blue);
+}
+
+#lvl > button > :first-child:not(:last-child),
+#lvl > div:not(.chips) > button > :first-child:not(:last-child) {
+  flex: 0 0 auto;
+}
+
+#lvl > button > :nth-child(2):not(:last-child),
+#lvl > div:not(.chips) > button > :nth-child(2):not(:last-child) {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+#lvl > button > :nth-child(2):not(:last-child) > :first-child:not(:last-child),
+#lvl > div:not(.chips) > button > :nth-child(2):not(:last-child) > :first-child:not(:last-child) {
   min-width: 0;
   font-family: var(--font-head);
   font-size: 13.5px;
@@ -1658,49 +1113,742 @@ body[data-v="map"] #lvl > div:not(.chips) > button > :nth-child(2):not(:last-chi
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding: 1px 0;
 }
 
-/* คำสถานะ ("เฝ้าระวัง") ด้านขวาของก้อนกลาง — ไม่บังคับสีเพื่อไม่ทับสีจาก app.js */
-body[data-v="map"] #lvl > button > :nth-child(2):not(:last-child) > :last-child,
-body[data-v="map"] #lvl > div:not(.chips) > button > :nth-child(2):not(:last-child) > :last-child {
+#lvl > button > :nth-child(2):not(:last-child) > :last-child,
+#lvl > div:not(.chips) > button > :nth-child(2):not(:last-child) > :last-child {
   flex-shrink: 0;
   white-space: nowrap;
   font-size: 12px;
 }
 
-/* ดัน "ดูบนแผนที่ ›" ไปชิดขวาสุดของแถวเสมอ */
-body[data-v="map"] #lvl > button > :last-child:not(:first-child),
-body[data-v="map"] #lvl > div:not(.chips) > button > :last-child:not(:first-child) {
-  margin-left: auto !important;
-  flex: 0 0 auto !important;
+#lvl > button > :last-child:not(:first-child),
+#lvl > div:not(.chips) > button > :last-child:not(:first-child) {
+  margin-left: auto;
+  flex: 0 0 auto;
   padding-left: 8px;
   font-size: 12px;
   font-weight: 500;
-  color: #7dd3fc;
+  color: var(--blue);
   white-space: nowrap;
 }
 
-/* --- โหมดสว่าง (Light Mode) --- */
-html[data-theme="light"] body[data-v="map"] #lvl > button,
-html[data-theme="light"] body[data-v="map"] #lvl > div:not(.chips) > button {
-  background: #f8fafc !important;
-  border-color: #e2e8f0 !important;
-  box-shadow: none !important;
-  color: #1e293b !important;
+/* Shelters & Supplies Panels */
+.bento-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px 14px;
 }
 
-html[data-theme="light"] body[data-v="map"] #lvl > button:hover,
-html[data-theme="light"] body[data-v="map"] #lvl > div:not(.chips) > button:hover {
-  background: #f1f5f9 !important;
-  border-color: #94a3b8 !important;
+.sh-panel {
+  flex: 1.35;
 }
 
-html[data-theme="light"] body[data-v="map"] #lvl > button > :nth-child(2):not(:last-child) > :first-child:not(:last-child),
-html[data-theme="light"] body[data-v="map"] #lvl > div:not(.chips) > button > :nth-child(2):not(:last-child) > :first-child:not(:last-child) {
-  color: #0f172a;
+.su-panel {
+  flex: 1;
 }
 
-html[data-theme="light"] body[data-v="map"] #lvl > button > :last-child:not(:first-child),
-html[data-theme="light"] body[data-v="map"] #lvl > div:not(.chips) > button > :last-child:not(:first-child) {
-  color: #0284c7;
+.bento-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-1);
+}
+
+.bento-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-head);
+  font-size: var(--fz-card-title);
+  font-weight: 600;
+  color: var(--ty-ink-head);
+}
+
+.bento-tabs .chips {
+  margin: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chips button {
+  background: var(--layer-3);
+  border: 1px solid var(--border-2);
+  border-radius: 5px;
+  padding: 3px 9px;
+  color: var(--ink-2);
+  font-family: var(--font-body);
+  font-size: var(--fz-sub);
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.chips button:hover {
+  background: var(--layer-4);
+}
+
+.chips button.on {
+  background: var(--blue-gov);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+html[data-theme="light"] .chips button.on {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.bento-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* List Item Cards */
+.it {
+  background: var(--layer-3);
+  border: 1px solid var(--border-1);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 7px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.it:hover {
+  background: var(--layer-4);
+  border-color: var(--blue);
+}
+
+.grid-2 .it {
+  margin-bottom: 0;
+}
+
+.it .top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.th {
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  background: var(--layer-1);
+  border: 1px solid var(--border-2);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.t {
+  flex: 1;
+  min-width: 0;
+}
+
+.t b {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ty-ink-head);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 1px 0;
+}
+
+.t small {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ty-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 1px 0;
+}
+
+/* Status Pills (Flat Official Badges) */
+.pill {
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-weight: 600;
+  font-size: var(--fz-chip);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.p-ok {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.38);
+}
+
+.p-lim {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.38);
+}
+
+.p-full {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.38);
+}
+
+html[data-theme="light"] .p-ok {
+  background: #d1fae5;
+  color: #047857;
+  border-color: #6ee7b7;
+}
+
+html[data-theme="light"] .p-lim {
+  background: #fef3c7;
+  color: #b45309;
+  border-color: #fcd34d;
+}
+
+html[data-theme="light"] .p-full {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.more {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--border-1);
+}
+
+.fac {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 5px;
+}
+
+.fac span {
+  background: rgba(11, 19, 37, 0.45);
+  border: 1px solid var(--border-1);
+  color: var(--ink-2);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+html[data-theme="light"] .fac span {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.bar {
+  height: 5px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+html[data-theme="light"] .bar {
+  background: #e2e8f0;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+}
+
+.b-g {
+  background: var(--emerald);
+}
+.b-a {
+  background: var(--amber);
+}
+.b-r {
+  background: var(--red);
+}
+
+.bm {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ty-ink-muted);
+}
+
+.act {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.mini {
+  background: var(--layer-1);
+  border: 1px solid var(--border-2);
+  color: var(--ty-ink-body);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font: 500 11.5px var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mini:hover {
+  background: var(--blue-gov);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+.mini.d {
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.mini.d:hover {
+  background: var(--red-dark);
+  border-color: var(--red);
+  color: #ffffff;
+}
+
+/* =========================================================
+   SOS, NEWS, CONTACTS, KIT, GUIDE, FORMS, ADMIN, DIALOG
+   ========================================================= */
+.sosbtn {
+  width: 100%;
+  background: var(--red-dark);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 13px 16px;
+  color: #ffffff;
+  font: 700 14.5px var(--font-head);
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.sosbtn:hover {
+  background: #991b1b;
+}
+
+.sosbtn span {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.sosbtn span small {
+  font-weight: 400;
+  font-size: 11px;
+  opacity: 0.88;
+}
+
+/* Official Agencies / News rows */
+.nws {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  background: var(--layer-3);
+  border: 1px solid var(--border-1);
+  border-radius: 6px;
+}
+
+.nws .src {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+.nws b {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-head);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ty-ink-head);
+}
+
+.nws .lk {
+  font-size: 12px;
+  color: var(--blue);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nws .lk:hover {
+  text-decoration: underline;
+}
+
+/* Emergency Hotline Grid */
+.cgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.cc {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 6px;
+  background: var(--layer-3);
+  border: 1px solid var(--border-2);
+  border-left: 3px solid var(--blue);
+  text-decoration: none;
+  color: var(--ty-ink-body);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cc:hover {
+  background: var(--layer-4);
+  border-color: var(--blue);
+}
+
+.cc b {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ty-ink-head);
+}
+
+.cc span {
+  font-size: 12.5px;
+  color: var(--ty-ink-muted);
+}
+
+/* Guide / FAQ / Kit Info Pages */
+.ip details {
+  border: 1px solid var(--border-1);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  background: var(--layer-3);
+}
+
+.ip summary {
+  cursor: pointer;
+  font-family: var(--font-head);
+  font-weight: 600;
+  color: var(--ty-ink-head);
+}
+
+.kit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* Forms, Login, Admin */
+.srch,
+input,
+select,
+textarea {
+  width: 100%;
+  background: var(--layer-0);
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  padding: 8px 11px;
+  color: var(--ty-ink-head);
+  font: 400 13.5px/1.45 var(--font-body);
+  margin-bottom: 8px;
+}
+
+.sum {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sum > div {
+  background: var(--layer-3);
+  border: 1px solid var(--border-1);
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+
+.sum > div b {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ty-ink-head);
+}
+
+#login {
+  display: none;
+  max-width: 400px;
+  margin: 40px auto;
+  padding: 0 14px;
+}
+
+body[data-v="admin"][data-a="0"] #login {
+  display: block;
+}
+
+body[data-v="admin"][data-a="0"] main {
+  display: none;
+}
+
+#lgcard {
+  background: var(--layer-2);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  padding: 24px;
+  text-align: center;
+}
+
+#lgcard label {
+  display: block;
+  text-align: left;
+  font-size: 12.5px;
+  color: var(--ty-ink-muted);
+}
+
+#lgcard .pw {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+#lgcard .pw button {
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-2);
+  background: var(--layer-3);
+  color: var(--ink-1);
+  cursor: pointer;
+}
+
+#lgcard .go,
+.add {
+  width: 100%;
+  background: var(--blue-gov);
+  border: 0;
+  border-radius: 6px;
+  padding: 10px;
+  color: #fff;
+  font: 600 13.5px var(--font-head);
+  cursor: pointer;
+}
+
+#lgcard .go:hover,
+.add:hover {
+  background: #1d4ed8;
+}
+
+.lgf {
+  margin-top: 12px;
+  font-size: 12.5px;
+}
+
+.lgf a {
+  color: var(--blue);
+  cursor: pointer;
+}
+
+#lgmsg {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--red);
+}
+
+.adbar {
+  background: var(--layer-2);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.adbar div {
+  flex: 1;
+}
+
+.adbar small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ty-ink-muted);
+}
+
+.adbar button {
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.f,
+.sf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sf .w2,
+.btns {
+  grid-column: 1 / -1;
+}
+
+.btns {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.btns button {
+  border-radius: 6px;
+  border: 1px solid var(--border-2);
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+dialog {
+  background: var(--layer-2);
+  color: var(--ty-ink-body);
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  padding: 20px;
+  max-width: 460px;
+  width: calc(100% - 28px);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  background: var(--layer-3);
+  border: 1px solid var(--blue);
+  color: var(--ty-ink-head);
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 2000;
+}
+
+#toast.on {
+  opacity: 1;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 1400px) {
+  header {
+    gap: 10px;
+    padding: 8px 14px;
+  }
+  header .brand b {
+    font-size: 14px;
+  }
+  header .hdr-kpis {
+    gap: 6px;
+  }
+  header .hk {
+    padding: 4px 8px;
+    min-width: 72px;
+  }
+  header .hk b {
+    font-size: 13px;
+  }
+  header .hotlines {
+    font-size: 10.5px;
+    padding: 5px 8px;
+  }
+}
+
+@media (max-width: 1180px) {
+  header .hotlines {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  header .hdr-kpis,
+  header .loc-pill {
+    display: none;
+  }
+  body[data-v="all"] main,
+  body[data-v="map"] main,
+  main {
+    grid-template-columns: 1fr;
+    height: auto;
+    overflow: visible;
+  }
+  .map-panel .map {
+    height: 506px;
+    min-height: 460px;
+  }
+  body[data-v="map"] .card.pn.m.ml {
+    height: auto;
+  }
+  body[data-v="map"] #lvl {
+    max-height: 420px;
+  }
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .leg {
+    font-size: 10px;
+    gap: 7px;
+    padding: 4px 8px;
+  }
+  .leaflet-container .leaflet-control-attribution {
+    font-size: 9px !important;
+    max-width: 48vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .f,
+  .sf {
+    grid-template-columns: 1fr;
+  }
 }
