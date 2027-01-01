@@ -166,11 +166,221 @@ function delSup(i){if(confirm("ลบ "+supplies[i][0]+"?")){supplies.splice(i,1
 var T={ok:["มีที่ว่าง","p-ok"],full:["เต็มแล้ว","p-full"]},U={ok:["มีสินค้า","p-ok"],lim:["จำกัด","p-lim"],out:["หมด","p-full"]};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
-/* ===== แผนที่จริงกรุงเทพมหานคร (Leaflet + OpenStreetMap) ===== */
-var lmapObj=null,lyrAlerts=null,lyrPlaces=null,bkkCenter=[13.7563,100.5018],areaMarkers=[];
+/* ===== แผนที่จริงกรุงเทพมหานคร (Leaflet + ขอบเขตสีตามเขต + Cluster/Spiderfy หมุดเสบียง/พักพิง) ===== */
+var lmapObj=null,lyrAlerts=null,lyrDistLabels=null,lyrPlaces=null,bkkCenter=[13.7563,100.5018],areaMarkers=[];
 var bkkBounds=[[13.40,100.25],[14.05,101.00]];
+
+/* รายชื่อทั้ง 50 เขตในกรุงเทพมหานคร (เรียงยาว→สั้น กัน "วัฒนา" ทับ "ทวีวัฒนา") */
+var BKK_DISTRICTS=[
+ "พระนคร","ดุสิต","หนองจอก","บางรัก","บางเขน",
+ "บางกะปิ","ปทุมวัน","ป้อมปราบศัตรูพ่าย","พระโขนง","มีนบุรี",
+ "ลาดกระบัง","ยานนาวา","สัมพันธวงศ์","พญาไท","ธนบุรี",
+ "บางกอกใหญ่","ห้วยขวาง","คลองสาน","ตลิ่งชัน","บางกอกน้อย",
+ "บางขุนเทียน","ภาษีเจริญ","หนองแขม","ราษฎร์บูรณะ","บางพลัด",
+ "ดินแดง","บึงกุ่ม","สาทร","บางซื่อ","จตุจักร",
+ "บางคอแหลม","ประเวศ","คลองเตย","สวนหลวง","จอมทอง",
+ "ดอนเมือง","ราชเทวี","ลาดพร้าว","วัฒนา","บางแค",
+ "หลักสี่","สายไหม","คันนายาว","สะพานสูง","วังทองหลาง",
+ "คลองสามวา","บางนา","ทวีวัฒนา","ทุ่งครุ","บางบอน"
+].sort(function(a,b){return b.length-a.length});
+
+var DIST_CACHE_KEY="bkk_dist_geo_v1";
+var distGeoCache={},distGeoState={},distRevMap={},distQueue=[],distBusy=false,distTimer=null;
+var activeSpiderKey=null,lastPlacesSig="";
+var ZONE_STYLE={
+ r:{color:"#ef4444",fillColor:"#ef4444",fillOpacity:0.38,weight:2.4,hovOpacity:0.55},
+ w:{color:"#f59e0b",fillColor:"#f59e0b",fillOpacity:0.34,weight:2.4,hovOpacity:0.52},
+ s:{color:"#10b981",fillColor:"#10b981",fillOpacity:0.26,weight:2.0,hovOpacity:0.44}
+};
+var SEV_ORD={r:3,w:2,s:1};
+
+/* โหลดแคชขอบเขตเขตจาก localStorage เพื่อไม่ต้องเรียกซ้ำทุกครั้ง */
+try{
+ var _dc=JSON.parse(localStorage.getItem(DIST_CACHE_KEY)||"{}");
+ if(_dc&&typeof _dc==="object"){
+  Object.keys(_dc).forEach(function(k){
+   if(_dc[k]&&(_dc[k].type==="Polygon"||_dc[k].type==="MultiPolygon")&&Array.isArray(_dc[k].coordinates)){
+    distGeoCache[k]=_dc[k];
+   }
+  });
+ }
+}catch(e){}
+
+function saveDistCache(){
+ try{localStorage.setItem(DIST_CACHE_KEY,JSON.stringify(distGeoCache))}catch(e){}
+}
+
+function isValidCoord(lat,lng){
+ if(lat===null||lat===undefined||lat===""||lng===null||lng===undefined||lng==="")return false;
+ var a=Number(lat),b=Number(lng);
+ if(!isFinite(a)||!isFinite(b))return false;
+ if(a===0&&b===0)return false;
+ return true;
+}
+
+function injectMapEnhCss(){
+ if(document.getElementById("map-enh-css"))return;
+ var st=document.createElement("style");
+ st.id="map-enh-css";
+ st.textContent=[
+  ".bkk-dist-tip{background:rgba(15,23,42,.92)!important;color:#f8fafc!important;border:1px solid rgba(148,163,184,.35)!important;border-radius:7px!important;padding:5px 9px!important;font:600 12px/1.35 'IBM Plex Sans Thai',sans-serif!important;box-shadow:0 6px 18px rgba(0,0,0,.35)!important}",
+  ".bkk-dist-tip::before{display:none!important}",
+  ".dist-lbl{display:inline-flex;align-items:center;gap:5px;width:max-content;padding:2px 8px;border-radius:999px;background:rgba(11,17,32,.78);border:1px solid var(--c,#f59e0b);color:#f8fafc;font:600 11px/1.25 'IBM Plex Sans Thai',sans-serif;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.45);transform:translate(-50%,-50%);pointer-events:none}",
+  ".dist-lbl i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c,#f59e0b);flex:0 0 7px}",
+  ".bkk-cluster{display:flex;align-items:center;justify-content:center;border-radius:50%;font:700 13px/1 'IBM Plex Sans Thai',sans-serif;color:#fff;border:2.5px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.48),0 0 0 5px var(--ring,rgba(56,189,248,.28));cursor:pointer;transition:transform .15s ease}",
+  ".bkk-cluster:hover{transform:scale(1.12)}",
+  ".bkk-cluster.is-sh{background:linear-gradient(135deg,#10b981,#047857);--ring:rgba(16,185,129,.32)}",
+  ".bkk-cluster.is-sp{background:linear-gradient(135deg,#0ea5e9,#0369a1);--ring:rgba(14,165,233,.32)}",
+  ".bkk-cluster.is-mix{background:linear-gradient(135deg,#10b981 0%,#0284c7 100%);--ring:rgba(56,189,248,.34)}",
+  ".bkk-spider-anchor{display:block;width:10px;height:10px;border-radius:50%;background:#38bdf8;border:2px solid #fff;box-shadow:0 0 0 3px rgba(56,189,248,.3)}"
+ ].join("\n");
+ document.head.appendChild(st);
+}
+
+function extractDistrictName(text){
+ var s=String(text||"").replace(/กรุงเทพมหานคร|กทม\.?|Bangkok/gi," ").trim();
+ if(!s)return null;
+ /* 1) จับคำว่า "เขต..." โดยตรงก่อน เช่น "ซอยเพชรเกษม 63 เขตบางแค" */
+ var m=s.match(/เขต\s*([ก-๎]+)/);
+ if(m&&m[1]){
+  for(var i=0;i<BKK_DISTRICTS.length;i++){
+   if(m[1].indexOf(BKK_DISTRICTS[i])===0||BKK_DISTRICTS[i]===m[1])return BKK_DISTRICTS[i];
+  }
+ }
+ /* 2) ถ้าไม่ได้พิมพ์คำว่า "เขต" ให้เทียบชื่อทั้ง 50 เขต */
+ for(var j=0;j<BKK_DISTRICTS.length;j++){
+  if(s.indexOf(BKK_DISTRICTS[j])>-1)return BKK_DISTRICTS[j];
+ }
+ return null;
+}
+
+function geoBoundsInfo(gj){
+ if(!gj||!gj.coordinates)return null;
+ var minLat=999,maxLat=-999,minLng=999,maxLng=-999;
+ function walk(c){
+  if(!Array.isArray(c)||!c.length)return;
+  if(typeof c[0]==="number"&&typeof c[1]==="number"){
+   var lng=c[0],lat=c[1];
+   if(lat<minLat)minLat=lat;if(lat>maxLat)maxLat=lat;
+   if(lng<minLng)minLng=lng;if(lng>maxLng)maxLng=lng;
+  }else{
+   for(var i=0;i<c.length;i++)walk(c[i]);
+  }
+ }
+ walk(gj.coordinates);
+ if(minLat>maxLat)return null;
+ return{
+  minLat:minLat,maxLat:maxLat,minLng:minLng,maxLng:maxLng,
+  latSpan:maxLat-minLat,lngSpan:maxLng-minLng,
+  cLat:(minLat+maxLat)/2,cLng:(minLng+maxLng)/2
+ };
+}
+
+function isValidDistrictGeo(gj){
+ if(!gj||(gj.type!=="Polygon"&&gj.type!=="MultiPolygon"))return false;
+ var b=geoBoundsInfo(gj);
+ if(!b)return false;
+ if(b.cLat<13.45||b.cLat>14.00||b.cLng<100.28||b.cLng>101.00)return false;
+ var maxSpan=Math.max(b.latSpan,b.lngSpan);
+ /* กันเคสเผลอได้กรอบทั้งจังหวัด กทม. (>0.35°) หรืออาคาร/ซอยเล็กเกินไป (<0.006°) */
+ if(maxSpan>0.35||maxSpan<0.006)return false;
+ return true;
+}
+
+function pickBestDistrictGeo(list,distName){
+ if(!Array.isArray(list)||!list.length)return null;
+ var best=null,bestScore=-999;
+ list.forEach(function(item){
+  if(!item||!isValidDistrictGeo(item.geojson))return;
+  var sc=0,dn=String(item.display_name||""),addr=item.address||{};
+  var target="เขต"+distName;
+  if(item.class==="boundary"&&item.type==="administrative")sc+=12;
+  else if(item.class==="boundary"||item.type==="administrative")sc+=6;
+  if(dn.indexOf(target)===0)sc+=10;
+  else if(dn.indexOf(target)>-1)sc+=4;
+  if(addr.city_district===target||addr.district===target||addr.county===target)sc+=8;
+  else if(addr.city_district===distName||addr.district===distName||addr.county===distName)sc+=4;
+  if(item.addresstype==="city_district"||item.addresstype==="district"||item.addresstype==="county")sc+=6;
+  /* ลดคะแนนถ้าเป็นแขวง (subdistrict) หรือกรอบทั้งจังหวัด */
+  if(dn.indexOf("แขวง")===0)sc-=14;
+  if(dn.indexOf("กรุงเทพมหานคร")===0)sc-=16;
+  var b=geoBoundsInfo(item.geojson),sp=b?Math.max(b.latSpan,b.lngSpan):0;
+  if(sp>=0.010&&sp<=0.32)sc+=3;
+  if(sc>bestScore){bestScore=sc;best=item.geojson;}
+ });
+ return bestScore>=0?best:null;
+}
+
+function queueDistrictLookup(job){
+ var key=job.type==="name"?("n:"+job.name):("r:"+job.revKey);
+ if(distGeoState[key]==="pending"||distGeoState[key]==="done")return;
+ if(distGeoState[key]&&typeof distGeoState[key]==="number"&&Date.now()<distGeoState[key])return;
+ distGeoState[key]="pending";
+ distQueue.push(job);
+ pumpDistrictQueue(false);
+}
+
+function pumpDistrictQueue(immediate){
+ if(distBusy||!distQueue.length)return;
+ var delay=immediate?0:1600;
+ if(distTimer)return;
+ distTimer=setTimeout(function(){
+  distTimer=null;
+  if(!distQueue.length)return;
+  var job=distQueue.shift();
+  var key=job.type==="name"?("n:"+job.name):("r:"+job.revKey);
+  distBusy=true;
+
+  var done=function(){
+   distBusy=false;
+   if(distQueue.length)pumpDistrictQueue(false);
+  };
+
+  if(job.type==="name"){
+   var q1="https://nominatim.openstreetmap.org/search?q="+encodeURIComponent("เขต"+job.name+" กรุงเทพมหานคร")+"&countrycodes=th&polygon_geojson=1&format=jsonv2&limit=6&addressdetails=1";
+   var q2="https://nominatim.openstreetmap.org/search?q="+encodeURIComponent("เขต"+job.name)+"&countrycodes=th&viewbox=100.25,14.05,101.00,13.40&bounded=1&polygon_geojson=1&format=jsonv2&limit=6&addressdetails=1";
+   fetch(q1).then(function(r){return r.json()}).then(function(d){
+    var g=pickBestDistrictGeo(d,job.name);
+    if(g){
+     distGeoCache[job.name]=g;distGeoState[key]="done";saveDistCache();renderDistrictZones();done();
+     return;
+    }
+    setTimeout(function(){
+     fetch(q2).then(function(r){return r.json()}).then(function(d2){
+      var g2=pickBestDistrictGeo(d2,job.name);
+      if(g2){distGeoCache[job.name]=g2;distGeoState[key]="done";saveDistCache();renderDistrictZones();}
+      else{distGeoState[key]=Date.now()+5*60*1000;}
+      done();
+     }).catch(function(){distGeoState[key]=Date.now()+5*60*1000;done();});
+    },1150);
+   }).catch(function(){distGeoState[key]=Date.now()+5*60*1000;done();});
+  }else{
+   var rv="https://nominatim.openstreetmap.org/reverse?lat="+job.lat.toFixed(5)+"&lon="+job.lng.toFixed(5)+"&zoom=10&polygon_geojson=1&format=jsonv2&addressdetails=1";
+   fetch(rv).then(function(r){return r.json()}).then(function(d){
+    var addr=(d&&d.address)||{};
+    var candText=addr.city_district||addr.district||addr.county||addr.suburb||(d&&d.display_name)||"";
+    var dName=extractDistrictName(candText);
+    if(dName){
+     distRevMap[job.revKey]=dName;
+     if(d&&d.geojson&&isValidDistrictGeo(d.geojson)&&String(d.display_name||"").indexOf("แขวง")!==0&&String(d.display_name||"").indexOf("กรุงเทพมหานคร")!==0){
+      distGeoCache[dName]=d.geojson;distGeoState["n:"+dName]="done";saveDistCache();
+     }else if(!distGeoCache[dName]){
+      queueDistrictLookup({type:"name",name:dName});
+     }
+     distGeoState[key]="done";
+     renderDistrictZones();
+    }else{
+     distGeoState[key]=Date.now()+5*60*1000;
+    }
+    done();
+   }).catch(function(){distGeoState[key]=Date.now()+5*60*1000;done();});
+  }
+ },delay);
+}
+
 function initRealMap(){
  if(lmapObj||typeof L==="undefined"||!document.getElementById("lmap"))return;
+ injectMapEnhCss();
  lmapObj=L.map("lmap",{
   zoomControl:false,
   attributionControl:false,
@@ -181,6 +391,18 @@ function initRealMap(){
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
   maxZoom:19
  }).addTo(lmapObj);
+
+ /* แยกชั้น (pane) ให้กรอบ กทม. อยู่ล่าง → พื้นที่สีรายเขตอยู่กลาง → ป้ายชื่อเขต → หมุดพักพิง/เสบียงอยู่บนสุด */
+ lmapObj.createPane("bkkFramePane");
+ lmapObj.getPane("bkkFramePane").style.zIndex=310;
+ lmapObj.getPane("bkkFramePane").style.pointerEvents="none";
+
+ lmapObj.createPane("alertZonePane");
+ lmapObj.getPane("alertZonePane").style.zIndex=345;
+
+ lmapObj.createPane("distLabelPane");
+ lmapObj.getPane("distLabelPane").style.zIndex=360;
+ lmapObj.getPane("distLabelPane").style.pointerEvents="none";
 
  var zc=document.querySelector(".zc");
  if(zc&&!document.getElementById("btnGps")){
@@ -202,79 +424,322 @@ function initRealMap(){
    if(g.type==="Polygon"){holes.push(g.coordinates[0])}
    else if(g.type==="MultiPolygon"){g.coordinates.forEach(function(p){holes.push(p[0])})}
    L.geoJSON({type:"Feature",geometry:{type:"Polygon",coordinates:[world].concat(holes)}},{
+    pane:"bkkFramePane",
     style:{fillColor:"#0b1b33",fillOpacity:0.45,color:"#38bdf8",weight:2.5,opacity:0.9},
     interactive:false
    }).addTo(lmapObj);
   }).catch(function(){});
 
  lyrAlerts=L.layerGroup().addTo(lmapObj);
+ lyrDistLabels=L.layerGroup().addTo(lmapObj);
  lyrPlaces=L.layerGroup().addTo(lmapObj);
  L.control.layers(null,{
-  "🚨 จุดเสี่ยงภัย/ระดับน้ำ":lyrAlerts,
+  "🚨 พื้นที่สีแจ้งเตือนรายเขต":lyrAlerts,
   "🏫 ศูนย์พักพิง & 🏪 จุดเสบียง":lyrPlaces
  },{position:"bottomright"}).addTo(lmapObj);
 
+ lmapObj.on("overlayadd",function(e){if(e.layer===lyrAlerts&&lyrDistLabels)lmapObj.addLayer(lyrDistLabels)});
+ lmapObj.on("overlayremove",function(e){if(e.layer===lyrAlerts&&lyrDistLabels)lmapObj.removeLayer(lyrDistLabels)});
+ lmapObj.on("zoomend",function(){activeSpiderKey=null;renderPlacesClustered();renderDistrictLabelVisibility();});
+ lmapObj.on("click",function(){if(activeSpiderKey){activeSpiderKey=null;renderPlacesClustered();}});
+
  if(userPos)updateUserPin();
 }
-function resetVB(){
- if(lmapObj){lmapObj.closePopup();lmapObj.setView(bkkCenter,11);}
+
+function renderDistrictLabelVisibility(){
+ if(!lmapObj||!lyrDistLabels)return;
+ var el=lmapObj.getPane("distLabelPane");
+ if(el)el.style.display=lmapObj.getZoom()>=10?"block":"none";
 }
+
+function resetVB(){
+ if(lmapObj){activeSpiderKey=null;lmapObj.closePopup();lmapObj.setView(bkkCenter,11);}
+}
+
 function showPop(i){
  if(!lmapObj||!areaMarkers[i])return;
- var p=areas[i];
- lmapObj.flyTo([p[1],p[2]],14,{duration:0.8});
- setTimeout(function(){if(areaMarkers[i])areaMarkers[i].openPopup()},850);
+ if(lyrAlerts&&!lmapObj.hasLayer(lyrAlerts))lmapObj.addLayer(lyrAlerts);
+ var ly=areaMarkers[i],b=null;
+ try{b=ly.getBounds?ly.getBounds():null}catch(e){}
+ if(b&&b.isValid()){
+  lmapObj.fitBounds(b,{padding:[60,60],maxZoom:13,animate:true});
+  setTimeout(function(){
+   if(areaMarkers[i]&&lmapObj.hasLayer(areaMarkers[i])){
+    areaMarkers[i].openPopup(b.getCenter());
+   }
+  },480);
+ }else{
+  var p=areas[i];
+  if(p&&isValidCoord(p[1],p[2]))lmapObj.flyTo([Number(p[1]),Number(p[2])],13,{duration:0.7});
+  setTimeout(function(){if(areaMarkers[i])areaMarkers[i].openPopup()},750);
+ }
 }
+
+function buildDistrictPopupHtml(distTitle,items,topLevel){
+ var c=RC[topLevel][0];
+ var body=items.map(function(o){
+  var p=o.p,pc=RC[p[3]][0];
+  var distLine=(userPos&&isValidCoord(p[1],p[2]))?('<div style="font-size:11.5px;color:#0284c7;font-weight:600;margin-top:2px">📏 ห่างจากคุณ '+calcKm(userPos.lat,userPos.lng,Number(p[1]),Number(p[2])).toFixed(1)+' กม.</div>'):'';
+  return'<div style="padding:6px 0;border-top:1px solid rgba(148,163,184,.25)">'
+   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:12.5px">'+esc(p[0])+'</b><span class="pill" style="background:'+pc+';font-size:10.5px;padding:1px 7px">'+RC[p[3]][1]+'</span></div>'
+   +(p[4]?'<div style="font-size:12px;margin:3px 0 2px;color:#445">'+esc(p[4])+'</div>':'')
+   +distLine+'</div>';
+ }).join("");
+ var first=items[0].p;
+ return'<div class="lp" style="min-width:210px"><b>📍 '+esc(distTitle)+'</b><span class="pill" style="background:'+c+'">'+RC[topLevel][1]+'</span>'
+  +body
+  +'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'
+  +'<button onclick="go(\'shelter\')">ดูศูนย์พักพิงใกล้เคียง</button>'
+  +'<a target="_blank" rel="noopener" href="'+esc(mapU(first[0],""))+'">🧭 นำทาง Google Maps</a>'
+  +'</div></div>';
+}
+
+function renderDistrictZones(){
+ if(!lmapObj||!lyrAlerts)return;
+ lyrAlerts.clearLayers();
+ if(lyrDistLabels)lyrDistLabels.clearLayers();
+ areaMarkers=[];
+
+ var byDist={},unmapped=[];
+ areas.forEach(function(p,i){
+  if(hid[p[3]])return;
+  if(!isValidCoord(p[1],p[2]))return;
+  var lat=Number(p[1]),lng=Number(p[2]);
+  var dName=extractDistrictName(p[0]);
+  var revKey=lat.toFixed(3)+","+lng.toFixed(3);
+  if(!dName&&distRevMap[revKey])dName=distRevMap[revKey];
+  if(dName){
+   if(!byDist[dName])byDist[dName]=[];
+   byDist[dName].push({p:p,i:i});
+   if(!distGeoCache[dName])queueDistrictLookup({type:"name",name:dName});
+  }else{
+   unmapped.push({p:p,i:i,revKey:revKey});
+   queueDistrictLookup({type:"reverse",revKey:revKey,lat:lat,lng:lng});
+  }
+ });
+
+ /* วาดเขตสีตามรูปทรงพื้นที่จริง (GeoJSON) หรือวงรัศมีชั่วคราวระหว่างรอโหลดขอบเขต */
+ Object.keys(byDist).forEach(function(dName){
+  var items=byDist[dName];
+  var topLevel="s";
+  items.forEach(function(o){if((SEV_ORD[o.p[3]]||0)>(SEV_ORD[topLevel]||0))topLevel=o.p[3];});
+  var zs=ZONE_STYLE[topLevel]||ZONE_STYLE.w;
+  var title="เขต"+dName;
+  var popupHtml=buildDistrictPopupHtml(title,items,topLevel);
+  var tipHtml=title+' · '+RC[topLevel][1]+(items.length>1?' ('+items.length+' รายงาน)':'');
+  var gj=distGeoCache[dName];
+  var ly=null,lblPos=null;
+
+  if(gj){
+   ly=L.geoJSON(gj,{
+    pane:"alertZonePane",
+    style:{color:zs.color,fillColor:zs.fillColor,fillOpacity:zs.fillOpacity,weight:zs.weight,opacity:0.95}
+   });
+   ly.on("mouseover",function(){ly.setStyle({fillOpacity:zs.hovOpacity,weight:zs.weight+1})});
+   ly.on("mouseout",function(){ly.setStyle({fillOpacity:zs.fillOpacity,weight:zs.weight})});
+   ly.bindTooltip(tipHtml,{sticky:true,direction:"top",className:"bkk-dist-tip"});
+   ly.bindPopup(popupHtml,{maxWidth:290});
+   ly.addTo(lyrAlerts);
+   var gb=ly.getBounds();
+   if(gb&&gb.isValid())lblPos=gb.getCenter();
+  }else{
+   /* รอโหลดขอบเขตจริงจาก OpenStreetMap: แสดงโซนวงกลมโปร่งแสงชั่วคราว */
+   var first=items[0].p;
+   lblPos=[Number(first[1]),Number(first[2])];
+   ly=L.circle(lblPos,{
+    pane:"alertZonePane",
+    radius:2200,
+    color:zs.color,
+    fillColor:zs.fillColor,
+    fillOpacity:0.25,
+    weight:2,
+    dashArray:"6 5"
+   });
+   ly.bindTooltip(tipHtml+" (กำลังโหลดขอบเขตจริง...)",{sticky:true,direction:"top",className:"bkk-dist-tip"});
+   ly.bindPopup(popupHtml,{maxWidth:290});
+   ly.addTo(lyrAlerts);
+  }
+
+  if(lblPos&&lyrDistLabels){
+   L.marker(lblPos,{
+    pane:"distLabelPane",
+    interactive:false,
+    icon:L.divIcon({className:"",html:'<span class="dist-lbl" style="--c:'+zs.color+'"><i></i>'+esc(dName)+'</span>',iconSize:[0,0],iconAnchor:[0,0]})
+   }).addTo(lyrDistLabels);
+  }
+
+  items.forEach(function(o){areaMarkers[o.i]=ly;});
+ });
+
+ /* รายการที่ยังไม่รู้ชื่อเขต (ระหว่างรอ Reverse Geocode) */
+ unmapped.forEach(function(o){
+  var p=o.p,zs=ZONE_STYLE[p[3]]||ZONE_STYLE.w;
+  var ly=L.circle([Number(p[1]),Number(p[2])],{
+   pane:"alertZonePane",
+   radius:2000,
+   color:zs.color,
+   fillColor:zs.fillColor,
+   fillOpacity:0.28,
+   weight:2,
+   dashArray:"6 5"
+  }).bindTooltip(esc(p[0])+" · "+RC[p[3]][1],{sticky:true,direction:"top",className:"bkk-dist-tip"})
+    .bindPopup(buildDistrictPopupHtml(p[0],[o],p[3]),{maxWidth:290})
+    .addTo(lyrAlerts);
+  areaMarkers[o.i]=ly;
+ });
+
+ renderDistrictLabelVisibility();
+}
+
+function buildPlaceItems(){
+ var list=[];
+ shelters.forEach(function(s,idx){
+  if(isValidCoord(s[4],s[5])){
+   list.push({
+    id:"sh"+idx,kind:"sh",lat:Number(s[4]),lng:Number(s[5]),icon:"🏫",color:"#2a9459",
+    title:"🏫 "+s[0],statusTxt:s[2]==="ok"?"มีที่ว่าง":"เต็มแล้ว",
+    statusCls:s[2]==="ok"?"p-ok":"p-full",sub:"📍 "+s[1],navUrl:mapU(s[0],s[1])
+   });
+  }
+ });
+ supplies.forEach(function(s,idx){
+  if(isValidCoord(s[6],s[7])){
+   var ic=s[3]||"🏪";
+   list.push({
+    id:"sp"+idx,kind:"sp",lat:Number(s[6]),lng:Number(s[7]),icon:ic,color:"#0f6f8c",
+    title:ic+" "+s[0],statusTxt:U[s[2]][0],
+    statusCls:U[s[2]][1],sub:"📦 "+s[1],navUrl:mapU(s[0],"")
+   });
+  }
+ });
+ return list;
+}
+
+function makePlaceMarker(item,latlng,isSpider){
+ var ic=L.divIcon({className:"",html:'<span class="pm" style="--c:'+item.color+'">'+esc(item.icon)+'</span>',iconSize:[32,32],iconAnchor:[16,16]});
+ var distLine=userPos?('<div style="font-size:12px;color:'+(item.kind==="sh"?"#059669":"#0284c7")+';font-weight:600;margin-bottom:4px">📏 ห่างจากคุณ '+calcKm(userPos.lat,userPos.lng,item.lat,item.lng).toFixed(1)+' กม.</div>'):'';
+ var spNote=isSpider?'<div style="font-size:11px;color:#64748b;margin-bottom:4px">📌 กางหมุดออกจากจุดพิกัดใกล้เคียงเพื่อเลือกดู</div>':'';
+ return L.marker(latlng,{icon:ic}).bindPopup(
+  '<div class="lp"><b>'+esc(item.title)+'</b><span class="pill '+item.statusCls+'">'+item.statusTxt+'</span>'+distLine+spNote+
+  '<div style="font-size:12px;margin-bottom:6px">'+esc(item.sub)+'</div>'+
+  '<a target="_blank" rel="noopener" href="'+esc(item.navUrl)+'">🧭 นำทาง Google Maps</a></div>'
+ );
+}
+
+function renderPlacesClustered(){
+ if(!lmapObj||!lyrPlaces)return;
+ lyrPlaces.clearLayers();
+ var items=buildPlaceItems();
+ if(!items.length)return;
+
+ var z=lmapObj.getZoom();
+ var thresh=z>=16?28:(z>=14?36:(z>=12?44:50));
+ var clusters=[];
+
+ items.forEach(function(it){
+  var pt=lmapObj.latLngToContainerPoint([it.lat,it.lng]);
+  var target=null;
+  for(var i=0;i<clusters.length;i++){
+   var c=clusters[i];
+   var dx=pt.x-c.cx,dy=pt.y-c.cy;
+   if((dx*dx+dy*dy)<=thresh*thresh){target=c;break;}
+  }
+  if(!target){
+   clusters.push({items:[it],latSum:it.lat,lngSum:it.lng,cx:pt.x,cy:pt.y,lat:it.lat,lng:it.lng});
+  }else{
+   target.items.push(it);
+   target.latSum+=it.lat;target.lngSum+=it.lng;
+   var n=target.items.length;
+   target.lat=target.latSum/n;target.lng=target.lngSum/n;
+   var np=lmapObj.latLngToContainerPoint([target.lat,target.lng]);
+   target.cx=np.x;target.cy=np.y;
+  }
+ });
+
+ clusters.forEach(function(c){
+  if(c.items.length===1){
+   var it=c.items[0];
+   makePlaceMarker(it,[it.lat,it.lng],false).addTo(lyrPlaces);
+   return;
+  }
+
+  var key=c.items.map(function(x){return x.id}).sort().join(",");
+  var maxSpreadM=0;
+  c.items.forEach(function(x){
+   var m=calcKm(c.lat,c.lng,x.lat,x.lng)*1000;
+   if(m>maxSpreadM)maxSpreadM=m;
+  });
+
+  var shouldSpider=(activeSpiderKey===key)||(z>=16&&maxSpreadM<=180&&c.items.length<=24);
+  if(shouldSpider){
+   var centerPt=lmapObj.latLngToContainerPoint([c.lat,c.lng]);
+   var count=c.items.length;
+   /* วาดจุดอ้างอิงพิกัดจริงตรงกลาง */
+   L.marker([c.lat,c.lng],{
+    interactive:false,
+    icon:L.divIcon({className:"",html:'<span class="bkk-spider-anchor"></span>',iconSize:[10,10],iconAnchor:[5,5]})
+   }).addTo(lyrPlaces);
+
+   var angle=0;
+   c.items.forEach(function(it,idx){
+    var r,th;
+    if(count<=8){
+     r=Math.max(48,Math.ceil((count*40)/(2*Math.PI)));
+     th=(2*Math.PI*idx)/count - Math.PI/2;
+    }else{
+     r=42+idx*4.5;
+     if(idx>0)angle+=42/r;
+     th=angle;
+    }
+    var spLatLng=lmapObj.containerPointToLatLng([centerPt.x+r*Math.cos(th),centerPt.y+r*Math.sin(th)]);
+    L.polyline([[c.lat,c.lng],spLatLng],{color:"rgba(148,163,184,.72)",weight:1.4,dashArray:"3 3",interactive:false}).addTo(lyrPlaces);
+    makePlaceMarker(it,spLatLng,true).addTo(lyrPlaces);
+   });
+   return;
+  }
+
+  var shN=0,spN=0;
+  c.items.forEach(function(x){if(x.kind==="sh")shN++;else spN++;});
+  var cls=spN===0?"is-sh":(shN===0?"is-sp":"is-mix");
+  var sz=c.items.length>=15?44:(c.items.length>=6?38:34);
+  var tip="รวม "+c.items.length+" จุด";
+  if(shN>0&&spN>0)tip+=" (พักพิง "+shN+" · เสบียง "+spN+")";
+  else if(shN>0)tip+=" (ศูนย์พักพิง)";
+  else tip+=" (จุดเสบียง)";
+  tip+=" — คลิกเพื่อขยาย/กางหมุด";
+
+  var mk=L.marker([c.lat,c.lng],{
+   zIndexOffset:400,
+   icon:L.divIcon({className:"",html:'<div class="bkk-cluster '+cls+'" style="width:'+sz+'px;height:'+sz+'px">'+c.items.length+'</div>',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]})
+  }).bindTooltip(tip,{direction:"top",className:"bkk-dist-tip"});
+
+  mk.on("click",function(ev){
+   L.DomEvent.stopPropagation(ev);
+   if(maxSpreadM>150&&z<15){
+    var b=L.latLngBounds(c.items.map(function(x){return[x.lat,x.lng]}));
+    lmapObj.fitBounds(b,{padding:[80,80],maxZoom:16});
+   }else{
+    activeSpiderKey=(activeSpiderKey===key)?null:key;
+    renderPlacesClustered();
+   }
+  });
+  mk.addTo(lyrPlaces);
+ });
+}
+
 function renderRealPins(){
  initRealMap();
  if(!lmapObj)return;
- lyrAlerts.clearLayers();
- lyrPlaces.clearLayers();
- areaMarkers=[];
  if(userPos)updateUserPin();
+ renderDistrictZones();
 
- areas.forEach(function(p,i){
-  if(hid[p[3]])return;
-  var c=RC[p[3]][0];
-  var ic=L.divIcon({className:"",html:'<span class="mk '+p[3]+'" style="--c:'+c+'"><i></i></span>',iconSize:[26,26],iconAnchor:[13,13]});
-  var distLine=userPos?('<div style="font-size:12px;color:#0284c7;font-weight:600;margin-bottom:4px">📏 ห่างจากคุณ '+calcKm(userPos.lat,userPos.lng,Number(p[1]),Number(p[2])).toFixed(1)+' กม.</div>'):'';
-  var mk=L.marker([p[1],p[2]],{icon:ic}).bindPopup(
-   '<div class="lp"><b>📍 '+esc(p[0])+'</b><span class="pill" style="background:'+c+'">'+RC[p[3]][1]+'</span>'+distLine+
-   (p[4]?'<div style="font-size:12px;margin:4px 0 8px;color:#445">'+esc(p[4])+'</div>':'')+
-   '<button onclick="go(\'shelter\')">ดูศูนย์พักพิงใกล้เคียง</button>'+
-   '<a target="_blank" rel="noopener" href="'+mapU(p[0],"")+'">🧭 นำทาง Google Maps</a></div>'
-  );
-  mk.addTo(lyrAlerts);
-  areaMarkers[i]=mk;
- });
+ var sig=buildPlaceItems().map(function(x){return x.id+":"+x.lat.toFixed(4)+","+x.lng.toFixed(4)}).join("|");
+ if(sig!==lastPlacesSig){activeSpiderKey=null;lastPlacesSig=sig;}
+ renderPlacesClustered();
 
- shelters.forEach(function(s){
-  var lat=s[4],lng=s[5];
-  if(!isNaN(lat)&&!isNaN(lng)){
-   var ic=L.divIcon({className:"",html:'<span class="pm" style="--c:#2a9459">🏫</span>',iconSize:[32,32],iconAnchor:[16,16]});
-   var distLine=userPos?('<div style="font-size:12px;color:#059669;font-weight:600;margin-bottom:4px">📏 ห่างจากคุณ '+calcKm(userPos.lat,userPos.lng,Number(lat),Number(lng)).toFixed(1)+' กม.</div>'):'';
-   L.marker([lat,lng],{icon:ic}).bindPopup(
-    '<div class="lp"><b>🏫 '+esc(s[0])+'</b><span class="pill '+(s[2]==="ok"?"p-ok":"p-full")+'">'+(s[2]==="ok"?"มีที่ว่าง":"เต็มแล้ว")+'</span>'+distLine+
-    '<div style="font-size:12px;margin-bottom:6px">📍 '+esc(s[1])+'</div>'+
-    '<a target="_blank" rel="noopener" href="'+mapU(s[0],s[1])+'">🧭 นำทาง Google Maps</a></div>'
-   ).addTo(lyrPlaces);
-  }
- });
-
- supplies.forEach(function(s){
-  var lat=s[6],lng=s[7];
-  if(!isNaN(lat)&&!isNaN(lng)){
-   var ic=L.divIcon({className:"",html:'<span class="pm" style="--c:#0f6f8c">'+esc(s[3]||"🏪")+'</span>',iconSize:[32,32],iconAnchor:[16,16]});
-   var distLine=userPos?('<div style="font-size:12px;color:#0284c7;font-weight:600;margin-bottom:4px">📏 ห่างจากคุณ '+calcKm(userPos.lat,userPos.lng,Number(lat),Number(lng)).toFixed(1)+' กม.</div>'):'';
-   L.marker([lat,lng],{icon:ic}).bindPopup(
-    '<div class="lp"><b>'+esc(s[3]||"🏪")+' '+esc(s[0])+'</b><span class="pill '+U[s[2]][1]+'">'+U[s[2]][0]+'</span>'+distLine+
-    '<div style="font-size:12px;margin-bottom:6px">📦 '+esc(s[1])+'</div>'+
-    '<a target="_blank" rel="noopener" href="'+mapU(s[0],"")+'">🧭 นำทาง Google Maps</a></div>'
-   ).addTo(lyrPlaces);
-  }
- });
  setTimeout(function(){lmapObj.invalidateSize()},150);
 }
+
 function drawMap(){
  renderRealPins();drawLv();drawSol();
  var ord={r:0,w:1,s:2},rows=[];areas.forEach(function(p,i){if(!hid[p[3]])rows.push([i,p[3]])});rows.sort(function(a,b){return ord[a[1]]-ord[b[1]]});
@@ -484,20 +949,17 @@ document.getElementById("lvl").onclick=function(e){var b=e.target.closest("butto
  d.tabIndex=0;d.setAttribute("role","button");d.insertAdjacentHTML("beforeend",'<span class="sg">'+t+'</span>');d.onclick=f;d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}});
 draw();
 
-function ssm(){return{new:["รอตรวจสอบ","p-lim"],prog:["กำลังดำเนินการ","p-prog"],fwd:["ส่งต่อหน่วยงานแล้ว · รอยืนยัน","p-ok"],done:["เจ้าหน้าที่ยืนยันช่วยเหลือแล้ว","p-ok"],spam:["แจ้งเท็จ / ก่อกวน","p-full"]}}
-function drawSol(){var S=ssm();sol.innerHTML=reqs.map(function(r,i){var s=S[r[5]||"fwd"]||S.new;var locShort=r[1].replace(/\s*\|\s*https:\/\/(?:maps\.google\.com\/|www\.google\.com\/maps)\?q=[^\s]+/i,"");return'<div class="row sr" role="button" tabindex="0" data-i="'+i+'"><div class="sosi">SOS</div><div class="t"><b>'+esc(r[0])+'</b><small>'+esc(locShort)+'</small></div><small>'+r[2]+' น.</small><span class="pill '+s[1]+'">'+s[0]+'</span><span class="ch">›</span></div>'}).join("")||'<div class="empty">ยังไม่มีคำขอ</div>'}
+function ssm(){return{new:["รอตรวจสอบ","p-lim"],prog:["กำลังดำเนินการ","p-prog"],fwd:["ส่งต่อหน่วยงานแล้ว · รอยืนยัน","p-ok"],done:["เจ้าหน้าที่ยืนยันช่วยเหลือแล้ว","p-ok"]}}
+function drawSol(){var S=ssm();sol.innerHTML=reqs.map(function(r,i){var s=S[r[5]||"fwd"];return'<div class="row sr" role="button" tabindex="0" data-i="'+i+'"><div class="sosi">SOS</div><div class="t"><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div><small>'+r[2]+' น.</small><span class="pill '+s[1]+'">'+s[0]+'</span><span class="ch">›</span></div>'}).join("")||'<div class="empty">ยังไม่มีคำขอ</div>'}
 var sdlg=document.createElement("dialog");sdlg.id="sdt";document.body.appendChild(sdlg);
 function cpT(t){try{navigator.clipboard.writeText(t).then(function(){toast("📋 คัดลอกข้อความแจ้งเหตุแล้ว")},function(){toast("คัดลอกไม่สำเร็จ")})}catch(e){toast("คัดลอกไม่สำเร็จ")}}
 function sosTxt(r){return"แจ้งขอความช่วยเหลือ (น้ำท่วม กทม.)\n"+r[0]+"\nเบอร์โทร: "+(r[3]||"-")+"\n"+r[1]+"\nรายละเอียด: "+(r[4]||"-")+"\nเวลา: "+r[2]+" น."}
-function openSos(i){var r=reqs[i],s=ssm()[r[5]||"fwd"]||ssm().new,loc=r[1].replace(/^พิกัด:\s*/,""),nm=r[0].replace(/^ขอความช่วยเหลือจาก\s*/,"")||r[0];
- var mm=loc.match(/https:\/\/(?:maps\.google\.com\/|www\.google\.com\/maps)\?q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
- var locClean=loc.replace(/\s*\|\s*https:\/\/(?:maps\.google\.com\/|www\.google\.com\/maps)\?q=[^\s]+/i,"");
- var mapLk=mm?'<br><a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+mm[1]+','+mm[2]+'" style="color:var(--blue);font-weight:600">เปิดหมุดนำทาง Google Maps ↗</a>':'';
- sdlg.innerHTML='<h3>🚨 สถานะการประสานงาน SOS</h3><span class="pill '+s[1]+'" style="display:inline-block;margin-bottom:12px">'+s[0]+'</span><dl class="dl"><dt>ผู้ขอ</dt><dd>'+esc(nm)+'</dd><dt>เบอร์โทร</dt><dd>'+(r[3]?'<a href="tel:'+esc(r[3])+'" style="color:var(--blue);font-weight:600">'+esc(r[3])+'</a>':'-')+'</dd><dt>พิกัด</dt><dd>'+esc(locClean)+mapLk+'</dd><dt>รายละเอียด</dt><dd style="white-space:pre-line">'+esc(r[4]||"-")+'</dd><dt>เวลา</dt><dd>'+r[2]+' น.</dd></dl>'+
- '<div class="bot-box" style="font-size:13.5px"><b>สถานะปัจจุบัน:</b> บันทึกข้อมูลคำขอในระบบแล้ว กรุณารอเจ้าหน้าที่โทรตรวจสอบตามหมายเลขโทรศัพท์ที่ระบุ (เหตุเร่งด่วนโทร 1555 / 1784 / 1669)</div>'+
- (authed?'<div class="ag"><b>อัปเดตสถานะ (สำหรับเจ้าหน้าที่)</b><button data-a="fwd">✅ ยืนยันรับเรื่องและส่งต่อแล้ว</button><button data-a="done">✅ ปิดเคส · ช่วยเหลือเรียบร้อยแล้ว</button><button data-a="spam" style="color:#f87171;border-color:rgba(239,68,68,0.45)">⛔ ทำเครื่องหมายแจ้งเท็จ / ก่อกวน</button></div>':'')+
+function openSos(i){var r=reqs[i],s=ssm()[r[5]||"fwd"],loc=r[1].replace(/^พิกัด:\s*/,""),nm=r[0].replace(/^ขอความช่วยเหลือจาก\s*/,"")||r[0];
+ sdlg.innerHTML='<h3>🚨 สถานะการประสานงาน SOS</h3><span class="pill '+s[1]+'" style="display:inline-block;margin-bottom:12px">'+s[0]+'</span><dl class="dl"><dt>ผู้ขอ</dt><dd>'+esc(nm)+'</dd><dt>เบอร์โทร</dt><dd>'+(r[3]?'<a href="tel:'+esc(r[3])+'" style="color:var(--blue);font-weight:600">'+esc(r[3])+'</a>':'-')+'</dd><dt>พิกัด</dt><dd>'+esc(loc)+'</dd><dt>รายละเอียด</dt><dd>'+esc(r[4]||"-")+'</dd><dt>เวลา</dt><dd>'+r[2]+' น.</dd></dl>'+
+ '<div class="bot-box" style="font-size:13.5px"><b>สถานะปัจจุบัน:</b> ระบบได้ส่งชุดข้อมูลคำขอไปยังห้องประสานงานฉุกเฉินเรียบร้อยแล้ว คุณไม่ต้องดำเนินการใดๆ เพิ่มเติม กรุณารอเจ้าหน้าที่ติดต่อกลับตามเบอร์โทรศัพท์ที่ให้ไว้</div>'+
+ (authed?'<div class="ag"><b>อัปเดตสถานะ (สำหรับเจ้าหน้าที่)</b><button data-a="fwd">✅ ยืนยันรับเรื่องและส่งต่อแล้ว</button><button data-a="done">✅ ปิดเคส · ช่วยเหลือเรียบร้อยแล้ว</button></div>':'')+
  '<div class="btns" style="margin-top:12px"><button data-a="x" style="background:var(--soft);color:var(--ink)">ปิดหน้าต่าง</button></div>';
- sdlg.onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var a=b.dataset.a;if(a==="x")sdlg.close();else{r[5]=a;if(window.dbSetSos)dbSetSos(r,a);draw();openSos(i);toast(a==="spam"?"⛔ ทำเครื่องหมายแจ้งเท็จ / ก่อกวนแล้ว":"✅ อัปเดตสถานะเรียบร้อยแล้ว")}};
+ sdlg.onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var a=b.dataset.a;if(a==="x")sdlg.close();else{r[5]=a;if(window.dbSetSos)dbSetSos(r,a);draw();openSos(i);toast("✅ อัปเดตสถานะเรียบร้อยแล้ว")}};
  if(!sdlg.open)sdlg.showModal()}
 sol.onclick=function(e){var r=e.target.closest(".sr");if(r)openSos(+r.dataset.i)};
 sol.onkeydown=function(e){var r=e.target.closest(".sr");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSos(+r.dataset.i)}};
