@@ -196,10 +196,299 @@
 </div>
 
 <div id="toast"></div>
-<dialog id="sos"><h3>แจ้งขอความช่วยเหลือฉุกเฉิน (SOS)</h3>
-  <label>ชื่อ-นามสกุลผู้ติดต่อ<input id="fn" placeholder="ระบุชื่อ-นามสกุล"></label><label>หมายเลขโทรศัพท์<input id="fp" inputmode="tel" placeholder="08x-xxx-xxxx"></label>
-  <label>พิกัด / ที่อยู่ (เขตใน กทม.)<input id="fl" placeholder="เช่น ซอยลาดพร้าว 64 เขตวังทองหลาง กรุงเทพฯ"></label><label>รายละเอียดสถานการณ์<textarea id="fd" rows="3"></textarea></label>
-  <div class="btns"><button style="background:var(--soft);color:var(--ink)" onclick="sos.close()">ยกเลิก</button><button style="background:#dc2626;color:#fff" onclick="send()">ส่งคำขอความช่วยเหลือ</button></div>
+
+<style id="sos-enh-css">
+  #sos, #sosConfirm {
+    width: calc(100% - 24px) !important;
+    max-width: 500px !important;
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+    border-radius: 10px !important;
+    padding: 18px !important;
+    background: var(--layer-2, var(--card, #14213d)) !important;
+    color: var(--ink-1, var(--ink, #f8fafc)) !important;
+    border: 1px solid var(--border-2, rgba(148, 163, 184, 0.28)) !important;
+  }
+  html[data-theme="light"] #sos,
+  html[data-theme="light"] #sosConfirm {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+  #sos h3, #sosConfirm h3 {
+    margin: 0 0 10px;
+    font-size: 16.5px;
+    line-height: 1.35;
+  }
+  #sos label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  #sos .btns button,
+  #sosConfirm .btns button {
+    font-family: inherit;
+    padding: 9px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--border-2, rgba(148, 163, 184, 0.3));
+    cursor: pointer;
+  }
+  .sos-pin-box {
+    margin: 6px 0 10px;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--layer-3, rgba(15, 23, 42, 0.55));
+    border: 1px solid var(--border-2, rgba(148, 163, 184, 0.25));
+  }
+  html[data-theme="light"] .sos-pin-box {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+  .sos-pin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sos-btn-gps {
+    flex: 1 1 200px;
+    padding: 10px 12px !important;
+    border-radius: 7px !important;
+    border: 1px solid #38bdf8 !important;
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    font: 600 13px/1.3 inherit !important;
+    cursor: pointer;
+    margin: 0 !important;
+  }
+  .sos-btn-gps:hover { background: #0369a1 !important; }
+  .sos-btn-gps:disabled { opacity: 0.65; cursor: wait; }
+  .sos-btn-manual {
+    flex: 0 1 auto;
+    padding: 10px 12px !important;
+    border-radius: 7px !important;
+    border: 1px solid var(--border-2, rgba(148, 163, 184, 0.35)) !important;
+    background: var(--layer-1, rgba(15, 23, 42, 0.8)) !important;
+    color: var(--ink-1, var(--ink, #e2e8f0)) !important;
+    font: 500 12.5px/1.3 inherit !important;
+    cursor: pointer;
+    margin: 0 !important;
+  }
+  html[data-theme="light"] .sos-btn-manual {
+    background: #ffffff !important;
+    color: #1e293b !important;
+    border-color: #94a3b8 !important;
+  }
+  #sosPinStat {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-2, #cbd5e1);
+  }
+  html[data-theme="light"] #sosPinStat { color: #334155; }
+  #sosPinStat a { color: #38bdf8; text-decoration: underline; }
+  html[data-theme="light"] #sosPinStat a { color: #0284c7; }
+  #sosPinStat.ok { color: #34d399; }
+  html[data-theme="light"] #sosPinStat.ok { color: #047857; }
+  #sosPinStat.err { color: #fca5a5; }
+  html[data-theme="light"] #sosPinStat.err { color: #b91c1c; }
+  #sosMapWrap { margin-top: 8px; }
+  #sosMap {
+    width: 100%;
+    height: 190px;
+    border-radius: 8px;
+    border: 1px solid var(--border-2, rgba(148, 163, 184, 0.3));
+    overflow: hidden;
+    background: #0b1120;
+  }
+  html[data-theme="light"] #sosMap { background: #e2e8f0; }
+  html[data-theme="dark"] #sosMap .bkk-dark-tiles {
+    filter: invert(95%) hue-rotate(180deg) brightness(86%) contrast(88%) saturate(35%);
+  }
+  .sos-map-hint {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--ink-3, #94a3b8);
+  }
+  .sos-chk {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 9px 10px;
+    margin: 6px 0 8px !important;
+    border-radius: 7px;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    background: rgba(245, 158, 11, 0.08);
+    font-size: 12px !important;
+    line-height: 1.45;
+    cursor: pointer;
+  }
+  html[data-theme="light"] .sos-chk {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #78350f;
+  }
+  #sos input[type="checkbox"] {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    flex: 0 0 18px !important;
+    margin: 2px 0 0 !important;
+    padding: 0 !important;
+    accent-color: #dc2626;
+    cursor: pointer;
+  }
+  .sos-alert {
+    padding: 8px 10px;
+    margin: 6px 0 8px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    background: rgba(239, 68, 68, 0.14);
+    color: #fecaca;
+  }
+  html[data-theme="light"] .sos-alert {
+    background: #fef2f2;
+    border-color: #f87171;
+    color: #991b1b;
+  }
+  .sos-alert a { color: inherit; font-weight: 700; text-decoration: underline; }
+  .sos-hp {
+    position: absolute !important;
+    left: -9999px !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  .sos-sum-dl {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 6px 10px;
+    margin: 8px 0 12px;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    background: var(--layer-3, rgba(15, 23, 42, 0.55));
+    border: 1px solid var(--border-2, rgba(148, 163, 184, 0.25));
+  }
+  html[data-theme="light"] .sos-sum-dl {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+  .sos-sum-dl dt { font-weight: 600; color: var(--ink-3, #94a3b8); }
+  .sos-sum-dl dd { margin: 0; word-break: break-word; }
+  .sos-sum-dl a { color: #38bdf8; }
+  html[data-theme="light"] .sos-sum-dl a { color: #0284c7; }
+  .sos-code-box {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px dashed rgba(239, 68, 68, 0.55);
+    background: rgba(239, 68, 68, 0.08);
+    margin-bottom: 8px;
+  }
+  html[data-theme="light"] .sos-code-box { background: #fef2f2; }
+  .sos-code-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+  }
+  #scCode {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+    color: #38bdf8;
+    font: 700 20px/1.2 monospace;
+    letter-spacing: 0.22em;
+    user-select: none;
+  }
+  #scCodeIn {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.25em;
+    text-align: center;
+    margin-bottom: 0 !important;
+  }
+</style>
+
+<dialog id="sos">
+  <h3>แจ้งขอความช่วยเหลือฉุกเฉิน (SOS)</h3>
+  <div id="sosCooldown" class="sos-alert" hidden></div>
+
+  <label>ชื่อ-นามสกุลผู้ติดต่อ
+    <input id="fn" maxlength="80" autocomplete="name" placeholder="ระบุชื่อ-นามสกุล">
+  </label>
+  <label>หมายเลขโทรศัพท์ (สำหรับเจ้าหน้าที่โทรตรวจสอบ)
+    <input id="fp" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="เช่น 0812345678">
+  </label>
+
+  <label>พิกัดที่อยู่ปัจจุบัน</label>
+  <input id="fl" type="hidden">
+  <div class="sos-pin-box">
+    <div class="sos-pin-actions">
+      <button type="button" id="btnPinSos" class="sos-btn-gps" onclick="sosPinGps()">📍 กดปักหมุดตำแหน่งปัจจุบัน (GPS)</button>
+      <button type="button" class="sos-btn-manual" onclick="sosOpenManualMap()">เลือกบนแผนที่เอง</button>
+    </div>
+    <div id="sosPinStat">กดปุ่มด้านบนเพื่อปักหมุดตำแหน่งของคุณโดยอัตโนมัติ (ไม่ต้องพิมพ์พิกัด)</div>
+    <div id="sosMapWrap" hidden>
+      <div id="sosMap"></div>
+      <div class="sos-map-hint">แตะลงบนแผนที่หรือลากหมุดสีแดง เพื่อปรับตำแหน่งให้ตรงบ้านได้</div>
+    </div>
+  </div>
+
+  <label>จุดสังเกตเพิ่มเติม (ไม่บังคับ)
+    <input id="flNote" maxlength="120" placeholder="เช่น บ้านสีฟ้า ซอย 5 ชั้น 2 (เว้นว่างได้)">
+  </label>
+  <label>รายละเอียดสถานการณ์
+    <textarea id="fd" rows="3" maxlength="500" placeholder="เช่น ระดับน้ำ, จำนวนคน, มีผู้ป่วย/เด็ก/ผู้สูงอายุหรือไม่"></textarea>
+  </label>
+
+  <!-- Honeypot กันบอท (คนทั่วไปมองไม่เห็น) -->
+  <div class="sos-hp" aria-hidden="true">
+    <label>ห้ามกรอกช่องนี้<input id="fhp" type="text" tabindex="-1" autocomplete="off"></label>
+  </div>
+
+  <label class="sos-chk">
+    <input id="fverify" type="checkbox">
+    <span>ข้าพเจ้ายืนยันว่านี่คือเหตุฉุกเฉินจริง ไม่ใช่การแจ้งเท็จหรือก่อกวน ยินดีให้เจ้าหน้าที่โทรตรวจสอบ และรับทราบว่าการแจ้งเท็จอาจทำให้ผู้ประสบภัยจริงได้รับความช่วยเหลือล่าช้า</span>
+  </label>
+
+  <div id="sosErr" class="sos-alert" role="alert" hidden></div>
+
+  <div class="btns" style="margin-top:8px">
+    <button type="button" style="background:var(--soft,var(--layer-3));color:var(--ink,var(--ink-1))" onclick="sos.close()">ยกเลิก</button>
+    <button type="button" id="sosNextBtn" style="background:#dc2626;border-color:#dc2626;color:#fff;font-weight:600" onclick="send()">ตรวจสอบข้อมูลก่อนส่ง ›</button>
+  </div>
+</dialog>
+
+<dialog id="sosConfirm">
+  <h3>ตรวจสอบและยืนยันก่อนส่งคำขอ</h3>
+  <dl class="sos-sum-dl">
+    <dt>ผู้ติดต่อ</dt><dd id="scName"></dd>
+    <dt>เบอร์โทร</dt><dd id="scPhone"></dd>
+    <dt>พิกัดที่ปัก</dt><dd><span id="scLoc"></span><br><a id="scMapLink" href="#" target="_blank" rel="noopener">เปิดตรวจตำแหน่งบน Google Maps ↗</a></dd>
+    <dt>สถานการณ์</dt><dd id="scDetail"></dd>
+  </dl>
+  <div class="sos-code-box">
+    <div class="sos-code-row">
+      <span>พิมพ์รหัสยืนยัน 4 หลัก เพื่อป้องกันการกดพลาด/ก่อกวน:</span>
+      <b id="scCode">0000</b>
+    </div>
+    <input id="scCodeIn" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="กรอกเลข 4 หลักด้านบน" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmSendSos();}">
+  </div>
+  <div id="scErr" class="sos-alert" role="alert" hidden></div>
+  <div class="btns" style="margin-top:10px">
+    <button type="button" style="background:var(--soft,var(--layer-3));color:var(--ink,var(--ink-1))" onclick="backToSosForm()">← กลับไปแก้ไข</button>
+    <button type="button" id="scSubmitBtn" style="background:#dc2626;border-color:#dc2626;color:#fff;font-weight:600" onclick="confirmSendSos()">ยืนยันส่งคำขอฉุกเฉิน</button>
+  </div>
 </dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -272,6 +561,59 @@ window.tsd = function() {
       }
     }
   });
+})();
+
+/* แปะ data-tag / data-act ให้กรอบสีของแท็กสิ่งของและปุ่มนำทาง/คัดลอกทำงานร่วมกับ style.css */
+(function () {
+  function tagElements(root) {
+    if (!root || !root.querySelectorAll) return;
+
+    root.querySelectorAll('.fac span').forEach(function (el) {
+      var txt = (el.textContent || '').trim();
+      var tag = '';
+      if (txt.includes('อาหารแห้ง')) tag = 'dryfood';
+      else if (txt.includes('อาหาร')) tag = 'food';
+      else if (txt.includes('น้ำดื่ม') || txt.includes('น้ำเปล่า')) tag = 'water';
+      else if (txt.includes('ที่นอน') || txt.includes('เตียง')) tag = 'bed';
+      else if (txt.includes('พยาบาล') || txt.includes('แพทย์') || txt.includes('ยา') || txt.includes('เวชภัณฑ์')) tag = 'med';
+      else if (txt.includes('สัตว์เลี้ยง') || txt.includes('รับสัตว์')) tag = 'pet';
+      else if (txt.includes('ถุงยังชีพ') || txt.includes('ของใช้') || txt.includes('ผ้าอ้อม') || txt.includes('เสื้อผ้า')) tag = 'kit';
+
+      if (tag && el.getAttribute('data-tag') !== tag) {
+        el.setAttribute('data-tag', tag);
+      }
+    });
+
+    root.querySelectorAll('.act .mini:not(.d)').forEach(function (el) {
+      var txt = (el.textContent || '').trim();
+      var act = '';
+      if (txt.includes('นำทาง')) act = 'nav';
+      else if (txt.includes('คัดลอก')) act = 'copy';
+
+      if (act && el.getAttribute('data-act') !== act) {
+        el.setAttribute('data-act', act);
+      }
+    });
+  }
+
+  function init() {
+    tagElements(document);
+    var obs = new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        if (mutations[i].addedNodes && mutations[i].addedNodes.length) {
+          tagElements(document);
+          break;
+        }
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
 </script>
 </body></html>
