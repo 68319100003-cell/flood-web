@@ -484,17 +484,20 @@ document.getElementById("lvl").onclick=function(e){var b=e.target.closest("butto
  d.tabIndex=0;d.setAttribute("role","button");d.insertAdjacentHTML("beforeend",'<span class="sg">'+t+'</span>');d.onclick=f;d.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}});
 draw();
 
-function ssm(){return{new:["รอตรวจสอบ","p-lim"],prog:["กำลังดำเนินการ","p-prog"],fwd:["ส่งต่อหน่วยงานแล้ว · รอยืนยัน","p-ok"],done:["เจ้าหน้าที่ยืนยันช่วยเหลือแล้ว","p-ok"]}}
-function drawSol(){var S=ssm();sol.innerHTML=reqs.map(function(r,i){var s=S[r[5]||"fwd"];return'<div class="row sr" role="button" tabindex="0" data-i="'+i+'"><div class="sosi">SOS</div><div class="t"><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div><small>'+r[2]+' น.</small><span class="pill '+s[1]+'">'+s[0]+'</span><span class="ch">›</span></div>'}).join("")||'<div class="empty">ยังไม่มีคำขอ</div>'}
+function ssm(){return{new:["รอตรวจสอบ","p-lim"],prog:["กำลังดำเนินการ","p-prog"],fwd:["ส่งต่อหน่วยงานแล้ว · รอยืนยัน","p-ok"],done:["เจ้าหน้าที่ยืนยันช่วยเหลือแล้ว","p-ok"],spam:["แจ้งเท็จ / ก่อกวน","p-full"]}}
+function drawSol(){var S=ssm();sol.innerHTML=reqs.map(function(r,i){var s=S[r[5]||"fwd"]||S.new;var locShort=r[1].replace(/\s*\|\s*https:\/\/(?:maps\.google\.com\/|www\.google\.com\/maps)\?q=[^\s]+/i,"");return'<div class="row sr" role="button" tabindex="0" data-i="'+i+'"><div class="sosi">SOS</div><div class="t"><b>'+esc(r[0])+'</b><small>'+esc(locShort)+'</small></div><small>'+r[2]+' น.</small><span class="pill '+s[1]+'">'+s[0]+'</span><span class="ch">›</span></div>'}).join("")||'<div class="empty">ยังไม่มีคำขอ</div>'}
 var sdlg=document.createElement("dialog");sdlg.id="sdt";document.body.appendChild(sdlg);
 function cpT(t){try{navigator.clipboard.writeText(t).then(function(){toast("📋 คัดลอกข้อความแจ้งเหตุแล้ว")},function(){toast("คัดลอกไม่สำเร็จ")})}catch(e){toast("คัดลอกไม่สำเร็จ")}}
 function sosTxt(r){return"แจ้งขอความช่วยเหลือ (น้ำท่วม กทม.)\n"+r[0]+"\nเบอร์โทร: "+(r[3]||"-")+"\n"+r[1]+"\nรายละเอียด: "+(r[4]||"-")+"\nเวลา: "+r[2]+" น."}
-function openSos(i){var r=reqs[i],s=ssm()[r[5]||"fwd"],loc=r[1].replace(/^พิกัด:\s*/,""),nm=r[0].replace(/^ขอความช่วยเหลือจาก\s*/,"")||r[0];
- sdlg.innerHTML='<h3>🚨 สถานะการประสานงาน SOS</h3><span class="pill '+s[1]+'" style="display:inline-block;margin-bottom:12px">'+s[0]+'</span><dl class="dl"><dt>ผู้ขอ</dt><dd>'+esc(nm)+'</dd><dt>เบอร์โทร</dt><dd>'+(r[3]?'<a href="tel:'+esc(r[3])+'" style="color:var(--blue);font-weight:600">'+esc(r[3])+'</a>':'-')+'</dd><dt>พิกัด</dt><dd>'+esc(loc)+'</dd><dt>รายละเอียด</dt><dd>'+esc(r[4]||"-")+'</dd><dt>เวลา</dt><dd>'+r[2]+' น.</dd></dl>'+
- '<div class="bot-box" style="font-size:13.5px"><b>สถานะปัจจุบัน:</b> ระบบได้ส่งชุดข้อมูลคำขอไปยังห้องประสานงานฉุกเฉินเรียบร้อยแล้ว คุณไม่ต้องดำเนินการใดๆ เพิ่มเติม กรุณารอเจ้าหน้าที่ติดต่อกลับตามเบอร์โทรศัพท์ที่ให้ไว้</div>'+
- (authed?'<div class="ag"><b>อัปเดตสถานะ (สำหรับเจ้าหน้าที่)</b><button data-a="fwd">✅ ยืนยันรับเรื่องและส่งต่อแล้ว</button><button data-a="done">✅ ปิดเคส · ช่วยเหลือเรียบร้อยแล้ว</button></div>':'')+
+function openSos(i){var r=reqs[i],s=ssm()[r[5]||"fwd"]||ssm().new,loc=r[1].replace(/^พิกัด:\s*/,""),nm=r[0].replace(/^ขอความช่วยเหลือจาก\s*/,"")||r[0];
+ var mm=loc.match(/https:\/\/(?:maps\.google\.com\/|www\.google\.com\/maps)\?q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+ var locClean=loc.replace(/\s*\|\s*https:\/\/(?:maps\.google\.com\/|www\.google\.com\/maps)\?q=[^\s]+/i,"");
+ var mapLk=mm?'<br><a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+mm[1]+','+mm[2]+'" style="color:var(--blue);font-weight:600">เปิดหมุดนำทาง Google Maps ↗</a>':'';
+ sdlg.innerHTML='<h3>🚨 สถานะการประสานงาน SOS</h3><span class="pill '+s[1]+'" style="display:inline-block;margin-bottom:12px">'+s[0]+'</span><dl class="dl"><dt>ผู้ขอ</dt><dd>'+esc(nm)+'</dd><dt>เบอร์โทร</dt><dd>'+(r[3]?'<a href="tel:'+esc(r[3])+'" style="color:var(--blue);font-weight:600">'+esc(r[3])+'</a>':'-')+'</dd><dt>พิกัด</dt><dd>'+esc(locClean)+mapLk+'</dd><dt>รายละเอียด</dt><dd style="white-space:pre-line">'+esc(r[4]||"-")+'</dd><dt>เวลา</dt><dd>'+r[2]+' น.</dd></dl>'+
+ '<div class="bot-box" style="font-size:13.5px"><b>สถานะปัจจุบัน:</b> บันทึกข้อมูลคำขอในระบบแล้ว กรุณารอเจ้าหน้าที่โทรตรวจสอบตามหมายเลขโทรศัพท์ที่ระบุ (เหตุเร่งด่วนโทร 1555 / 1784 / 1669)</div>'+
+ (authed?'<div class="ag"><b>อัปเดตสถานะ (สำหรับเจ้าหน้าที่)</b><button data-a="fwd">✅ ยืนยันรับเรื่องและส่งต่อแล้ว</button><button data-a="done">✅ ปิดเคส · ช่วยเหลือเรียบร้อยแล้ว</button><button data-a="spam" style="color:#f87171;border-color:rgba(239,68,68,0.45)">⛔ ทำเครื่องหมายแจ้งเท็จ / ก่อกวน</button></div>':'')+
  '<div class="btns" style="margin-top:12px"><button data-a="x" style="background:var(--soft);color:var(--ink)">ปิดหน้าต่าง</button></div>';
- sdlg.onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var a=b.dataset.a;if(a==="x")sdlg.close();else{r[5]=a;if(window.dbSetSos)dbSetSos(r,a);draw();openSos(i);toast("✅ อัปเดตสถานะเรียบร้อยแล้ว")}};
+ sdlg.onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var a=b.dataset.a;if(a==="x")sdlg.close();else{r[5]=a;if(window.dbSetSos)dbSetSos(r,a);draw();openSos(i);toast(a==="spam"?"⛔ ทำเครื่องหมายแจ้งเท็จ / ก่อกวนแล้ว":"✅ อัปเดตสถานะเรียบร้อยแล้ว")}};
  if(!sdlg.open)sdlg.showModal()}
 sol.onclick=function(e){var r=e.target.closest(".sr");if(r)openSos(+r.dataset.i)};
 sol.onkeydown=function(e){var r=e.target.closest(".sr");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSos(+r.dataset.i)}};
